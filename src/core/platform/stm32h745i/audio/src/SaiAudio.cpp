@@ -263,15 +263,18 @@ SaiAudio::stopMicrophone()
 uint32_t
 SaiAudio::addAudioData(const RealSamplesRef& data, uint32_t length, uint32_t numChannels)
 {
+
+  if (m_direction != Direction::RECEIVE || numChannels == 0) {
+    return 0;
+  }
+
   // static uint32_t counter = 0;
   // counter++;
   // if (counter > 5) {
   //   BSP_LED_Toggle(LED_RED);
   //   counter = 0;
   // }
-  if (m_direction != Direction::RECEIVE || numChannels == 0) {
-    return 0;
-  }
+
   length = std::min<uint32_t>(length, static_cast<uint32_t>(data.size()));
   const uint32_t frames = length / numChannels;
   for (uint32_t f = 0; f < frames; ++f) {
@@ -282,6 +285,7 @@ SaiAudio::addAudioData(const RealSamplesRef& data, uint32_t length, uint32_t num
       // The IRQ isn't draining as fast as the pipeline fills, e.g. because the ADC's sample clock
       // runs slightly fast relative to the SAI's. Drop the rest of this packet.
       m_droppedOutputFrames += frames - f;
+      // BSP_LED_Toggle(LED_RED);
       break;
     }
   }
@@ -292,6 +296,15 @@ SaiAudio::addAudioData(const RealSamplesRef& data, uint32_t length, uint32_t num
 void
 SaiAudio::fillOutputHalf(uint32_t* half)
 {
+#if 0 // TEMP: ~1 kHz square wave, bypasses the pipeline
+  static uint32_t phase = 0;
+  for (uint32_t n = 0; n < dmaHalfFrames; ++n, ++phase) {
+    const int16_t s = ((phase / 16) & 1) ? 8000 : -8000;
+    half[n] = packFrame(s, s);
+  }
+  m_outQueue.clear(); // Not strictly SPSC-safe, but fine for a test
+  return;
+#endif
   if (m_priming) {
     if (m_outQueue.size() < m_primeFrames) {
       std::memset(half, 0, dmaHalfFrames * sizeof(uint32_t));
@@ -304,6 +317,7 @@ SaiAudio::fillOutputHalf(uint32_t* half)
       // Underrun: finish this half with silence and wait for the queue to refill.
       std::memset(&half[n], 0, (dmaHalfFrames - n) * sizeof(uint32_t));
       m_outputUnderruns++;
+      BSP_LED_Toggle(LED_RED);
       m_priming = true;
       return;
     }
@@ -371,6 +385,7 @@ SaiAudio::onSaiError()
   SaiAudio* self = s_active;
   if (self != nullptr) {
     self->m_saiErrors++;
+    // BSP_LED_Toggle(LED_RED);
   }
 }
 

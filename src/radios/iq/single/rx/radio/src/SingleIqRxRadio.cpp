@@ -144,7 +144,10 @@ SingleIqRxRadio::applyFieldUpdate(const FieldUpdate& update)
   m_settingsMutex.lock();
   ResultCode rc = m_settings.applyFieldUpdate(update);
   m_settingsMutex.unlock();
-  if (rc != ResultCode::OK) return rc;
+
+  if (rc != ResultCode::OK) {
+    return rc;
+  }
   if (update.isFinal()) {
     return processCurrentSettings();
   }
@@ -174,15 +177,21 @@ SingleIqRxRadio::processCurrentSettings()
   ResultCode rc = m_receiver.apply(m_settings);
 
 
-  if (rc != ResultCode::OK) return rc;
+  if (rc != ResultCode::OK) {
+    return rc;
+  }
   rc = m_control.applySettings(m_settings);
-  if (rc != ResultCode::OK) return rc;
+  if (rc != ResultCode::OK) {
+    return rc;
+  }
   rc = m_transport.send(&m_settings);
   if (rc == ResultCode::ERR_CHANNEL_FULL) {
     // The client isn't reading the settings yet so the last one is still there (only one due to size).
     rc = ResultCode::OK;
   }
-
+  // if (rc == ResultCode::OK) {
+  //   BSP_LED_Toggle(LED_RED);
+  // }
   // Clear all has_* flags so that only subsequent updates are seen as changes.
   m_settings.setAllFieldsPresence(false);
   return rc;

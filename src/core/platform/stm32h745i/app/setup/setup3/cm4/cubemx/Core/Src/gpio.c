@@ -219,6 +219,13 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOH, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : Digital_Output_6_Pin */
+  GPIO_InitStruct.Pin = Digital_Output_6_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(Digital_Output_6_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pin : USB_OTG_Power_Pin */
   GPIO_InitStruct.Pin = USB_OTG_Power_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;

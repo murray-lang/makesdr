@@ -5,6 +5,8 @@
 #include <settings/model/message/PayloadPurpose.h>
 #include "RadioRequester.h"
 
+// #include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
+
 //*****************************************************************************
 // The client's copy of the radio's settings, kept current from the settings
 // the radio sends, and the route by which local changes go back to it.
@@ -51,6 +53,7 @@ public:
 
   ResultCode applyMessage(RadioSettings* delta) override
   {
+
     if (delta == nullptr) return ResultCode::OK;
     const bool isReplace = delta->purpose() == PayloadPurpose::PURPOSE_REPLACE;
     ResultCode rc = isReplace

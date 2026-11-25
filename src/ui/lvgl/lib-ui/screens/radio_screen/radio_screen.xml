@@ -9,6 +9,9 @@
 		<column name="content" width="100%" height="content" pad="#space_md" gap="#space_md">
 			<row width="100%" gap="#space_sm" vertical_align="center">
 				<frequency_display name="frequency" />
+				<text width="90" name="amplitude" text="Ampl." style_text_color="0xffffff" />
+				<text width="90" name="phase" text="Phase" style_text_color="0xffffff" />
+				<text width="90" name="dc_shift" text="DC shift" style_text_color="0xffffff" />
 			</row>
 			<row width="100%" height="90" gap="#space_sm" vertical_align="center">
 				<panadapter name="panadapter" />

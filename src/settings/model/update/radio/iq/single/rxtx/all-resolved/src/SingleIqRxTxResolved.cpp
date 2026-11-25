@@ -427,13 +427,11 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections
     false
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_value = FieldDescriptor(
     FieldPath{1, 1, 10, 1, 4, 1002, 1},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_coarse_delta = FieldDescriptor(
     FieldPath{1, 1, 10, 1, 4, 1002, 2},

@@ -379,13 +379,11 @@ namespace SingleIqRxResolved
       false
   );
   */
-  /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_amplitude = FieldDescriptor(
       FieldPath{1, 1, 10, 1, 4, 1001},
       false,
       false
   );
-  */
   /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_amplitude_value = FieldDescriptor(
       FieldPath{1, 1, 10, 1, 4, 1001, 1},
@@ -414,13 +412,11 @@ namespace SingleIqRxResolved
       false
   );
   */
-  /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase = FieldDescriptor(
       FieldPath{1, 1, 10, 1, 4, 1002},
       false,
       false
   );
-  */
   /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_value = FieldDescriptor(
       FieldPath{1, 1, 10, 1, 4, 1002, 1},
@@ -448,6 +444,41 @@ namespace SingleIqRxResolved
       false,
       false
   );
+  */
+  const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift = FieldDescriptor(
+      FieldPath{1, 1, 10, 1, 4, 1003},
+      false,
+      false
+  );
+  /*
+  const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_value = FieldDescriptor(
+      FieldPath{1, 1, 10, 1, 4, 1003, 1},
+      false,
+      false
+  );
+  */
+  /*
+  const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_coarse_delta = FieldDescriptor(
+      FieldPath{1, 1, 10, 1, 4, 1003, 2},
+      false,
+      false
+  );
+  */
+  /*
+  const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_fine_delta = FieldDescriptor(
+      FieldPath{1, 1, 10, 1, 4, 1003, 3},
+      false,
+      false
+  );
+  */
+  /*
+  const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_use_fine = FieldDescriptor(
+      FieldPath{1, 1, 10, 1, 4, 1003, 4},
+      false,
+      false
+  );
+
+
   */
   const FieldDescriptor active_bands_focus_band_focus_pipeline_mute = FieldDescriptor(
       FieldPath{1, 1, 10, 2},

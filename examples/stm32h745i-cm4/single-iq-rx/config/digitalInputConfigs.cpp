@@ -31,6 +31,7 @@ Config::DigitalInput::Fields rotaryEncoderConfig = {
   },
   Config::Alternative{ Config::DigitalInput::type },
   "active_bands.focus_band.focus_pipeline.base.rf.frequency" // settingPath
+  // "active_bands.focus_band.focus_pipeline.base.iq_corrections.amplitude" // settingPath
 };
 
 // Aggregates with base classes can't use designated initialisers, so it's all positional.

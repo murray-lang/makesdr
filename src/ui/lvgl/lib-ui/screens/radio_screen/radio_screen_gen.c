@@ -77,6 +77,21 @@ lv_obj_t * radio_screen_create(void)
         lv_obj_t * frequency = frequency_display_create(row_0);
         lv_obj_set_name(frequency, "frequency");
 
+        lv_obj_t * amplitude = text_create(row_0, "Ampl.");
+        lv_obj_set_width(amplitude, 90);
+        lv_obj_set_name(amplitude, "amplitude");
+        lv_obj_set_style_text_color(amplitude, lv_color_hex(0xffffff), 0);
+
+        lv_obj_t * phase = text_create(row_0, "Phase");
+        lv_obj_set_width(phase, 90);
+        lv_obj_set_name(phase, "phase");
+        lv_obj_set_style_text_color(phase, lv_color_hex(0xffffff), 0);
+
+        lv_obj_t * dc_shift = text_create(row_0, "DC shift");
+        lv_obj_set_width(dc_shift, 90);
+        lv_obj_set_name(dc_shift, "dc_shift");
+        lv_obj_set_style_text_color(dc_shift, lv_color_hex(0xffffff), 0);
+
         lv_obj_t * row_1 = row_create(content, 0, SPACE_SM, 0, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
         lv_obj_set_width(row_1, lv_pct(100));
         lv_obj_set_height(row_1, 90);

@@ -159,7 +159,7 @@ int main(void)
   static RadioClient radioClient;
 
   // The one task for LVGL, the radio client and its transport
-  BaseType_t rc = xTaskCreate( prvLvglTask, "LVGL", 2048, &radioClient, LVGL_TASK_PRIORITY, NULL );
+  BaseType_t rc = xTaskCreate( prvLvglTask, "LVGL", 3072, &radioClient, LVGL_TASK_PRIORITY, NULL );
   if (rc != pdPASS) {
     Error_Handler();
   }

@@ -46,4 +46,5 @@ target_link_libraries(settings-model-radio-base INTERFACE
         settings-model-meta-band
         settings-model-meta-mode
         settings-model-update-base
+#        core-stm32h745i-drivers-bsp-disco-cm7 # For debugging with the LEDs
 )

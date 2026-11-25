@@ -107,6 +107,7 @@ message SteppableFloatSettingPb {
 message IqCorrectionSettingsPb {
   SteppableFloatSettingPb amplitude = 1001;
   SteppableFloatSettingPb phase = 1002;
+  SteppableFloatSettingPb dc_shift = 1003;
 }
 
 message BandRfSettingsPb {

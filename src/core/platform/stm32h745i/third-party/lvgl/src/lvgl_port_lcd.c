@@ -144,7 +144,8 @@ static void disp_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px
     /* Calculate area size for cache operations */
     uint32_t width = lv_area_get_width(area);
     uint32_t height = lv_area_get_height(area);
-    uint32_t buffer_size = width * height * sizeof(lv_color_t);
+    // uint32_t buffer_size = width * height * sizeof(lv_color_t);
+    uint32_t buffer_size = lv_color_format_get_size(lv_display_get_color_format(disp));
 
     /* Clean D-Cache for the source buffer to ensure DMA2D reads correct data
      * This is critical to prevent smearing artifacts on STM32H745 */

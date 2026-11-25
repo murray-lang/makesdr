@@ -122,6 +122,8 @@ typedef struct _makesdr_IqCorrectionSettingsPb {
     makesdr_SteppableFloatSettingPb amplitude;
     bool has_phase;
     makesdr_SteppableFloatSettingPb phase;
+    bool has_dc_shift;
+    makesdr_SteppableFloatSettingPb dc_shift;
 } makesdr_IqCorrectionSettingsPb;
 
 typedef struct _makesdr_BandRfSettingsPb {
@@ -576,7 +578,7 @@ extern "C" {
 #define makesdr_RadioLookupPb_init_default       {false, makesdr_BandCategoryListPb_init_default, false, makesdr_ModeListPb_init_default}
 #define makesdr_SteppableInt64SettingPb_init_default {0, 0, 0, 0}
 #define makesdr_SteppableFloatSettingPb_init_default {0, 0, 0, 0}
-#define makesdr_IqCorrectionSettingsPb_init_default {false, makesdr_SteppableFloatSettingPb_init_default, false, makesdr_SteppableFloatSettingPb_init_default}
+#define makesdr_IqCorrectionSettingsPb_init_default {false, makesdr_SteppableFloatSettingPb_init_default, false, makesdr_SteppableFloatSettingPb_init_default, false, makesdr_SteppableFloatSettingPb_init_default}
 #define makesdr_BandRfSettingsPb_init_default    {false, makesdr_SteppableInt64SettingPb_init_default, false, makesdr_SteppableFloatSettingPb_init_default}
 #define makesdr_PipelineRfSettingsPb_init_default {false, 0, false, 0, false, makesdr_SteppableInt64SettingPb_init_default}
 #define makesdr_IfSettingsPb_init_default        {false, 0, false, makesdr_SteppableFloatSettingPb_init_default}
@@ -623,7 +625,7 @@ extern "C" {
 #define makesdr_RadioLookupPb_init_zero          {false, makesdr_BandCategoryListPb_init_zero, false, makesdr_ModeListPb_init_zero}
 #define makesdr_SteppableInt64SettingPb_init_zero {0, 0, 0, 0}
 #define makesdr_SteppableFloatSettingPb_init_zero {0, 0, 0, 0}
-#define makesdr_IqCorrectionSettingsPb_init_zero {false, makesdr_SteppableFloatSettingPb_init_zero, false, makesdr_SteppableFloatSettingPb_init_zero}
+#define makesdr_IqCorrectionSettingsPb_init_zero {false, makesdr_SteppableFloatSettingPb_init_zero, false, makesdr_SteppableFloatSettingPb_init_zero, false, makesdr_SteppableFloatSettingPb_init_zero}
 #define makesdr_BandRfSettingsPb_init_zero       {false, makesdr_SteppableInt64SettingPb_init_zero, false, makesdr_SteppableFloatSettingPb_init_zero}
 #define makesdr_PipelineRfSettingsPb_init_zero   {false, 0, false, 0, false, makesdr_SteppableInt64SettingPb_init_zero}
 #define makesdr_IfSettingsPb_init_zero           {false, 0, false, makesdr_SteppableFloatSettingPb_init_zero}
@@ -695,6 +697,7 @@ extern "C" {
 #define makesdr_SteppableFloatSettingPb_use_fine_tag 4
 #define makesdr_IqCorrectionSettingsPb_amplitude_tag 1001
 #define makesdr_IqCorrectionSettingsPb_phase_tag 1002
+#define makesdr_IqCorrectionSettingsPb_dc_shift_tag 1003
 #define makesdr_BandRfSettingsPb_frequency_tag   1001
 #define makesdr_BandRfSettingsPb_gain_tag        1002
 #define makesdr_PipelineRfSettingsPb_max_negative_offset_tag 4
@@ -891,11 +894,13 @@ X(a, STATIC,   SINGULAR, BOOL,     use_fine,          4)
 
 #define makesdr_IqCorrectionSettingsPb_FIELDLIST(X, a) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  amplitude,       1001) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  phase,           1002)
+X(a, STATIC,   OPTIONAL, MESSAGE,  phase,           1002) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  dc_shift,        1003)
 #define makesdr_IqCorrectionSettingsPb_CALLBACK NULL
 #define makesdr_IqCorrectionSettingsPb_DEFAULT NULL
 #define makesdr_IqCorrectionSettingsPb_amplitude_MSGTYPE makesdr_SteppableFloatSettingPb
 #define makesdr_IqCorrectionSettingsPb_phase_MSGTYPE makesdr_SteppableFloatSettingPb
+#define makesdr_IqCorrectionSettingsPb_dc_shift_MSGTYPE makesdr_SteppableFloatSettingPb
 
 #define makesdr_BandRfSettingsPb_FIELDLIST(X, a) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  frequency,       1001) \
@@ -1339,41 +1344,41 @@ extern const pb_msgdesc_t makesdr_RxMeteringPb_msg;
 #define makesdr_BasicBandSettingsPb_size         231
 #define makesdr_BasicRxSettingsPb_size           263
 #define makesdr_BasicRxTxSettingsPb_size         287
-#define makesdr_DualIqActiveBandSettingsPb_size  528
-#define makesdr_DualIqBandSettingsCachePb_BandSettingsEntry_size 537
-#define makesdr_DualIqBandSettingsCachePb_size   5400
-#define makesdr_DualIqBandSettingsPb_size        525
-#define makesdr_DualIqRxSettingsPb_size          557
-#define makesdr_DualIqRxTxSettingsPb_size        756
+#define makesdr_DualIqActiveBandSettingsPb_size  568
+#define makesdr_DualIqBandSettingsCachePb_BandSettingsEntry_size 577
+#define makesdr_DualIqBandSettingsCachePb_size   5800
+#define makesdr_DualIqBandSettingsPb_size        565
+#define makesdr_DualIqRxSettingsPb_size          597
+#define makesdr_DualIqRxTxSettingsPb_size        816
 #define makesdr_FieldUpdatePb_size               67
 #define makesdr_IfSettingsPb_size                26
-#define makesdr_IqCorrectionSettingsPb_size      40
+#define makesdr_IqCorrectionSettingsPb_size      60
 #define makesdr_IqPb_size                        20488
 #define makesdr_ModeListPb_size                  620
 #define makesdr_ModePb_size                      60
 #define makesdr_PipelineRfSettingsPb_size        60
-#define makesdr_PipelineSettingsPb_size          166
+#define makesdr_PipelineSettingsPb_size          186
 #define makesdr_RadioLookupPb_size               9050
 #define makesdr_ReceiverSettingsPb_size          22
 #define makesdr_RxMeteringPb_size                12
-#define makesdr_RxPipelineSettingsPb_size        173
-#define makesdr_RxTxDualIqActiveBandSettingsPb_size 703
-#define makesdr_RxTxDualIqBandSettingsCachePb_BandSettingsEntry_size 712
-#define makesdr_RxTxDualIqBandSettingsCachePb_size 7150
-#define makesdr_RxTxDualIqBandSettingsPb_size    700
-#define makesdr_SingleIqActiveBandSettingsPb_size 346
-#define makesdr_SingleIqBandSettingsCachePb_BandSettingsEntry_size 355
-#define makesdr_SingleIqBandSettingsCachePb_size 3580
-#define makesdr_SingleIqBandSettingsPb_size      343
-#define makesdr_SingleIqRxSettingsPb_size        375
-#define makesdr_SingleIqRxTxSettingsPb_size      399
+#define makesdr_RxPipelineSettingsPb_size        193
+#define makesdr_RxTxDualIqActiveBandSettingsPb_size 763
+#define makesdr_RxTxDualIqBandSettingsCachePb_BandSettingsEntry_size 772
+#define makesdr_RxTxDualIqBandSettingsCachePb_size 7750
+#define makesdr_RxTxDualIqBandSettingsPb_size    760
+#define makesdr_SingleIqActiveBandSettingsPb_size 366
+#define makesdr_SingleIqBandSettingsCachePb_BandSettingsEntry_size 375
+#define makesdr_SingleIqBandSettingsCachePb_size 3780
+#define makesdr_SingleIqBandSettingsPb_size      363
+#define makesdr_SingleIqRxSettingsPb_size        395
+#define makesdr_SingleIqRxTxSettingsPb_size      419
 #define makesdr_SpectrumPb_size                  1045
-#define makesdr_SplitBandDualIqActiveBandSettingsPb_size 1416
-#define makesdr_SplitBandDualIqRxTxSettingsPb_size 1469
+#define makesdr_SplitBandDualIqActiveBandSettingsPb_size 1536
+#define makesdr_SplitBandDualIqRxTxSettingsPb_size 1589
 #define makesdr_SteppableFloatSettingPb_size     17
 #define makesdr_SteppableInt64SettingPb_size     35
 #define makesdr_TransmitterSettingsPb_size       22
-#define makesdr_TxPipelineSettingsPb_size        169
+#define makesdr_TxPipelineSettingsPb_size        189
 
 #ifdef __cplusplus
 } /* extern "C" */

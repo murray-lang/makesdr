@@ -8,6 +8,8 @@
 
 #include "lvgl/lv_types.h"
 
+#include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
+
 //*****************************************************************************
 // The LVGL front end. Everything here, including the sinks, must be called on
 // the task that runs lv_timer_handler(). Messages are only valid for the
@@ -33,13 +35,19 @@ public:
   ResultCode applyMessage(RxMeteringMessage* metering) override;
 
 private:
-  // Non-template LVGL side, so widget headers stay out of this header.
+
   void setFrequency(int32_t frequency);
+  void setAmplitude(float dcShift);
+  void setPhase(float dcShift);
+  void setDcShift(float dcShift);
 
   IRadioSettingsUpdater* m_radioUpdater;
   lv_obj_t * m_screen;
   lv_obj_t * m_panadapter;
   lv_obj_t * m_frequencyDisplay;
+  lv_obj_t * m_amplitudeDisplay;
+  lv_obj_t * m_phaseDisplay;
+  lv_obj_t * m_dcShiftDisplay;
 
 };
 
@@ -58,11 +66,25 @@ RadioDisplay::handleRadioSettingsChanged(const RadioSettingsT& state, const Radi
     if (activeBandSettings != nullptr && activeBandSettings->hasFocusBand()) {
       const BandSettings* bandSettings = activeBandSettings->focusBandSettings();
       if (bandSettings != nullptr && bandSettings->hasFocusPipeline()) {
-        const RxPipelineSettings* pipelineSettings = bandSettings->focusPipeline();
-        if (pipelineSettings != nullptr) {
-          const PipelineRfSettings& rfSettings = pipelineSettings->base().rfSettings();
+        const RxPipelineSettings* rxPipelineSettings = bandSettings->focusPipeline();
+        if (rxPipelineSettings != nullptr) {
+          const PipelineRfSettings& rfSettings = rxPipelineSettings->base().rfSettings();
           if (rfSettings.hasFrequency()) {
             setFrequency(static_cast<int32_t>(rfSettings.frequency()));
+          }
+          const PipelineSettings& pipelineSettings = rxPipelineSettings->base();
+          if (pipelineSettings.hasIqCorrectionSettings()) {
+            const IqCorrectionSettings& corrections = pipelineSettings.iqCorrectionSettings();
+
+            if (corrections.hasDcShift()) {
+              setDcShift(corrections.dcShift());
+            }
+            if (corrections.hasAmplitude()) {
+              setAmplitude(corrections.amplitude());
+            }
+            if (corrections.hasPhase()) {
+              setPhase(corrections.phase());
+            }
           }
         }
       }

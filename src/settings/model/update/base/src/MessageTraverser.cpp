@@ -100,9 +100,9 @@ MessageTraverser::pb_calc_steppable_float(float oldValue, float delta, float coa
   float step = useFine ? fineStep : coarseStep;
   float value = oldValue + delta*step;
   // Snap to a multiple of the step size
-  if (step != 0.0f) {
-    value = std::floor(value / step) * step;
-  }
+  // if (step != 0.0f) {
+  //   value = std::floor(value / step) * step;
+  // }
   *newValue = value;
 }
 
@@ -157,12 +157,16 @@ MessageTraverser::updateSteppable(pb_field_iter_t* msg_iter, const FieldUpdateVa
   bool useFine = *(bool*)use_fine;
 
   if (type == PB_LTYPE_FIXED32) {
-    const float* pDelta = get_if<float>(&steppableValue);
-    if (pDelta == nullptr) {
+    float delta = 0.0f;
+    if (holds_alternative<float>(steppableValue)) {
+      delta = get<float>(steppableValue);
+    } else if (holds_alternative<int32_t>(steppableValue)) {
+      delta = static_cast<float>(get<int32_t>(steppableValue));
+    } else {
       return ResultCode::ERR_SETTING_EXPECT_FLOAT;
     }
     float result;
-    pb_calc_steppable_float(*(float*)value, *pDelta, *(float*)coarse_delta, *(float*)fine_delta, useFine, &result);
+    pb_calc_steppable_float(*(float*)value, delta, *(float*)coarse_delta, *(float*)fine_delta, useFine, &result);
 
     return updateField(&value_iter, result);
   }

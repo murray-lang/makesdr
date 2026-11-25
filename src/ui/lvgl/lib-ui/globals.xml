@@ -53,7 +53,7 @@
 			size="22"
 			src_path="fonts/RobotoMono-VariableFont_wght.ttf"
 			bpp="4"
-			range="0x20-0x7f"
+			range="0x20,0x2b,0x2d,0x2e,0x30-0x3a"
 			as_file="false"
 		/>
 		<bin
@@ -61,7 +61,7 @@
 			size="28"
 			src_path="fonts/RobotoMono-VariableFont_wght.ttf"
 			bpp="4"
-			range="0x20-0x7f"
+			range="0x20,0x2b,0x2d,0x2e,0x30-0x3a"
 			as_file="false"
 		/>
 		<bin

@@ -378,13 +378,11 @@ namespace SplitBandDualIqResolved
       true
   );
   */
-  /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_amplitude = FieldDescriptor(
       FieldPath{2, 1, 10, 1, 4, 1001},
       false,
       true
   );
-  */
   /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_amplitude_value = FieldDescriptor(
       FieldPath{2, 1, 10, 1, 4, 1001, 1},
@@ -413,13 +411,11 @@ namespace SplitBandDualIqResolved
       true
   );
   */
-  /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase = FieldDescriptor(
       FieldPath{2, 1, 10, 1, 4, 1002},
       false,
       true
   );
-  */
   /*
   const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_value = FieldDescriptor(
       FieldPath{2, 1, 10, 1, 4, 1002, 1},

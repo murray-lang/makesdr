@@ -214,12 +214,9 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef* adcHandle)
 
     __HAL_RCC_GPIOA_CLK_ENABLE();
     /**ADC2 GPIO Configuration
-    PA6     ------> ADC2_INP3
+    PA0_C     ------> ADC2_INP0
     */
-    GPIO_InitStruct.Pin = GPIO_PIN_6;
-    GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+    HAL_SYSCFG_AnalogSwitchConfig(SYSCFG_SWITCH_PA0, SYSCFG_SWITCH_PA0_OPEN);
 
     /* ADC2 DMA Init */
     /* ADC2 Init */
@@ -293,10 +290,6 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* adcHandle)
       __HAL_RCC_ADC12_CLK_DISABLE();
     }
 
-    /**ADC2 GPIO Configuration
-    PA6     ------> ADC2_INP3
-    */
-    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_6);
 
     /* ADC2 DMA DeInit */
     HAL_DMA_DeInit(adcHandle->DMA_Handle);

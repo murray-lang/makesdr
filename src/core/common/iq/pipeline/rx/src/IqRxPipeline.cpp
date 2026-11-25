@@ -17,7 +17,6 @@ IqRxPipeline::IqRxPipeline(
   : IqPipeline(pipelineId, modes)
   , m_iqPublisher(radioPublishers->getIqPublisher())
   , m_spectrumPublisher(radioPublishers->getSpectrumPublisher())
-  , m_iqCorrection()
   , m_amDemodulator(*modes.findModeByType(makesdr_ModeType_MODE_AMN), DEFAULT_SAMPLE_RATE)
   , m_fmnDemodulator(*modes.findModeByType(makesdr_ModeType_MODE_FMN),DEFAULT_SAMPLE_RATE)
   , m_fmwDemodulator(*modes.findModeByType(makesdr_ModeType_MODE_FMW),DEFAULT_SAMPLE_RATE)
@@ -43,7 +42,7 @@ IqRxPipeline::IqRxPipeline(
   //
   // appendStage(&m_resampler);
   // appendStage(&m_sMeterStage);
-  // appendStage(&m_agcStage);
+  appendStage(&m_agcStage);
 
 
   m_pDemodulator = &m_ssbDemodulator; // For now TODO: Get setting updates working again.
@@ -172,7 +171,7 @@ IqRxPipeline::processSamples(ComplexPingPongBuffers& samples, uint32_t length)
     samples.flip();
   }
   if (m_pDemodulator != nullptr) {
-
+    // outputLength = 0;
     outputLength = m_pDemodulator->processSamples(samples.input(), m_audioBuffer, outputLength);
     m_audioBuffer.resize(outputLength);
   } else {

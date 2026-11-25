@@ -50,6 +50,31 @@ void Error_Handler(void)
   }
 }
 
+// Hardware oversampling, identical on ADC1 and ADC2 (required in dual regular-simultaneous mode).
+// Multi-trigger: TIM6 runs at ADC_OVERSAMPLING_RATIO times the sample rate and each TRGO starts one
+// conversion, so the RATIO conversions averaged into each output sample are spread evenly over the
+// output sample period. That makes the oversampler a boxcar low-pass at the output rate, which
+// rejects wideband noise that would otherwise alias, as well as averaging the ADC's own noise
+// (10*log10(25) = 14 dB less for white noise). AdcIqSource reads Ratio and RightBitShift back to set
+// TIM6 and to scale samples.
+//  - RATIO must divide the TIM6 clock / sample rate exactly (200 MHz / 32 kHz = 6250 = 2 * 5^5), or
+//    the ADC drifts against the SAI. Hence 25 rather than a power of two.
+//  - The shifted sum must fit 16 bits for DAMDF = 32_10: 25 * 65535 >> 5 = 51199. The resulting
+//    gain of 25/32 is undone in AdcIqSource.
+//  - Conversion rate: 800 kHz per ADC, i.e. 1.25 us between conversions. At 16 bits that leaves
+//    room for 1.5 cycle sampling plus 8.5 cycle conversion at the ADC clock.
+#define ADC_OVERSAMPLING_RATIO 25U
+#define ADC_OVERSAMPLING_SHIFT ADC_RIGHTBITSHIFT_5
+
+static void configureOversampling(ADC_InitTypeDef* init)
+{
+  init->OversamplingMode = ENABLE;
+  init->Oversampling.Ratio = ADC_OVERSAMPLING_RATIO;
+  init->Oversampling.RightBitShift = ADC_OVERSAMPLING_SHIFT;
+  init->Oversampling.TriggeredMode = ADC_TRIGGEREDMODE_MULTI_TRIGGER;
+  init->Oversampling.OversamplingStopReset = ADC_REGOVERSAMPLING_CONTINUED_MODE;
+}
+
 enum ResultCode ADC1_Init(struct AdcChannelConfig* adcChannelConfig, ADC_MultiModeTypeDef* multimode)
 {
   // ADC_HandleTypeDef hadc1 = {0};
@@ -83,8 +108,7 @@ enum ResultCode ADC1_Init(struct AdcChannelConfig* adcChannelConfig, ADC_MultiMo
   adcChannelConfig->adc.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DMA_CIRCULAR;
   adcChannelConfig->adc.Init.Overrun = ADC_OVR_DATA_OVERWRITTEN;
   adcChannelConfig->adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE;
-  adcChannelConfig->adc.Init.OversamplingMode = DISABLE;
-  adcChannelConfig->adc.Init.Oversampling.Ratio = 1;
+  configureOversampling(&adcChannelConfig->adc.Init);
   HAL_StatusTypeDef rc = HAL_ADC_Init(&adcChannelConfig->adc);
   if (rc != HAL_OK)
   {
@@ -164,8 +188,7 @@ enum ResultCode ADC2_Init(struct AdcChannelConfig* adcChannelConfig)
   adcChannelConfig->adc.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DMA_CIRCULAR;
   adcChannelConfig->adc.Init.Overrun = ADC_OVR_DATA_OVERWRITTEN;
   adcChannelConfig->adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE;
-  adcChannelConfig->adc.Init.OversamplingMode = DISABLE;
-  adcChannelConfig->adc.Init.Oversampling.Ratio = 1;
+  configureOversampling(&adcChannelConfig->adc.Init);
   if (HAL_ADC_Init(&adcChannelConfig->adc) != HAL_OK)
   {
     return ERR_ADC_INIT;
@@ -173,7 +196,7 @@ enum ResultCode ADC2_Init(struct AdcChannelConfig* adcChannelConfig)
 
   /** Configure Regular Channel
   */
-  adcChannelConfig->channel.Channel = ADC_CHANNEL_3;
+  adcChannelConfig->channel.Channel = ADC_CHANNEL_0; // PA0_C (Q)
   adcChannelConfig->channel.Rank = ADC_REGULAR_RANK_1;
   adcChannelConfig->channel.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
   adcChannelConfig->channel.SingleDiff = ADC_SINGLE_ENDED;
@@ -195,7 +218,14 @@ enum ResultCode ADC2_Init(struct AdcChannelConfig* adcChannelConfig)
 extern HAL_StatusTypeDef MX_SAI2_ClockConfig(SAI_HandleTypeDef *hsai, uint32_t SampleRate)
 {
   (void)hsai;
-  // Only the 48 kHz family (8/16/48/96k) is valid with this PLL2 setting
-  return ((SampleRate == AUDIO_FREQUENCY_11K) || (SampleRate == AUDIO_FREQUENCY_22K) ||
-          (SampleRate == AUDIO_FREQUENCY_44K)) ? HAL_ERROR : HAL_OK;
+  // Only the 48 kHz family (8/16/32/48/96k) is valid with this PLL2 setting
+  if ((SampleRate == AUDIO_FREQUENCY_11K) || (SampleRate == AUDIO_FREQUENCY_22K) ||
+      (SampleRate == AUDIO_FREQUENCY_44K)) {
+    return HAL_ERROR;
+  }
+  // Select PLL2P as the source without touching PLL2. The CM7's PeriphCommonClock_Config sets
+  // Sai1ClockSelection rather than Sai23ClockSelection, which leaves SAI2 on PLL1Q (50 MHz), so the
+  // SAI would run 1.7% fast (32552 Hz instead of 32000).
+  // __HAL_RCC_SAI23_CONFIG(RCC_SAI23CLKSOURCE_PLL2);
+  return HAL_OK;
 }

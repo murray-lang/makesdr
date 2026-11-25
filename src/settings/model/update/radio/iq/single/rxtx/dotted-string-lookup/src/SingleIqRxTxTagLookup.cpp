@@ -4,6 +4,7 @@
 const FieldEntry iq_corrections_fields[] = {
   {"amplitude", 1001, steppable_fields},
   {"phase", 1002, steppable_fields},
+  {"dc_shift", 1003, steppable_fields},
   {nullptr, 0,  nullptr}
 };
 
