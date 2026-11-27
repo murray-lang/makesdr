@@ -13,7 +13,8 @@
 #warning "SaiAudio has only been checked with USE_HAL_SAI_REGISTER_CALLBACKS == 0"
 #endif
 
-static_assert(SaiAudio::sampleRateHz == AUDIO_FREQUENCY_32K, "SaiAudio initialises the BSP at 32 kHz");
+// static_assert(SaiAudio::sampleRateHz == AUDIO_FREQUENCY_32K, "SaiAudio initialises the BSP at 32 kHz");
+static_assert(SaiAudio::sampleRateHz == AUDIO_FREQUENCY_48K, "SaiAudio initialises the BSP at 48 kHz");
 static_assert(SaiAudio::outQueueFrames >= 4 * SaiAudio::dmaHalfFrames,
   "SAIAUDIO_OUT_QUEUE_FRAMES must hold several DMA halves (4 * SAIAUDIO_DMA_HALF_FRAMES at least)");
 static_assert(2 * SaiAudio::dmaHalfFrames * sizeof(uint32_t) / sizeof(uint16_t) <= 0xFFFFu,
@@ -172,7 +173,7 @@ SaiAudio::startSpeaker()
   BSP_AUDIO_Init_t init{};
   init.Device        = AUDIO_OUT_DEVICE_HEADPHONE;
   init.ChannelsNbr   = 2; // Stereo, even though the demodulators are mono
-  init.SampleRate    = AUDIO_FREQUENCY_32K;
+  init.SampleRate    = AUDIO_FREQUENCY_48K;
   init.BitsPerSample = AUDIO_RESOLUTION_16B;
   init.Volume        = m_config.outputVolume;
   if (BSP_AUDIO_OUT_Init(BSP_INSTANCE, &init) != BSP_ERROR_NONE) {
@@ -213,7 +214,7 @@ SaiAudio::startMicrophone()
   BSP_AUDIO_Init_t init{};
   init.Device        = AUDIO_IN_DEVICE_ANALOG_MIC; // LINE1 input: the 3.5mm line-in jack
   init.ChannelsNbr   = 2; // As in the audio loopback test. Block B still has only slot 0 active.
-  init.SampleRate    = AUDIO_FREQUENCY_32K;
+  init.SampleRate    = AUDIO_FREQUENCY_48K;
   init.BitsPerSample = AUDIO_RESOLUTION_16B;
   init.Volume        = m_config.inputVolume;
   if (BSP_AUDIO_IN_Init(BSP_INSTANCE, &init) != BSP_ERROR_NONE) {
@@ -285,7 +286,7 @@ SaiAudio::addAudioData(const RealSamplesRef& data, uint32_t length, uint32_t num
       // The IRQ isn't draining as fast as the pipeline fills, e.g. because the ADC's sample clock
       // runs slightly fast relative to the SAI's. Drop the rest of this packet.
       m_droppedOutputFrames += frames - f;
-      // BSP_LED_Toggle(LED_RED);
+      BSP_LED_Toggle(LED_RED);
       break;
     }
   }

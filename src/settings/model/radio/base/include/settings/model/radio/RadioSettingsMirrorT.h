@@ -65,6 +65,7 @@ public:
       // so the fully-present merged settings stand in for the changes.
       const RadioSettings& changes = isReplace ? m_settings : *delta;
       m_listener->radioSettingsChanged(m_settings, changes);
+      m_settings.setAllFieldsPresence(false); // Mark as unchanged.
     }
     return rc;
   }

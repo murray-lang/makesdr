@@ -36,18 +36,25 @@ public:
 
 private:
 
-  void setFrequency(int32_t frequency);
-  void setAmplitude(float dcShift);
-  void setPhase(float dcShift);
-  void setDcShift(float dcShift);
+  void setCentreFrequency(int32_t frequency);
+  void setVfoFrequency(int32_t frequency);
+  void setPanadapterCursor();
+  // void setAmplitude(float dcShift);
+  // void setPhase(float dcShift);
+  // void setDcShift(float dcShift);
 
   IRadioSettingsUpdater* m_radioUpdater;
+  int32_t m_currentIqSampleRate;
+  int32_t m_currentNumBins;
+  int32_t m_currentCentreFrequency;
+  int32_t m_currentVfoFrequency;
   lv_obj_t * m_screen;
   lv_obj_t * m_panadapter;
-  lv_obj_t * m_frequencyDisplay;
-  lv_obj_t * m_amplitudeDisplay;
-  lv_obj_t * m_phaseDisplay;
-  lv_obj_t * m_dcShiftDisplay;
+  lv_obj_t * m_vfoDisplay;
+  lv_obj_t * m_centreFrequencyDisplay;
+  // lv_obj_t * m_amplitudeDisplay;
+  // lv_obj_t * m_phaseDisplay;
+  // lv_obj_t * m_dcShiftDisplay;
 
 };
 
@@ -61,30 +68,37 @@ RadioDisplay::handleRadioSettingsChanged(const RadioSettingsT& state, const Radi
   using ActiveBandSettings = typename RadioSettingsT::ActiveBandSettings;
   using BandSettings = typename RadioSettingsT::BandSettings;
 
-  if (state.hasActiveBands()) {
-    const ActiveBandSettings* activeBandSettings = state.activeBands();
+  if (changes.hasActiveBands()) {
+    const ActiveBandSettings* activeBandSettings = changes.activeBands();
     if (activeBandSettings != nullptr && activeBandSettings->hasFocusBand()) {
       const BandSettings* bandSettings = activeBandSettings->focusBandSettings();
-      if (bandSettings != nullptr && bandSettings->hasFocusPipeline()) {
-        const RxPipelineSettings* rxPipelineSettings = bandSettings->focusPipeline();
-        if (rxPipelineSettings != nullptr) {
-          const PipelineRfSettings& rfSettings = rxPipelineSettings->base().rfSettings();
-          if (rfSettings.hasFrequency()) {
-            setFrequency(static_cast<int32_t>(rfSettings.frequency()));
-          }
-          const PipelineSettings& pipelineSettings = rxPipelineSettings->base();
-          if (pipelineSettings.hasIqCorrectionSettings()) {
-            const IqCorrectionSettings& corrections = pipelineSettings.iqCorrectionSettings();
 
-            if (corrections.hasDcShift()) {
-              setDcShift(corrections.dcShift());
+      if (bandSettings != nullptr && bandSettings->hasFocusPipeline()) {
+        const BandRfSettings* bandRfSettings = bandSettings->rfSettings();
+        if (bandRfSettings != nullptr && bandRfSettings->hasFrequency()) {
+          setCentreFrequency(bandRfSettings->frequency());
+        }
+        if (bandSettings->hasFocusPipeline()) {
+          const RxPipelineSettings* rxPipelineSettings = bandSettings->focusPipeline();
+          if (rxPipelineSettings != nullptr) {
+            const PipelineRfSettings& pipelineRfSettings = rxPipelineSettings->base().rfSettings();
+            if (pipelineRfSettings.hasFrequency()) {
+              setVfoFrequency(pipelineRfSettings.frequency());
             }
-            if (corrections.hasAmplitude()) {
-              setAmplitude(corrections.amplitude());
-            }
-            if (corrections.hasPhase()) {
-              setPhase(corrections.phase());
-            }
+            // const PipelineSettings& pipelineSettings = rxPipelineSettings->base();
+            // if (pipelineSettings.hasIqCorrectionSettings()) {
+            //   const IqCorrectionSettings& corrections = pipelineSettings.iqCorrectionSettings();
+            //
+            //   if (corrections.hasDcShift()) {
+            //     setDcShift(corrections.dcShift());
+            //   }
+            //   if (corrections.hasAmplitude()) {
+            //     setAmplitude(corrections.amplitude());
+            //   }
+            //   if (corrections.hasPhase()) {
+            //     setPhase(corrections.phase());
+            //   }
+            // }
           }
         }
       }

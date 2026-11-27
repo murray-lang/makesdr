@@ -7,6 +7,7 @@ GpioRotaryEncoder::GpioRotaryEncoder(GpioLineMask lineA, GpioLineMask lineB, Gpi
   : m_lineA(lineA)
   , m_lineB(lineB)
   , m_previousState(0)
+  , m_steps(0)
   , m_reader(reader)
 {
 }
@@ -18,6 +19,7 @@ GpioRotaryEncoder::operator=(const GpioRotaryEncoder& other)
     m_lineA = other.m_lineA;
     m_lineB = other.m_lineB;
     m_previousState = 0;
+    m_steps = 0;
     m_reader = other.m_reader;
   }
   return *this;
@@ -29,6 +31,7 @@ GpioRotaryEncoder::operator=(GpioRotaryEncoder&& other) noexcept
   m_lineA = other.m_lineA;
   m_lineB = other.m_lineB;
   m_previousState = 0;
+  m_steps = 0;
   m_reader = other.m_reader;
   return *this;
 }
@@ -36,40 +39,38 @@ GpioRotaryEncoder::operator=(GpioRotaryEncoder&& other) noexcept
 bool
 GpioRotaryEncoder::handleLineTransition(GpioLineMask mask, Timestamp timestamp, GpioLineEvent* pEvent)
 {
-  if ( (mask == m_lineA)  || (mask == m_lineB))  {
+  // Quadrature step for each (previous state << 2 | current state): +1 clockwise, -1
+  // counter-clockwise, 0 for no change or an invalid jump of two states (a missed edge).
+  static constexpr int8_t STEP[16] = {
+     0, +1, -1,  0,
+    -1,  0,  0, +1,
+    +1,  0,  0, -1,
+     0, -1, +1,  0,
+  };
+
+  if ((mask != m_lineA) && (mask != m_lineB)) {
+    return false;
+  }
+  const uint8_t currentState = getCurrentState();
+  if (currentState == m_previousState) {
+    return false;
+  }
+  m_steps = static_cast<int8_t>(m_steps + STEP[(m_previousState << 2) | currentState]);
+  m_previousState = currentState;
+  if (currentState != 0b00) {
+    return false;
+  }
+
+  // Back at a detent. A full click is four steps in one direction. Contact bounce adds steps that
+  // cancel out (00 -> 10 -> 00 sums to 0), and a missed edge still leaves two, so decide on the
+  // sum over the whole cycle rather than on the last transition.
+  const int8_t steps = m_steps;
+  m_steps = 0;
+  if (steps >= 2 || steps <= -2) {
     pEvent->mask = mask;
     pEvent->timestamp = timestamp;
-    uint8_t currentState = getCurrentState();
-
-    // If no change occurred, ignore (helps filter out minor noise)
-    if (currentState != m_previousState) {
-      /* Standard Quadrature State Machine Matrix
-         Compares previous 2-bit state to the new 2-bit state */
-      switch ((m_previousState << 2) | currentState)
-      {
-        // Clockwise transitions
-      case 0b0001: case 0b0111: case 0b1110: case 0b1000:
-        pEvent->value = 1;
-        break;
-
-        // Counter-Clockwise transitions
-      case 0b0010: case 0b1011: case 0b1101: case 0b0100:
-        pEvent->value = -1;
-        break;
-
-      default:
-        // Invalid transition step (can occur during fast spinning or bounce)
-        pEvent->value = 0;
-        break;
-      }
-
-      m_previousState = currentState;
-
-      // Only report event when reaching stable detent position (both lines low)
-      if (currentState == 0b00 && pEvent->value != 0) {
-        return true;
-      }
-    }
+    pEvent->value = (steps > 0) ? 1 : -1;
+    return true;
   }
   return false;
 }

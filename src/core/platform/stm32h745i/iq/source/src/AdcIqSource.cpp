@@ -40,6 +40,7 @@ AdcIqSource::AdcIqSource(IqSink* pSink)
   , m_numCurrentSamples(0)
   , m_adcCentre(ADC_MID_SCALE)
   , m_adcToFloat(ADC_TO_FLOAT)
+  , m_lptimPeriod(0)
 {
   m_pConfig->sampleRate = SAMPLE_RATE;
 }
@@ -56,6 +57,7 @@ AdcIqSource::AdcIqSource(AdcIqSource&& other) noexcept
   , m_numCurrentSamples(0)
   , m_adcCentre(other.m_adcCentre)
   , m_adcToFloat(other.m_adcToFloat)
+  , m_lptimPeriod(other.m_lptimPeriod)
 {
   other.m_pIqSink = nullptr;
 }
@@ -76,6 +78,7 @@ AdcIqSource::operator=(AdcIqSource&& other) noexcept
   m_numCurrentSamples = 0;
   m_adcCentre = other.m_adcCentre;
   m_adcToFloat = other.m_adcToFloat;
+  m_lptimPeriod = other.m_lptimPeriod;
   m_isRunning = false;
   return *this;
 }
@@ -136,7 +139,7 @@ void AdcIqSource::stop()
   if (!m_isRunning)
     return;
 
-  HAL_TIM_Base_Stop(&m_pConfig->timer);
+  stopTimer();
   stopDma();
 
   m_isRunning = false;
@@ -190,7 +193,7 @@ AdcIqSource::startDma()
   s_active = this;
 
   // Only the master is started: ADC2 converts simultaneously and both results come through
-  // ADC12_CDR on the master's DMA stream. Conversions begin on the first TIM6 TRGO.
+  // ADC12_CDR on the master's DMA stream. Conversions begin on the first trigger.
   if (HAL_ADCEx_MultiModeStart_DMA(master, s_adcDmaBuffer, 2 * ADC_DMA_HALF_FRAMES) != HAL_OK) {
     s_active = nullptr;
     return ResultCode::ERR_DMA_START;
@@ -231,21 +234,35 @@ AdcIqSource::getTimerClockFreq()
   return apb1TimerClock;
 }
 
+bool
+AdcIqSource::usesLptim1() const
+{
+  return m_pConfig->I.adc.Init.ExternalTrigConv == ADC_EXTERNALTRIG_LPTIM1_OUT;
+}
+
 ResultCode
 AdcIqSource::configureTimer()
 {
   if (m_pConfig->sampleRate == 0) {
     return ERR_ADC_SAMPLE_RATE_NOT_SET;
   }
+  // With multi-trigger oversampling, each trigger starts one of the Ratio conversions per sample.
+  const uint32_t triggerRate = m_pConfig->sampleRate * oversamplingRatio();
+  if (triggerRate == 0) {
+    return ResultCode::ERR_ADC_TIMER_CONFIG;
+  }
+  return usesLptim1() ? configureLptim1(triggerRate) : configureTim6(triggerRate);
+}
 
+ResultCode
+AdcIqSource::configureTim6(uint32_t triggerRate)
+{
   // Enable TIM6 clock
   __HAL_RCC_TIM6_CLK_ENABLE();
 
   const uint32_t timerClock = getTimerClockFreq();
 
-  // With multi-trigger oversampling, each TRGO starts one of the Ratio conversions per sample.
-  const uint32_t triggerRate = m_pConfig->sampleRate * oversamplingRatio();
-  if (triggerRate == 0 || timerClock % triggerRate != 0) {
+  if (timerClock % triggerRate != 0) {
     // An inexact period makes the ADC drift against the SAI's audio clock: periodic underruns
     // (or drops). Pick a Ratio that divides timerClock / sampleRate.
     return ResultCode::ERR_ADC_TIMER_CONFIG;
@@ -270,6 +287,50 @@ AdcIqSource::configureTimer()
   if (HAL_TIMEx_MasterConfigSynchronization(&m_pConfig->timer, &sMasterConfig) != HAL_OK) {
     return ResultCode::ERR_ADC_TIMER_CONFIG;
   }
+  return ResultCode::OK;
+}
+
+uint32_t
+AdcIqSource::getLptim1ClockFreq()
+{
+  switch (__HAL_RCC_GET_LPTIM1_SOURCE()) {
+    case RCC_LPTIM1CLKSOURCE_D2PCLK1:
+      return HAL_RCC_GetPCLK1Freq();
+    case RCC_LPTIM1CLKSOURCE_PLL2: {
+      PLL2_ClocksTypeDef pll2;
+      HAL_RCCEx_GetPLL2ClockFreq(&pll2);
+      return pll2.PLL2_P_Frequency;
+    }
+    case RCC_LPTIM1CLKSOURCE_PLL3: {
+      PLL3_ClocksTypeDef pll3;
+      HAL_RCCEx_GetPLL3ClockFreq(&pll3);
+      return pll3.PLL3_R_Frequency;
+    }
+    default:
+      return 0; // LSE/LSI/PER_CK: not useful as an audio-rate trigger.
+  }
+}
+
+ResultCode
+AdcIqSource::configureLptim1(uint32_t triggerRate)
+{
+  // LPTIM1 counts its kernel clock, which the setup selects (with __HAL_RCC_LPTIM1_CONFIG) to be
+  // the SAI's kernel clock. The SAI derives its frame clock from the same clock by an integer
+  // divider, so with an integer LPTIM period the ADC is locked to the SAI and cannot drift.
+  const uint32_t clock = getLptim1ClockFreq();
+  if (clock == 0) {
+    return ResultCode::ERR_ADC_TIMER_CONFIG;
+  }
+  const uint32_t period = (clock + triggerRate / 2) / triggerRate;
+  // The HAL reports a fractional PLL truncated to a whole Hz (49.152 MHz nominal reads as
+  // 49151992), so allow a few ppm. That residue is the PLL's own offset, shared with the SAI;
+  // anything larger means the period isn't an integer and the ADC would drift.
+  const uint64_t actual = static_cast<uint64_t>(period) * triggerRate;
+  const uint64_t error = (actual > clock) ? (actual - clock) : (clock - actual);
+  if (period < 2 || period > 0x10000U || error * 1000000U > static_cast<uint64_t>(clock) * 10U) {
+    return ResultCode::ERR_ADC_TIMER_CONFIG;
+  }
+  m_lptimPeriod = period;
   return ResultCode::OK;
 }
 
@@ -299,6 +360,9 @@ AdcIqSource::updateSampleScaling()
 
 ResultCode AdcIqSource::startTimer()
 {
+  if (usesLptim1()) {
+    return startLptim1();
+  }
   // Ensure TIM6 clock is enabled (might be gated after STOP mode)
   __HAL_RCC_TIM6_CLK_ENABLE();
 
@@ -307,6 +371,51 @@ ResultCode AdcIqSource::startTimer()
   __HAL_TIM_ENABLE(&m_pConfig->timer);
 
   return ResultCode::OK;
+}
+
+// Waits for an LPTIM ISR flag (set a few kernel clocks after an ARR/CMP write) and clears it.
+static bool waitLptimFlag(uint32_t isrFlag, uint32_t clearFlag)
+{
+  for (uint32_t i = 0; i < 100000U; ++i) {
+    if ((LPTIM1->ISR & isrFlag) != 0U) {
+      LPTIM1->ICR = clearFlag;
+      return true;
+    }
+  }
+  return false;
+}
+
+ResultCode AdcIqSource::startLptim1()
+{
+  // Programmed from scratch on every start: ARR and CMP can only be written while enabled, and
+  // only take effect at the kernel clock, hence the ARROK/CMPOK handshakes.
+  __HAL_RCC_LPTIM1_CLK_ENABLE();
+  LPTIM1->CR = 0;
+  // Internal kernel clock, no prescaler, software start, PWM output with direct polarity. The
+  // output rises once per period (CNT reaching CMP), and LPTIM1_OUT's rising edge triggers the ADC.
+  LPTIM1->CFGR = 0;
+  LPTIM1->CR = LPTIM_CR_ENABLE;
+  LPTIM1->ARR = m_lptimPeriod - 1U;
+  if (!waitLptimFlag(LPTIM_ISR_ARROK, LPTIM_ICR_ARROKCF)) {
+    LPTIM1->CR = 0;
+    return ResultCode::ERR_ADC_TIMER_CONFIG;
+  }
+  LPTIM1->CMP = m_lptimPeriod / 2U - 1U;
+  if (!waitLptimFlag(LPTIM_ISR_CMPOK, LPTIM_ICR_CMPOKCF)) {
+    LPTIM1->CR = 0;
+    return ResultCode::ERR_ADC_TIMER_CONFIG;
+  }
+  LPTIM1->CR = LPTIM_CR_ENABLE | LPTIM_CR_CNTSTRT;
+  return ResultCode::OK;
+}
+
+void AdcIqSource::stopTimer()
+{
+  if (usesLptim1()) {
+    LPTIM1->CR = 0;
+  } else {
+    HAL_TIM_Base_Stop(&m_pConfig->timer);
+  }
 }
 
 void

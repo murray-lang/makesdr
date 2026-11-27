@@ -53,7 +53,7 @@ void MX_SAI1_Init(void)
   hsai_BlockA1.Init.NoDivider = SAI_MCK_OVERSAMPLING_ENABLE;
   hsai_BlockA1.Init.MckOverSampling = SAI_MCK_OVERSAMPLING_ENABLE;
   hsai_BlockA1.Init.FIFOThreshold = SAI_FIFOTHRESHOLD_EMPTY;
-  hsai_BlockA1.Init.AudioFrequency = SAI_AUDIO_FREQUENCY_32K;
+  hsai_BlockA1.Init.AudioFrequency = SAI_AUDIO_FREQUENCY_48K;
   hsai_BlockA1.Init.SynchroExt = SAI_SYNCEXT_DISABLE;
   hsai_BlockA1.Init.MonoStereoMode = SAI_STEREOMODE;
   hsai_BlockA1.Init.CompandingMode = SAI_NOCOMPANDING;
@@ -80,7 +80,7 @@ void MX_SAI1_Init(void)
     HAL_SAI_DeInit(&hsai_BlockA1);
 	hsai_BlockA1.Init.NoDivider = SAI_MASTERDIVIDER_ENABLE;
 	hsai_BlockA1.Init.MckOverSampling = SAI_MCK_OVERSAMPLING_DISABLE;
-	hsai_BlockA1.Init.AudioFrequency = SAI_AUDIO_FREQUENCY_32K;
+	hsai_BlockA1.Init.AudioFrequency = SAI_AUDIO_FREQUENCY_48K;
 	if (HAL_SAI_InitProtocol(&hsai_BlockA1, SAI_I2S_STANDARD, SAI_PROTOCOL_DATASIZE_16BIT, 2) != HAL_OK)
 	{
 	  Error_Handler();

@@ -21,5 +21,7 @@ private:
   GpioLineMask m_lineA;
   GpioLineMask m_lineB;
   uint8_t m_previousState;
+  // Sum of the +/-1 quadrature steps since the encoder last rested at 00 (a detent).
+  int8_t m_steps;
   GpioLineReader& m_reader;
 };

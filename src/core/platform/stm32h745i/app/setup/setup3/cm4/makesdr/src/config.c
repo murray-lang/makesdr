@@ -51,20 +51,21 @@ void Error_Handler(void)
 }
 
 // Hardware oversampling, identical on ADC1 and ADC2 (required in dual regular-simultaneous mode).
-// Multi-trigger: TIM6 runs at ADC_OVERSAMPLING_RATIO times the sample rate and each TRGO starts one
-// conversion, so the RATIO conversions averaged into each output sample are spread evenly over the
-// output sample period. That makes the oversampler a boxcar low-pass at the output rate, which
-// rejects wideband noise that would otherwise alias, as well as averaging the ADC's own noise
-// (10*log10(25) = 14 dB less for white noise). AdcIqSource reads Ratio and RightBitShift back to set
-// TIM6 and to scale samples.
-//  - RATIO must divide the TIM6 clock / sample rate exactly (200 MHz / 32 kHz = 6250 = 2 * 5^5), or
-//    the ADC drifts against the SAI. Hence 25 rather than a power of two.
-//  - The shifted sum must fit 16 bits for DAMDF = 32_10: 25 * 65535 >> 5 = 51199. The resulting
-//    gain of 25/32 is undone in AdcIqSource.
-//  - Conversion rate: 800 kHz per ADC, i.e. 1.25 us between conversions. At 16 bits that leaves
-//    room for 1.5 cycle sampling plus 8.5 cycle conversion at the ADC clock.
-#define ADC_OVERSAMPLING_RATIO 25U
-#define ADC_OVERSAMPLING_SHIFT ADC_RIGHTBITSHIFT_5
+// Multi-trigger: LPTIM1 runs at ADC_OVERSAMPLING_RATIO times the sample rate and each LPTIM1_OUT
+// rising edge starts one conversion, so the RATIO conversions averaged into each output sample are
+// spread evenly over the output sample period. That makes the oversampler a boxcar low-pass at the
+// output rate, which rejects wideband noise that would otherwise alias, as well as averaging the
+// ADC's own noise (10*log10(16) = 12 dB less for white noise). AdcIqSource reads Ratio and
+// RightBitShift back to set LPTIM1 and to scale samples.
+//  - LPTIM1 is clocked from PLL2P (49.152 MHz), which is also the SAI2 kernel clock. The SAI frame
+//    clock is PLL2P / 1024 at 48 kHz (1536 at 32 kHz), so RATIO must divide that for the ADC to be
+//    locked to the SAI (no drift): 1024 / 16 = 64 LPTIM counts per conversion at 48 kHz.
+//  - Conversion rate: 48 kHz * 16 = 768 kHz per ADC. The ADC clock is PLL2P / 2 (ASYNC_DIV2) / 2
+//    (Rev.V internal divider) = 12.288 MHz, giving 16 cycles per conversion, enough for 1.5 cycle
+//    sampling plus 8.5 cycle conversion at 16 bits. RATIO 32 (8 cycles) would be too fast at 48 kHz.
+//  - The shifted sum must fit 16 bits for DAMDF = 32_10: 16 * 65535 >> 4 = 65535, gain 1.
+#define ADC_OVERSAMPLING_RATIO 16U
+#define ADC_OVERSAMPLING_SHIFT ADC_RIGHTBITSHIFT_4
 
 static void configureOversampling(ADC_InitTypeDef* init)
 {
@@ -100,7 +101,9 @@ enum ResultCode ADC1_Init(struct AdcChannelConfig* adcChannelConfig, ADC_MultiMo
   adcChannelConfig->adc.Init.ContinuousConvMode = DISABLE;
   adcChannelConfig->adc.Init.NbrOfConversion = 1;
   adcChannelConfig->adc.Init.DiscontinuousConvMode = DISABLE;
-  adcChannelConfig->adc.Init.ExternalTrigConv = ADC_EXTERNALTRIG_T6_TRGO;
+  // LPTIM1 on the SAI's kernel clock (PLL2P) triggers the ADCs; see configureOversampling().
+  __HAL_RCC_LPTIM1_CONFIG(RCC_LPTIM1CLKSOURCE_PLL2);
+  adcChannelConfig->adc.Init.ExternalTrigConv = ADC_EXTERNALTRIG_LPTIM1_OUT;
   adcChannelConfig->adc.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
   // Dual regular-simultaneous with DMA: master and slave are both set to DMA circular (as in ST's
   // dual-mode examples); only the master's DMA stream is started, reading ADC12_CDR.
@@ -223,9 +226,5 @@ extern HAL_StatusTypeDef MX_SAI2_ClockConfig(SAI_HandleTypeDef *hsai, uint32_t S
       (SampleRate == AUDIO_FREQUENCY_44K)) {
     return HAL_ERROR;
   }
-  // Select PLL2P as the source without touching PLL2. The CM7's PeriphCommonClock_Config sets
-  // Sai1ClockSelection rather than Sai23ClockSelection, which leaves SAI2 on PLL1Q (50 MHz), so the
-  // SAI would run 1.7% fast (32552 Hz instead of 32000).
-  // __HAL_RCC_SAI23_CONFIG(RCC_SAI23CLKSOURCE_PLL2);
   return HAL_OK;
 }

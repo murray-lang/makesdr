@@ -1,7 +1,8 @@
 #include "iq/pipeline/IqTxPipeline.h"
 
 #ifdef IS_STM32
-#define DEFAULT_SAMPLE_RATE 32000
+// #define DEFAULT_SAMPLE_RATE 32000
+#define DEFAULT_SAMPLE_RATE 48000
 #else
 #define DEFAULT_SAMPLE_RATE 48000
 #endif

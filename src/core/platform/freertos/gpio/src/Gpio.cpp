@@ -16,7 +16,7 @@ Gpio::requestOutputs(const char * contextId, GpioOutputLinesRequest* requests)
 
 ResultCode Gpio::startInputs()
 {
-  return m_inputLinesSource.start(configMINIMAL_STACK_SIZE*8, 5, "gpio"); //TODO: create a CMake option for priority
+  return m_inputLinesSource.start(configMINIMAL_STACK_SIZE*8, 6, "gpio"); //TODO: create a CMake option for priority
 }
 
 void
