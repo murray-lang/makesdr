@@ -15,11 +15,11 @@
 #include <transport/freertos/TaskRecipientT.h>
 
 #ifndef RADIO_TRANSPORT_STACK_SIZE
-#define RADIO_TRANSPORT_STACK_SIZE 1024
+#define RADIO_TRANSPORT_STACK_SIZE 2048
 #endif
 
 #ifndef RADIO_TRANSPORT_PRIORITY
-#define RADIO_TRANSPORT_PRIORITY 3
+#define RADIO_TRANSPORT_PRIORITY 6
 #endif
 
 //*****************************************************************************
@@ -71,7 +71,7 @@ public:
   ResultCode configure() { return ResultCode::OK; }
 
   // Only settings and field updates travel to the radio, so only those sides
-  // are woken; the task attaches them once it is running.
+  // are awakened; the task attaches them once it is running.
   ResultCode start()
   {
     if (m_thread.isRunning()) {

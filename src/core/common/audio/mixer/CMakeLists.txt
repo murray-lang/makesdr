@@ -38,4 +38,5 @@ target_include_directories(core-common-audio-mixer PUBLIC
 target_link_libraries(core-common-audio-mixer PUBLIC
         core-common-audio-base
         core-common-samples
+        settings-model-radio-base
 )

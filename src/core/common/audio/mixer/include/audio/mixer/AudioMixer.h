@@ -1,8 +1,11 @@
 #pragma once
 #include "AudioMixerInput.h"
+#include <settings/model/radio/AfSettings.h>
 
 #include <cstddef>
 #include <etl/vector.h>
+
+#include "ResultCode.h"
 
 // Mixes the audio of up to two RX pipelines into one interleaved stereo stream:
 //   - input B disabled: input A is duplicated to both channels and passed straight through.
@@ -18,6 +21,9 @@
 class AudioMixerBase
 {
 public:
+
+  ResultCode applyAfSettings(const AfSettings& afSettings);
+
   AudioMixerInput& inputA() { return m_inputA; }
   AudioMixerInput& inputB() { return m_inputB; }
 
@@ -32,6 +38,7 @@ public:
     );
 
 protected:
+  static sdrreal volumeToGain(float v);
   // The buffers are owned by the derived class (see AudioMixerT) and must outlive this object.
   AudioMixerBase(AudioSink& output, RealSamplesRef& pendingA, RealSamplesRef& pendingB, RealSamplesRef& stereoOut);
 

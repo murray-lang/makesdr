@@ -5,6 +5,8 @@
 #include <settings/model/radio/RxMeteringMessage.h>
 #include <settings/model/radio/iq/SpectrumMessage.h>
 #include <settings/model/radio/iq/RxPipelineSettings.h>
+#include <settings/model/meta/band/BandCategoryList.h>
+#include <settings/model/meta/mode/ModeList.h>
 
 #include "lvgl/lv_types.h"
 
@@ -16,6 +18,8 @@
 // duration of the call.
 //*****************************************************************************
 class RadioDisplay :
+  public MessageSinkT<BandCategoryList>,
+  public MessageSinkT<ModeList>,
   public MessageSinkT<SpectrumMessage>,
   public MessageSinkT<RxMeteringMessage>
 {
@@ -24,6 +28,10 @@ public:
 
   void initialise(IRadioSettingsUpdater* radioUpdater);
 
+  // Storage for the waterfall pixels instead of the LVGL heap; it must stay
+  // valid for the life of the display. Call before or after start().
+  void setWaterfallBuffer(void* buffer, uint32_t size);
+
   void start();
 
   // 'state' is the client's accumulated settings; 'changes' says what changed
@@ -31,17 +39,30 @@ public:
   template<typename RadioSettingsT>
   ResultCode handleRadioSettingsChanged(const RadioSettingsT& state, const RadioSettingsT& changes);
 
+  ResultCode applyMessage(BandCategoryList* bandCategoriesMessage) override;
+  ResultCode applyMessage(ModeList* modesMessage) override;
   ResultCode applyMessage(SpectrumMessage* spectrumMessage) override;
   ResultCode applyMessage(RxMeteringMessage* metering) override;
 
 private:
-
+  void setBandButtonText(const char* band);
+  void setModeButtonText(const char* mode);
   void setCentreFrequency(int32_t frequency);
   void setVfoFrequency(int32_t frequency);
   void setPanadapterCursor();
+  void setSignalStrength(float rssi);
+  void setAgcSpeed(AgcSpeed agcSpeed);
+  void populateBandMenu(const makesdr_BandCategoryListPb& bands, bool flat);
+  void populateModeMenu(const makesdr_ModeListPb& modes);
   // void setAmplitude(float dcShift);
   // void setPhase(float dcShift);
   // void setDcShift(float dcShift);
+
+  void handleBandSelected(const char* band);
+  void handleModeSelected(const char* mode);
+  void handleAgcSpeedSelected(int agcEnum);
+  void handleSpectrumClicked(int64_t frequency);
+  void handleVolume(int volume);
 
   IRadioSettingsUpdater* m_radioUpdater;
   int32_t m_currentIqSampleRate;
@@ -49,9 +70,13 @@ private:
   int32_t m_currentCentreFrequency;
   int32_t m_currentVfoFrequency;
   lv_obj_t * m_screen;
-  lv_obj_t * m_panadapter;
-  lv_obj_t * m_vfoDisplay;
-  lv_obj_t * m_centreFrequencyDisplay;
+  lv_obj_t * m_spectrumDisplay;
+  void* m_waterfallBuffer;
+  uint32_t m_waterfallBufferSize;
+  lv_obj_t * m_bandMenu;
+  lv_obj_t * m_modeMenu;
+  bool m_suppressSubjectHandling;
+  // lv_obj_t * m_amplitudeDisplay;
   // lv_obj_t * m_amplitudeDisplay;
   // lv_obj_t * m_phaseDisplay;
   // lv_obj_t * m_dcShiftDisplay;
@@ -73,14 +98,21 @@ RadioDisplay::handleRadioSettingsChanged(const RadioSettingsT& state, const Radi
     if (activeBandSettings != nullptr && activeBandSettings->hasFocusBand()) {
       const BandSettings* bandSettings = activeBandSettings->focusBandSettings();
 
-      if (bandSettings != nullptr && bandSettings->hasFocusPipeline()) {
-        const BandRfSettings* bandRfSettings = bandSettings->rfSettings();
-        if (bandRfSettings != nullptr && bandRfSettings->hasFrequency()) {
-          setCentreFrequency(bandRfSettings->frequency());
-        }
+      if (bandSettings != nullptr) {
+        setBandButtonText(bandSettings->getBand()->name().c_str());
         if (bandSettings->hasFocusPipeline()) {
+          const BandRfSettings* bandRfSettings = bandSettings->rfSettings();
+          if (bandRfSettings != nullptr && bandRfSettings->hasFrequency()) {
+            setCentreFrequency(bandRfSettings->frequency());
+          }
           const RxPipelineSettings* rxPipelineSettings = bandSettings->focusPipeline();
           if (rxPipelineSettings != nullptr) {
+            if (rxPipelineSettings->hasAgcSpeed()) {
+              setAgcSpeed(rxPipelineSettings->agcSpeed());
+            }
+            if (rxPipelineSettings->base().isMode()) {
+              setModeButtonText(rxPipelineSettings->base().mode().name().c_str());
+            }
             const PipelineRfSettings& pipelineRfSettings = rxPipelineSettings->base().rfSettings();
             if (pipelineRfSettings.hasFrequency()) {
               setVfoFrequency(pipelineRfSettings.frequency());

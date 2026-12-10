@@ -42,7 +42,7 @@ IqRxPipeline::IqRxPipeline(
   // // appendStage(&m_monitorStage);
   //
   // appendStage(&m_resampler);
-  // appendStage(&m_sMeterStage);
+  appendStage(&m_sMeterStage);
   appendStage(&m_agcStage);
 
 

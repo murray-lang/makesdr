@@ -140,7 +140,7 @@ DualIqBandSettings::autoComplete(
     ResultCode rc = ResultCode::ERR_SETTING_AUTOCOMPLETE_NOT_IMPLEMENTED;
     switch (path[startIndex]) {
     case makesdr_DualIqBandSettingsPb_band_request_tag:
-      return autoCompleteBand(setting, startIndex + 1, bands, modes, cache, this);
+      return autoCompleteBand(setting, startIndex, bands, modes, cache, this);
 
     case makesdr_DualIqBandSettingsPb_pipeline_a_tag:
       rc = m_pipeline_a.autoComplete(setting, startIndex + 1, modes);

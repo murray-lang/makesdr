@@ -191,8 +191,12 @@ static void prvLvglTask( void *pvParameters )
   RadioClient* radioClient = (RadioClient *)pvParameters;
 
   radioDisplay.initialise(radioClient);
+  // Waterfall pixels in spare SDRAM: ~48 KB is too much for the LVGL heap
+  radioDisplay.setWaterfallBuffer(reinterpret_cast<void*>(LVGL_PORT_SDRAM_FREE_ADDR), LVGL_PORT_SDRAM_FREE_SIZE);
   radioDisplay.start();
 
+  radioClient->connectModesSink(&radioDisplay);
+  radioClient->connectBandsSink(&radioDisplay);
   radioClient->connectSettingsListener(&displaySettingsListener);
   radioClient->connectSpectrumSink(&radioDisplay);
   radioClient->connectRxMeteringSink(&radioDisplay);

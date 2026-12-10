@@ -126,6 +126,9 @@ RadioClient::applyMessage(BandCategoryList* message)
 {
   if (message != nullptr) {
     m_bands = *message;
+    if (m_pBandsSink != nullptr) {
+      m_pBandsSink->applyMessage(message);
+    }
   }
   notifyReceived(Awaiting::Bands);
   return ResultCode::OK;
@@ -136,6 +139,9 @@ RadioClient::applyMessage(ModeList* message)
 {
   if (message != nullptr) {
     m_modes = *message;
+    if (m_pModesSink != nullptr) {
+      m_pModesSink->applyMessage(message);
+    }
   }
   notifyReceived(Awaiting::Modes);
   return ResultCode::OK;

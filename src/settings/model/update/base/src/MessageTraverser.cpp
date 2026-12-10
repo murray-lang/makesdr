@@ -45,7 +45,16 @@ MessageTraverser::updateField(pb_field_iter_t* iter, const FieldUpdateVariant &v
     break;
 
   case PB_LTYPE_UVARINT:
-    if (iter->data_size == sizeof(uint32_t)) {
+    if (iter->data_size == sizeof(uint8_t)) {
+      // enums with GCC on STM32 are given the type of the smallest type that will fit all of the values.
+      // That means uint8_t in this context, so nanopb enums are detected here as bytes.
+      // FieldUpdateVariant stores enum values such as Mode::Type as uint32_t, so make the conversion.
+      const uint32_t* pUint32Value = get_if<uint32_t>(&value);
+      if (pUint32Value == nullptr) {
+        return ResultCode::ERR_SETTING_EXPECT_UINT32;
+      }
+      *static_cast<uint8_t *>(target_ptr) = static_cast<uint8_t>(*pUint32Value);
+    } else if (iter->data_size == sizeof(uint32_t) || iter->data_size == sizeof(uint8_t)) {
       const uint32_t* pUint32Value = get_if<uint32_t>(&value);
       if (pUint32Value == nullptr) {
         return ResultCode::ERR_SETTING_EXPECT_UINT32;

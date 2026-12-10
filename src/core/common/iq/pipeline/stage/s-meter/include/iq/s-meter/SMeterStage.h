@@ -14,7 +14,7 @@
 class SMeterStage : public IqPipelineStage
 {
 public:
-  SMeterStage(PipelineId pipelineId, RxMeteringPublisher* meteringPublisher, float smoothingTauSeconds = 0.20f, float uiUpdateHz = 20.0f);
+  SMeterStage(PipelineId pipelineId, RxMeteringPublisher* meteringPublisher, float smoothingTauSeconds = 0.20f, float uiUpdateHz = 2.0f);
 
   void setSampleRateProvider(SampleRateProvider sampleRateProvider) {
     m_sampleRateProvider = sampleRateProvider;
@@ -37,11 +37,13 @@ private:
   SampleRateProvider m_sampleRateProvider;
   AgcGainDbProvider m_agcGainDbProvider;
 
-  float m_tau;
+  sdrreal m_tau;
+  sdrreal m_smoothingCoefficient;
+  sdrreal m_dt;
 
   bool m_haveAvg{false};
-  double m_pAvg{0.0};
+  sdrreal m_pAvg{0.0};
 
-  double m_minUpdatePeriodSeconds;
-  double m_secondsSinceLastPost;
+  sdrreal m_minUpdatePeriodSeconds;
+  sdrreal m_secondsSinceLastPost;
 };

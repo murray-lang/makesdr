@@ -69,6 +69,10 @@ public:
 
   // Connect before start().
   void connectSettingsListener(ISettingsListener* listener) { m_pSettingsListener = listener; }
+  // Transport sources take a single sink and this client must stay on them to
+  // keep m_bands/m_modes and advance requestAll(), so these are forwarded to.
+  void connectBandsSink(MessageSinkT<BandCategoryList>* sink) { m_pBandsSink = sink; }
+  void connectModesSink(MessageSinkT<ModeList>* sink) { m_pModesSink = sink; }
   void connectSpectrumSink(MessageSinkT<SpectrumMessage>* sink) { m_transport.connectSpectrumSink(sink); }
   void connectRxMeteringSink(MessageSinkT<RxMeteringMessage>* sink) { m_transport.connectRxMeteringSink(sink); }
 
@@ -183,6 +187,11 @@ public:
   {
     return m_pUpdater != nullptr ? m_pUpdater->stepFocusPipelineFrequency(steps, final) : ResultCode::ERR_UPDATER_NOT_SET;
   }
+  ResultCode setRxVolume(float volume, bool final) override
+  {
+    return m_pUpdater != nullptr ? m_pUpdater->setRxVolume(volume, final) : ResultCode::ERR_UPDATER_NOT_SET;
+
+  }
 
 private:
   enum class Awaiting : uint8_t { None, Capabilities, Modes, Bands, Settings };
@@ -204,6 +213,8 @@ private:
   RadioRequester m_requester;
 
   ISettingsListener* m_pSettingsListener;
+  MessageSinkT<BandCategoryList>* m_pBandsSink{nullptr};
+  MessageSinkT<ModeList>* m_pModesSink{nullptr};
 
   // The hosting task only
   Awaiting   m_awaiting{Awaiting::None};

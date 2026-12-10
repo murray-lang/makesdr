@@ -78,3 +78,11 @@ SingleIqRxUpdater::stepFocusPipelineFrequency(int32_t steps, bool final)
   FieldUpdate update (active_bands_focus_band_focus_pipeline_base_rf_frequency, steps, FieldUpdateMeaning::DELTA, final);
   return notifyFieldUpdate(update);
 }
+
+ResultCode
+SingleIqRxUpdater::setRxVolume(float volume, bool final)
+{
+  return notifyFieldUpdate(
+    FieldUpdate(receiver_volume_gain_value, volume, FieldUpdateMeaning::VALUE, final)
+  );
+}

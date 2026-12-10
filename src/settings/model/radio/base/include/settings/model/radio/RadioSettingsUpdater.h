@@ -35,6 +35,7 @@ public:
   ResultCode stepCentreFrequency(int32_t steps, bool final) override { return ResultCode::ERR_UPDATE_NOT_IMPLEMENTED; }
   ResultCode setFocusPipelineFrequency(int64_t frequency, bool final) override { return ResultCode::ERR_UPDATE_NOT_IMPLEMENTED; }
   ResultCode stepFocusPipelineFrequency(int32_t steps, bool final) override { return ResultCode::ERR_UPDATE_NOT_IMPLEMENTED; }
+  ResultCode setRxVolume(float volume, bool final) override { return ResultCode::ERR_UPDATE_NOT_IMPLEMENTED; }
 
   void connectFieldUpdateSink(FieldUpdateSink* sink) override
   {

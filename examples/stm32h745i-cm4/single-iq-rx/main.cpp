@@ -7,7 +7,8 @@
 #include <radios/iq/SingleIqRxRadio.h>
 #include <settings/model/radio/iq/SingleIqRxSettings.h>
 
-#include <settings/model/meta/band/mostBandCategories.h>
+// #include <settings/model/meta/band/mostBandCategories.h>
+#include <settings/model/meta/band/shortwaveBandCategories.h>
 #include <settings/model/meta/mode/basicModes.h>
 #include <test/settings/testRadioSettings.h>
 
@@ -19,7 +20,7 @@
 
 // #include "audio/audioLoopbackTask.h" // Out of the build: see single-iq-rx.cmake
 
-BandCategoryList bandsByCategory(mostBandCategories);
+BandCategoryList bandsByCategory(shortwaveBandCategories);
 ModeList modeList(basicModes);
 SingleIqRxSettings::Cache bandSettingsCache;
 

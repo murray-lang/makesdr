@@ -37,7 +37,7 @@ SingleIqBandSettings::autoComplete(
     return ResultCode::ERR_SETTING_AUTOCOMPLETE_PATH_INVALID;
   }
   if (path[startIndex] == makesdr_SingleIqBandSettingsPb_band_request_tag) {
-    return autoCompleteBand(setting, startIndex + 1, bands, modes, cache, this);
+    return autoCompleteBand(setting, startIndex, bands, modes, cache, this);
   }
   if (path[startIndex] == makesdr_SingleIqBandSettingsPb_focus_pipeline_tag) {
     ResultCode rc = m_focusPipeline.autoComplete(setting, startIndex + 1, modes);

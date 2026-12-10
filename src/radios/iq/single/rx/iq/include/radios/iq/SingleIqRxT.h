@@ -7,6 +7,8 @@
 
 #include <transport/IRadioPublishers.h>
 #include <config/struct/SdrConfig.h>
+
+#include "settings/model/radio/ReceiverSettings.h"
 #include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
 
 
@@ -63,6 +65,13 @@ public:
   ResultCode apply(RadioSettings& settings) override
   {
     ResultCode rc = ResultCode::OK;
+    if (settings.hasReceiver()) {
+      ReceiverSettings* receiver = settings.receiver();
+      if (receiver->hasVolume()) {
+        const AfSettings& afSettings = receiver->volume();
+        m_mixer.applyAfSettings(afSettings);
+      }
+    }
     if (settings.hasActiveBands()) {
       ActiveBandSettings* activeBandSettings = settings.activeBands();
 

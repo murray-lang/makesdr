@@ -1,8 +1,10 @@
 #pragma once
-#include <settings/model/base/FieldDescriptor.h>
+#include <settings/model/update/FieldDescriptor.h>
 
 // Auto-generated pre-resolved field descriptors
 // Uncomment the ones you need, likewise in SingleIqRxTxResolved.cpp
+
+namespace SingleIqRxTxResolved{
 // extern const FieldDescriptor active_bands;
 // extern const FieldDescriptor active_bands_focus_band;
 // extern const FieldDescriptor active_bands_focus_band_band_request;
@@ -68,6 +70,11 @@
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_coarse_delta;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_fine_delta;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_phase_use_fine;
+// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift;
+// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_value;
+// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_coarse_delta;
+// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_fine_delta;
+// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_use_fine;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_mute;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed;
 // extern const FieldDescriptor receiver;
@@ -85,3 +92,5 @@
 // extern const FieldDescriptor transmitter_mic_gain_fine_delta;
 // extern const FieldDescriptor transmitter_mic_gain_use_fine;
 // extern const FieldDescriptor ptt;
+
+}

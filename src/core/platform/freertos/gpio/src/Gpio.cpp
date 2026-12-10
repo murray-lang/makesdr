@@ -1,6 +1,8 @@
 #include "gpio/service/Gpio.h"
 
-
+#ifndef GPIO_TASK_PRIORITY
+#define GPIO_TASK_PRIORITY 6
+#endif
 
 ResultCode
 Gpio::requestInputs(const char * contextId, GpioInputLinesRequestVector& requests)
@@ -16,7 +18,7 @@ Gpio::requestOutputs(const char * contextId, GpioOutputLinesRequest* requests)
 
 ResultCode Gpio::startInputs()
 {
-  return m_inputLinesSource.start(configMINIMAL_STACK_SIZE*8, 6, "gpio"); //TODO: create a CMake option for priority
+  return m_inputLinesSource.start(configMINIMAL_STACK_SIZE*8, GPIO_TASK_PRIORITY, "gpio"); //TODO: create a CMake option for priority
 }
 
 void
