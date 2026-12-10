@@ -45,7 +45,16 @@ MessageTraverser::updateField(pb_field_iter_t* iter, const FieldUpdateVariant &v
     break;
 
   case PB_LTYPE_UVARINT:
-    if (iter->data_size == sizeof(uint32_t)) {
+    if (iter->data_size == sizeof(uint8_t)) {
+      // enums with GCC on STM32 are given the type of the smallest type that will fit all of the values.
+      // That means uint8_t in this context, so nanopb enums are detected here as bytes.
+      // FieldUpdateVariant stores enum values such as Mode::Type as uint32_t, so make the conversion.
+      const uint32_t* pUint32Value = get_if<uint32_t>(&value);
+      if (pUint32Value == nullptr) {
+        return ResultCode::ERR_SETTING_EXPECT_UINT32;
+      }
+      *static_cast<uint8_t *>(target_ptr) = static_cast<uint8_t>(*pUint32Value);
+    } else if (iter->data_size == sizeof(uint32_t) || iter->data_size == sizeof(uint8_t)) {
       const uint32_t* pUint32Value = get_if<uint32_t>(&value);
       if (pUint32Value == nullptr) {
         return ResultCode::ERR_SETTING_EXPECT_UINT32;
@@ -100,9 +109,9 @@ MessageTraverser::pb_calc_steppable_float(float oldValue, float delta, float coa
   float step = useFine ? fineStep : coarseStep;
   float value = oldValue + delta*step;
   // Snap to a multiple of the step size
-  if (step != 0.0f) {
-    value = std::floor(value / step) * step;
-  }
+  // if (step != 0.0f) {
+  //   value = std::floor(value / step) * step;
+  // }
   *newValue = value;
 }
 
@@ -157,12 +166,16 @@ MessageTraverser::updateSteppable(pb_field_iter_t* msg_iter, const FieldUpdateVa
   bool useFine = *(bool*)use_fine;
 
   if (type == PB_LTYPE_FIXED32) {
-    const float* pDelta = get_if<float>(&steppableValue);
-    if (pDelta == nullptr) {
+    float delta = 0.0f;
+    if (holds_alternative<float>(steppableValue)) {
+      delta = get<float>(steppableValue);
+    } else if (holds_alternative<int32_t>(steppableValue)) {
+      delta = static_cast<float>(get<int32_t>(steppableValue));
+    } else {
       return ResultCode::ERR_SETTING_EXPECT_FLOAT;
     }
     float result;
-    pb_calc_steppable_float(*(float*)value, *pDelta, *(float*)coarse_delta, *(float*)fine_delta, useFine, &result);
+    pb_calc_steppable_float(*(float*)value, delta, *(float*)coarse_delta, *(float*)fine_delta, useFine, &result);
 
     return updateField(&value_iter, result);
   }

@@ -18,7 +18,6 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 
-// extern "C" {
 #include "main.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -32,8 +31,10 @@
 #include <lvgl/lvgl.h>
 #include <lvgl_port_lcd.h>
 #include <lvgl_port_touchpad.h>
+#include <ui/lvgl/RadioDisplay.h>
 #include <demos/lv_demos.h>
-// }
+
+
 #include <stm32h745i/app/support/safe_printf.h>
 #include <stm32h745i/mpu_config.h>
 #include <stm32h745i/config.h>
@@ -45,7 +46,7 @@
 
 #include <string.h>
 #include <stm32h745i/app/support/usb_manager.h>
-#include <tinyusb/device/usbd.h>
+// #include <tinyusb/device/usbd.h>
 
 #include "stm32h745i/client/RadioClient.h"
 #include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
@@ -74,10 +75,21 @@
 #define HSEM_ID_0 (0U) /* HW semaphore 0*/
 #endif
 
-char MMCPath[4]; /* SD card logical drive path */
+
+static RadioDisplay radioDisplay;
+
+// Passes the client's settings to the display. Both are on the LVGL task.
+class DisplaySettingsListener : public ISettingsListener
+{
+public:
+  void radioSettingsChanged(const RadioClient::RadioSettings& state, const RadioClient::RadioSettings& changes) override
+  {
+    radioDisplay.handleRadioSettingsChanged<RadioClient::RadioSettings>(state, changes);
+  }
+};
+static DisplaySettingsListener displaySettingsListener;
 
 static void prvLvglTask( void *pvParameters );
-static void prvRadioTask( void *pvParameters );
 
 extern "C" void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
@@ -115,7 +127,7 @@ int main(void)
   // flash at the 64MHz reset clock before reaching main(), which took
   // longer than ST's default 0xFFFF iterations.
   int32_t timeout = 0x00FFFFFF;
-  while((__HAL_RCC_GET_FLAG(RCC_FLAG_D2CKRDY) != RESET) && (timeout-- > 0));
+  while((__HAL_RCC_GET_FLAG(RCC_FLAG_D2CKRDY) != RESET) && (timeout-- > 0)) {}
 
   if ( timeout < 0 )
   {
@@ -144,18 +156,12 @@ int main(void)
   LOCK_HSEM(HSEM_ID_0);
   UNLOCK_HSEM(HSEM_ID_0);// This signals the CM4 to wake up
 
-  BaseType_t rc = xTaskCreate( prvLvglTask, "LVGL", 2048, NULL, LVGL_TASK_PRIORITY, NULL );
-  if (rc == pdPASS) {
-    // SAFE_PRINTF("[CM7]\txTaskCreate() succeeded\r\n");
-  } else {
-    // SAFE_PRINTF("[CM7]\txTaskCreate() returned: %ld", rc);
-  }
+  static RadioClient radioClient;
 
-  rc = xTaskCreate( prvRadioTask, "Client", 2048, NULL, LVGL_TASK_PRIORITY, NULL );
-  if (rc == pdPASS) {
-    // SAFE_PRINTF("[CM7]\tprvRadioTask created\r\n");
-  } else {
-    // SAFE_PRINTF("[CM7]\tprvRadioTask xTaskCreate() returned: %ld", rc);
+  // The one task for LVGL, the radio client and its transport
+  BaseType_t rc = xTaskCreate( prvLvglTask, "LVGL", 3072, &radioClient, LVGL_TASK_PRIORITY, NULL );
+  if (rc != pdPASS) {
+    Error_Handler();
   }
   vTaskStartScheduler();
 
@@ -172,43 +178,6 @@ int main(void)
   /* USER CODE END 3 */
 }
 
-static void prvRadioTask( void *pvParameters )
-{
-  static RadioClient client;
-  ResultCode rc1 = client.start();
-  SAFE_PRINTF("[CM7]:\tclient.start() returned %d\r\n", rc1);
-  if (rc1 == ResultCode::OK) {
-    client.requestAll();
-  }
-
-  TickType_t xLastWakeTime = xTaskGetTickCount();
-  const TickType_t xFrequency = pdMS_TO_TICKS(10);
-  while (1) {
-    // vTaskDelay(pdMS_TO_TICKS(1000)); // Sleep to avoid wasting CPU
-    // if (rc == ResultCode::OK) {
-    //   int64_t& centerFrequency = radioSettings.body().active_bands.band_1.pipeline_a.base.rf.centre_frequency.value;
-    //   SAFE_PRINTF("[CM4]\t Centre frequency %ld\r\n", static_cast<int32_t>(centerFrequency));
-    // }
-    // BSP_LED_Toggle(LED_GREEN);
-    //if (rc == ResultCode::OK) {
-    // tuh_task_ext(xFrequency, false);
-    // tuh_task();
-    // }
-
-
-    // Wait for next cycle
-    vTaskDelayUntil(&xLastWakeTime, xFrequency);
-  }
-}
-
-// void vApplicationTickHook(void)
-// {
-//   /* Calls lv_tick_inc with 1ms increment */
-//   // lv_tick_inc(1);
-//   // BSP_LED_On(LED2);
-//   HAL_IncTick();
-// }
-
 static void prvLvglTask( void *pvParameters )
 {
   // SAFE_PRINTF("[CM7]:\tInitializing LVGL and LCD...\r\n");
@@ -219,16 +188,36 @@ static void prvLvglTask( void *pvParameters )
 
   touchpad_init();
 
-  lv_demo_widgets();
+  RadioClient* radioClient = (RadioClient *)pvParameters;
+
+  radioDisplay.initialise(radioClient);
+  // Waterfall pixels in spare SDRAM: ~48 KB is too much for the LVGL heap
+  radioDisplay.setWaterfallBuffer(reinterpret_cast<void*>(LVGL_PORT_SDRAM_FREE_ADDR), LVGL_PORT_SDRAM_FREE_SIZE);
+  radioDisplay.start();
+
+  radioClient->connectModesSink(&radioDisplay);
+  radioClient->connectBandsSink(&radioDisplay);
+  radioClient->connectSettingsListener(&displaySettingsListener);
+  radioClient->connectSpectrumSink(&radioDisplay);
+  radioClient->connectRxMeteringSink(&radioDisplay);
+
+  // This task now hosts the transport: messages are delivered to the client
+  // and the display from radioClient.waitAndDispatch() below.
+  ResultCode rc = radioClient->start();
+  SAFE_PRINTF("[CM7]:\tradioClient.start() returned %d\r\n", rc);
+  if (rc == ResultCode::OK) {
+    // Returns at once; the replies advance it
+    radioClient->requestAll();
+  }
+
   for (;;) {
-    // Must block: this task outranks ClientTransport (and anything else
-    // below configMAX_PRIORITIES - 2), which would otherwise never run.
     uint32_t idleMs = lv_timer_handler();
     if (idleMs == LV_NO_TIMER_READY || idleMs > 10) {
       idleMs = 10;
     }
+    // Must block, so lower priority tasks can run. Wakes early for messages.
     const TickType_t ticks = pdMS_TO_TICKS(idleMs);
-    vTaskDelay(ticks > 0 ? ticks : 1);
+    radioClient->waitAndDispatch(ticks > 0 ? ticks : 1);
   }
 }
 

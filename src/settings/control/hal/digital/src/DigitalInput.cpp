@@ -2,6 +2,9 @@
 #include "settings/control/digital/DigitalInput.h"
 
 #include "settings/model/update/FieldUpdateSink.h"
+#include "settings/model/update/ResolveDottedStringFunc.h"
+#include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
+// #include <cstdio>
 
 DigitalInput::DigitalInput()
   : m_lineEventCallback(
@@ -41,6 +44,7 @@ DigitalInput::configure(const Config::DigitalInput::Fields& config, ResolveDotte
 
   if (config.settingPath) {
     m_id = config.settingPath.value();
+    // printf("Resolving setting path: %s\r\n", config.settingPath.value().c_str());
     return resolver(config.settingPath.value().c_str(), m_settingDescriptor);
   } else if (config.settingDescriptor) {
     return m_settingDescriptor.configure(config.settingDescriptor.value());

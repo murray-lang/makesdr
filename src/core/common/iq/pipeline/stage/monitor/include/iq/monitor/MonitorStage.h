@@ -21,7 +21,7 @@ public:
     , m_spectrumPublisher(fftPublisher)
     , m_sampleRateProvider(nullptr)
     , m_enabled(false)
-    , m_averageBuffers(16)
+    , m_averageBuffers(8)
     , m_buffersAccumulated(0)
     , m_powerSpectrum()
     // , m_fft(WindowType::HANNING)

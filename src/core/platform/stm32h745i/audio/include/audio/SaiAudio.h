@@ -31,7 +31,7 @@ class SaiAudio : public AudioOutputBase, public Runnable
 public:
   // Fixed for now. It must be in the 48 kHz family, because the SAI2 kernel clock is the CM7's
   // PLL2P (see MX_SAI2_ClockConfig() in setup3).
-  static constexpr uint32_t sampleRateHz = 32000;
+  static constexpr uint32_t sampleRateHz = 48000;
 
   // Frames per half of the circular DMA buffer. The DMA IRQ fires once per half.
   static constexpr uint32_t dmaHalfFrames = SAIAUDIO_DMA_HALF_FRAMES;

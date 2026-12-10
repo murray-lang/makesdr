@@ -5,6 +5,7 @@
 const FieldEntry iq_corrections_fields[] = {
   {"amplitude", 1001, steppable_fields},
   {"phase", 1002, steppable_fields},
+  {"dc_shift", 1003, steppable_fields},
   {nullptr, 0,  nullptr}
 };
 
@@ -44,7 +45,7 @@ const FieldEntry active_bands_fields[] = {
   {nullptr, 0,  nullptr}
 };
 
-extern const FieldEntry basic_iq_rx_radio_fields[] = {
+extern const FieldEntry single_iq_rx_radio_fields[] = {
   {"active_bands", makesdr_SingleIqRxSettingsPb_active_bands_tag,  active_bands_fields},
   {"receiver", makesdr_SingleIqRxSettingsPb_receiver_tag,  receiver_fields},
   {"ptt", makesdr_SingleIqRxSettingsPb_ptt_tag,  nullptr},

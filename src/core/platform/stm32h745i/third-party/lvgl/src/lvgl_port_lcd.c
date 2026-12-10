@@ -90,11 +90,15 @@ void LCD_init(void)
         abort();
 
     /* Set buffers in SDRAM with proper cache alignment
-     * Using double buffering to avoid tearing */
+     * Using double buffering to avoid tearing.
+     * Size by the colour format actually used (ARGB8888, 4 bytes/pixel), not
+     * sizeof(lv_color_t), which is 3 bytes (RGB888) in LVGL v9 and would make
+     * each buffer only 204 of the 272 rows. */
     lv_display_set_buffers(display,
                           (void*)LVGL_BUFFER_ADDR_AT_SDRAM,
                           (void*)LVGL_BUFFER_2_ADDR_AT_SDRAM,
-                          Lcd_Ctx[LCD_INSTANCE].XSize * Lcd_Ctx[LCD_INSTANCE].YSize * sizeof(lv_color_t),
+                          Lcd_Ctx[LCD_INSTANCE].XSize * Lcd_Ctx[LCD_INSTANCE].YSize
+                            * lv_color_format_get_size(LV_COLOR_FORMAT_ARGB8888),
                           LV_DISPLAY_RENDER_MODE_PARTIAL);
 
     /* Set the flush callback */
@@ -144,7 +148,9 @@ static void disp_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px
     /* Calculate area size for cache operations */
     uint32_t width = lv_area_get_width(area);
     uint32_t height = lv_area_get_height(area);
-    uint32_t buffer_size = width * height * sizeof(lv_color_t);
+    /* Whole rendered area (partial mode: px_map is contiguous, width * height pixels).
+     * Note lv_color_format_get_size() is bytes per *pixel*, not per area. */
+    uint32_t buffer_size = width * height * lv_color_format_get_size(lv_display_get_color_format(disp));
 
     /* Clean D-Cache for the source buffer to ensure DMA2D reads correct data
      * This is critical to prevent smearing artifacts on STM32H745 */
@@ -160,12 +166,18 @@ static void disp_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px
 
     /* Clean D-Cache for destination framebuffer region
      * This ensures the LTDC peripheral sees the updated data */
-    uint32_t fb_line_size = Lcd_Ctx[LCD_INSTANCE].XSize * Lcd_Ctx[LCD_INSTANCE].BppFactor;
-    for (uint32_t y = 0; y < height; y++)
-    {
-        void *line_addr = (void*)(fb_address + y * fb_line_size);
-        clean_dcache_by_addr(line_addr, width * Lcd_Ctx[LCD_INSTANCE].BppFactor);
-    }
+    /*
+     * Commented out because:
+     * - The data never passes through the CPU's cache. The DMA2D writes straight to the framebuffer in SDRAM,
+     *   and the LTDC reads straight from SDRAM. A cache clean only writes the CPU's own pending changes back to memory.
+     * - There's nothing to write back. The CPU never writes to the framebuffer, so it has no pending changes there.
+     */
+    // uint32_t fb_line_size = Lcd_Ctx[LCD_INSTANCE].XSize * Lcd_Ctx[LCD_INSTANCE].BppFactor;
+    // for (uint32_t y = 0; y < height; y++)
+    // {
+    //     void *line_addr = (void*)(fb_address + y * fb_line_size);
+    //     clean_dcache_by_addr(line_addr, width * Lcd_Ctx[LCD_INSTANCE].BppFactor);
+    // }
 
     /* Notify LVGL that flushing is complete */
     lv_display_flush_ready(disp);
@@ -212,13 +224,41 @@ static uint8_t CopyImageToLcdFrameBuffer(void *pSrc, void *pDst, uint32_t xSize,
 
     hlcd_dma2d.Instance = DMA2D;
 
+    /* Foreground (input) layer. HAL_DMA2D_Init() does not touch FGPFCCR/FGOR,
+     * and LVGL's DMA2D draw unit (LV_USE_DRAW_DMA2D) writes those registers
+     * directly. After a translucent fill it leaves FG = A8 with "replace
+     * alpha" = fill opa and FGCOLR = fill colour, so without this the copy
+     * below would output a solid translucent block instead of px_map. */
+    hlcd_dma2d.LayerCfg[1].InputOffset = 0;
+    hlcd_dma2d.LayerCfg[1].InputColorMode = DMA2D_INPUT_ARGB8888;
+    hlcd_dma2d.LayerCfg[1].AlphaMode = DMA2D_NO_MODIF_ALPHA;
+    hlcd_dma2d.LayerCfg[1].InputAlpha = 0xFF;
+    hlcd_dma2d.LayerCfg[1].AlphaInverted = DMA2D_REGULAR_ALPHA;
+    hlcd_dma2d.LayerCfg[1].RedBlueSwap = DMA2D_RB_REGULAR;
+    hlcd_dma2d.LayerCfg[1].ChromaSubSampling = DMA2D_NO_CSS;
+
     /* Initialize and start DMA2D transfer */
-    if (HAL_DMA2D_Init(&hlcd_dma2d) == HAL_OK)
+    if (HAL_DMA2D_Init(&hlcd_dma2d) == HAL_OK &&
+        HAL_DMA2D_ConfigLayer(&hlcd_dma2d, 1) == HAL_OK)
     {
+        /* LVGL's DMA2D draw unit (polling mode) waits on CR.START and never
+         * clears ISR.TCIF, so after any LVGL fill the transfer-complete flag is
+         * still set. HAL_DMA2D_PollForTransfer() waits on TCIF, so without this
+         * it returns at once while the copy is still running; LVGL's next fill
+         * is then ignored by the busy DMA2D and that area stays unpainted
+         * (the "black band"). */
+        __HAL_DMA2D_CLEAR_FLAG(&hlcd_dma2d, DMA2D_FLAG_TC | DMA2D_FLAG_TE | DMA2D_FLAG_CE);
+
         if (HAL_DMA2D_Start(&hlcd_dma2d, (uint32_t)pSrc, (uint32_t)pDst, xSize, ySize) == HAL_OK)
         {
             /* Wait for DMA2D transfer to complete */
             hal_status = HAL_DMA2D_PollForTransfer(&hlcd_dma2d, 20);
+            if (hal_status != HAL_OK)
+            {
+                /* Never return with the DMA2D still busy: LVGL would start
+                 * its next fill on it and the fill would be lost. */
+                HAL_DMA2D_Abort(&hlcd_dma2d);
+            }
             lcd_status = (hal_status == HAL_OK) ? BSP_ERROR_NONE : BSP_ERROR_BUS_DMA_FAILURE;
         }
         else

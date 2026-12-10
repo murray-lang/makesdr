@@ -21,8 +21,8 @@ add_compile_options(
     -fstack-usage
     -fcyclomatic-complexity
     -static
-    -MMD
-    -MP
+    # No -MMD/-MP here: CMake adds -MD itself, and -MMD would override it and
+    # drop -isystem headers (e.g. ETL) from dependency tracking.
 )
 
 # C++ specific flags

@@ -122,7 +122,7 @@ void createRadioConfig(Config::Radio::Fields& config)
 
   Config::AdcIqSource::Fields adcIqSource = {
     Config::Alternative{ Config::AdcIqSource::type },
-    32000
+    48000
   };
   Config::IqIo::IqSourceConfigVariant iqSource = adcIqSource;
   // Speaker on receive, line-in on transmit (half duplex): the WM8994 on SAI2.

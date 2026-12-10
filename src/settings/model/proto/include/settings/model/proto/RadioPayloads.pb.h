@@ -586,24 +586,24 @@ extern const pb_msgdesc_t makesdr_RxMeteringPayloadPb_msg;
 #define makesdr_BasicRxTxSettingsPayloadPb_size  298
 #define makesdr_CapabilitiesPayloadPb_size       66
 #define makesdr_CapabilitiesPb_size              56
-#define makesdr_DualIqRxSettingsPayloadPb_size   568
-#define makesdr_DualIqRxTxSettingsPayloadPb_size 767
+#define makesdr_DualIqRxSettingsPayloadPb_size   608
+#define makesdr_DualIqRxTxSettingsPayloadPb_size 827
 #define makesdr_FieldUpdatePayloadPb_size        77
 #define makesdr_FrequencyRangePb_size            22
 #define makesdr_IqPayloadPb_size                 20500
 #define makesdr_ModesPayloadPb_size              631
 #define makesdr_RadioCacheBasicPayloadPb_size    2471
-#define makesdr_RadioCacheDualIqPayloadPb_size   5411
-#define makesdr_RadioCacheRxTxDualIqPayloadPb_size 7161
-#define makesdr_RadioCacheSingleIqPayloadPb_size 3591
+#define makesdr_RadioCacheDualIqPayloadPb_size   5811
+#define makesdr_RadioCacheRxTxDualIqPayloadPb_size 7761
+#define makesdr_RadioCacheSingleIqPayloadPb_size 3791
 #define makesdr_RadioLookupPayloadPb_size        9061
 #define makesdr_RadioPayloadBasePb_size          8
 #define makesdr_RadioPayloadHeaderPb_size        6
 #define makesdr_RxMeteringPayloadPb_size         22
-#define makesdr_SingleIqRxSettingsPayloadPb_size 386
-#define makesdr_SingleIqRxTxSettingsPayloadPb_size 410
+#define makesdr_SingleIqRxSettingsPayloadPb_size 406
+#define makesdr_SingleIqRxTxSettingsPayloadPb_size 430
 #define makesdr_SpectrumPayloadPb_size           1056
-#define makesdr_SplitBandDualIqRxTxSettingsPayloadPb_size 1480
+#define makesdr_SplitBandDualIqRxTxSettingsPayloadPb_size 1600
 
 #ifdef __cplusplus
 } /* extern "C" */

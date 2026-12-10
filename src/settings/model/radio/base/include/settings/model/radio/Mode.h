@@ -76,7 +76,44 @@ public:
   [[nodiscard]] int32_t hiCut() const { return m_rawRef.hi_cut; }
   [[nodiscard]] int32_t offset() const { return m_rawRef.offset; }
 
-protected:
+  static constexpr Type typeFromString(etl::string_view str)
+  {
+    for (const auto& entry : kStringMap) {
+      if (str == entry.name) {
+        return entry.type;
+      }
+    }
+    return Type::NONE;
+  }
+
+  static constexpr etl::string_view stringFromType(Type type)
+  {
+    for (const auto& entry : kStringMap) {
+      if (type == entry.type) {
+        return entry.name;
+      }
+    }
+    return "";
+  }
+
+private:
+  struct Entry
+  {
+    etl::string_view name;
+    Type type;
+  };
+
+  static constexpr etl::array<Entry, 8> kStringMap = {{
+    {"AMN",  Type::AMN},
+    {"AMW",  Type::AMW},
+    {"LSB",  Type::LSB},
+    {"USB",  Type::USB},
+    {"FMN",  Type::FMN},
+    {"FMW",  Type::FMW},
+    {"CWL",  Type::CWL},
+    {"CWU",  Type::CWU}
+  }};
+
   Proto& m_rawRef;
   StringRef m_name;
   StringRef m_label;

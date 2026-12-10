@@ -57,7 +57,6 @@ private:
 
   IqPublisher* m_iqPublisher;
   SpectrumPublisher* m_spectrumPublisher;
-  IqCorrection m_iqCorrection;
   Resampler m_resampler;
   FilterStage m_ifFilter;
 

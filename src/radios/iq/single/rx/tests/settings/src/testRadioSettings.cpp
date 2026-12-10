@@ -12,13 +12,13 @@ static constexpr makesdr_SingleIqRxSettingsPb constTestRadioSettingsPb = {
     .focus_band =   {
       .which_band_or_request = makesdr_SingleIqBandSettingsPb_band_request_tag,
       .band_or_request {
-        .band_request = "20m",
+        .band_request = "30m",
       },
       .has_rf = true,
       .rf =  {
         .has_frequency = true,
         .frequency =  {
-          .value =  14200000,
+          .value = 14200000,
           .coarse_delta =  50000,
           .fine_delta =  10000,
         },
@@ -47,7 +47,7 @@ static constexpr makesdr_SingleIqRxSettingsPb constTestRadioSettingsPb = {
         .base = {
           .which_mode_or_request = makesdr_PipelineSettingsPb_mode_request_tag,
           .mode_or_request =  {
-            .mode_request =  makesdr_ModeType_MODE_AMN,
+            .mode_request =  makesdr_ModeType_MODE_LSB,
           },
           .has_rf = true,
           .rf =  {
@@ -57,12 +57,37 @@ static constexpr makesdr_SingleIqRxSettingsPb constTestRadioSettingsPb = {
             .max_positive_offset = 0,
             .has_frequency = true,
             .frequency =  {
-              .value =  14220000,
+              .value = 14200000,
               .coarse_delta =  1000,
               .fine_delta =  100,
-              .use_fine = false
+              .use_fine = true
+            }
+          },
+          .has_iq_corrections = true,
+          .iq_corrections = {
+            .has_amplitude = true,
+            .amplitude =  {
+              .value =  0.09,
+              .coarse_delta =  0.01,
+              .fine_delta =  0.001,
+              .use_fine = true
+            },
+            .has_phase = true,
+            .phase = {
+              .value =  0.07,
+              .coarse_delta =  0.01,
+              .fine_delta =  0.001,
+              .use_fine = true
+            },
+            .has_dc_shift = true,
+            .dc_shift = {
+              .value =  0.38965,
+              .coarse_delta =  100.0f/32768.0f,
+              .fine_delta =  10.0f/32768.0f,
+              .use_fine = true
             }
           }
+
         },
         .has_mute = true,
         .mute =  false,

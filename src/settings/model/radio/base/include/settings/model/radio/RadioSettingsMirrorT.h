@@ -5,6 +5,8 @@
 #include <settings/model/message/PayloadPurpose.h>
 #include "RadioRequester.h"
 
+// #include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
+
 //*****************************************************************************
 // The client's copy of the radio's settings, kept current from the settings
 // the radio sends, and the route by which local changes go back to it.
@@ -20,14 +22,22 @@
 //   connectRadioSettingsSink(MessageSinkT<RadioSettings>*)
 //   UpdateTransport& getUpdateTransport()
 //*****************************************************************************
-template<typename TransportT, typename ListenerT>
+template<typename TransportT>
 class RadioSettingsMirrorT : public MessageSinkT<typename TransportT::RadioSettings>
 {
 public:
   using RadioSettings = typename TransportT::RadioSettings;
   using UpdateTransport = typename TransportT::UpdateTransport;
 
-  RadioSettingsMirrorT(TransportT& transport, ListenerT* listener)
+  class IListener
+  {
+  public:
+    virtual void radioSettingsChanged(const RadioSettings& state, const RadioSettings& changes) = 0;
+  protected:
+    ~IListener() = default;
+  };
+
+  RadioSettingsMirrorT(TransportT& transport, IListener* listener)
     : m_updateTransport(transport.getUpdateTransport())
     , m_listener(listener)
   {
@@ -43,6 +53,7 @@ public:
 
   ResultCode applyMessage(RadioSettings* delta) override
   {
+
     if (delta == nullptr) return ResultCode::OK;
     const bool isReplace = delta->purpose() == PayloadPurpose::PURPOSE_REPLACE;
     ResultCode rc = isReplace
@@ -53,7 +64,8 @@ public:
       // of 'changes' is what downstream change checking relies on. A replace changes everything,
       // so the fully-present merged settings stand in for the changes.
       const RadioSettings& changes = isReplace ? m_settings : *delta;
-      m_listener->template applySettings<RadioSettings>(m_settings, changes);
+      m_listener->radioSettingsChanged(m_settings, changes);
+      m_settings.setAllFieldsPresence(false); // Mark as unchanged.
     }
     return rc;
   }
@@ -70,5 +82,5 @@ public:
 private:
   RadioSettings m_settings;
   UpdateTransport& m_updateTransport;
-  ListenerT* m_listener;
+  IListener* m_listener;
 };

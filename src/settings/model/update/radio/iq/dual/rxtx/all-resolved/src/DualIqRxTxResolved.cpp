@@ -2,6 +2,8 @@
 
 // Pre-resolved field descriptors (no string processing at runtime)
 // Uncomment the ones you need, likewise in DualIqRxTxResolved.h
+
+namespace DualIqRxTxResolved{
 /*
 const FieldDescriptor active_bands = FieldDescriptor(
     FieldPath{2},
@@ -16,11 +18,13 @@ const FieldDescriptor active_bands_focus_band = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_band_request = FieldDescriptor(
     FieldPath{2, 1, 1},
     true,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_band = FieldDescriptor(
     FieldPath{2, 1, 2},
@@ -133,11 +137,13 @@ const FieldDescriptor active_bands_focus_band_rf = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 5, 1001},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 5, 1001, 1},
@@ -264,11 +270,13 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base = FieldDescrip
     true
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode_request = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 1},
     true,
     true
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 2},
@@ -325,16 +333,20 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf = FieldDesc
     true
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001},
     false,
     true
 );
+*/
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001, 1},
     false,
     true
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_coarse_delta = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001, 2},
@@ -447,16 +459,55 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections
     true
 );
 */
+/*
+const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift = FieldDescriptor(
+    FieldPath{2, 1, 10, 1, 4, 1003},
+    false,
+    true
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_value = FieldDescriptor(
+    FieldPath{2, 1, 10, 1, 4, 1003, 1},
+    false,
+    true
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_coarse_delta = FieldDescriptor(
+    FieldPath{2, 1, 10, 1, 4, 1003, 2},
+    false,
+    true
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_fine_delta = FieldDescriptor(
+    FieldPath{2, 1, 10, 1, 4, 1003, 3},
+    false,
+    true
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_use_fine = FieldDescriptor(
+    FieldPath{2, 1, 10, 1, 4, 1003, 4},
+    false,
+    true
+);
+*/
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_mute = FieldDescriptor(
     FieldPath{2, 1, 10, 2},
     false,
     true
 );
+*/
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed = FieldDescriptor(
     FieldPath{2, 1, 10, 3},
     false,
     true
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_pipeline_a = FieldDescriptor(
     FieldPath{2, 1, 11},
@@ -656,6 +707,41 @@ const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_pha
 /*
 const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_phase_use_fine = FieldDescriptor(
     FieldPath{2, 1, 11, 1, 4, 1002, 4},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_dc_shift = FieldDescriptor(
+    FieldPath{2, 1, 11, 1, 4, 1003},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_dc_shift_value = FieldDescriptor(
+    FieldPath{2, 1, 11, 1, 4, 1003, 1},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_dc_shift_coarse_delta = FieldDescriptor(
+    FieldPath{2, 1, 11, 1, 4, 1003, 2},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_dc_shift_fine_delta = FieldDescriptor(
+    FieldPath{2, 1, 11, 1, 4, 1003, 3},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_a_base_iq_corrections_dc_shift_use_fine = FieldDescriptor(
+    FieldPath{2, 1, 11, 1, 4, 1003, 4},
     false,
     false
 );
@@ -878,6 +964,41 @@ const FieldDescriptor active_bands_focus_band_pipeline_b_base_iq_corrections_pha
 );
 */
 /*
+const FieldDescriptor active_bands_focus_band_pipeline_b_base_iq_corrections_dc_shift = FieldDescriptor(
+    FieldPath{2, 1, 12, 1, 4, 1003},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_b_base_iq_corrections_dc_shift_value = FieldDescriptor(
+    FieldPath{2, 1, 12, 1, 4, 1003, 1},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_b_base_iq_corrections_dc_shift_coarse_delta = FieldDescriptor(
+    FieldPath{2, 1, 12, 1, 4, 1003, 2},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_b_base_iq_corrections_dc_shift_fine_delta = FieldDescriptor(
+    FieldPath{2, 1, 12, 1, 4, 1003, 3},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_pipeline_b_base_iq_corrections_dc_shift_use_fine = FieldDescriptor(
+    FieldPath{2, 1, 12, 1, 4, 1003, 4},
+    false,
+    false
+);
+*/
+/*
 const FieldDescriptor active_bands_focus_band_pipeline_b_mute = FieldDescriptor(
     FieldPath{2, 1, 12, 2},
     false,
@@ -891,16 +1012,20 @@ const FieldDescriptor active_bands_focus_band_pipeline_b_agc_speed = FieldDescri
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_is_multi_pipeline = FieldDescriptor(
     FieldPath{2, 1, 13},
     true,
     false
 );
+*/
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_id = FieldDescriptor(
     FieldPath{2, 1, 14},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_tx_pipeline = FieldDescriptor(
     FieldPath{2, 1, 15},
@@ -1104,11 +1229,48 @@ const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_ph
     false
 );
 */
+/*
+const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc_shift = FieldDescriptor(
+    FieldPath{2, 1, 15, 1, 4, 1003},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc_shift_value = FieldDescriptor(
+    FieldPath{2, 1, 15, 1, 4, 1003, 1},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc_shift_coarse_delta = FieldDescriptor(
+    FieldPath{2, 1, 15, 1, 4, 1003, 2},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc_shift_fine_delta = FieldDescriptor(
+    FieldPath{2, 1, 15, 1, 4, 1003, 3},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc_shift_use_fine = FieldDescriptor(
+    FieldPath{2, 1, 15, 1, 4, 1003, 4},
+    false,
+    false
+);
+*/
+/*
 const FieldDescriptor active_bands_focus_band_tx_pipeline_id = FieldDescriptor(
     FieldPath{2, 1, 16},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor receiver = FieldDescriptor(
     FieldPath{3},
@@ -1207,8 +1369,12 @@ const FieldDescriptor transmitter_mic_gain_use_fine = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor ptt = FieldDescriptor(
     FieldPath{10},
     false,
     false
 );
+*/
+
+}

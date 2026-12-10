@@ -50,6 +50,32 @@ void Error_Handler(void)
   }
 }
 
+// Hardware oversampling, identical on ADC1 and ADC2 (required in dual regular-simultaneous mode).
+// Multi-trigger: LPTIM1 runs at ADC_OVERSAMPLING_RATIO times the sample rate and each LPTIM1_OUT
+// rising edge starts one conversion, so the RATIO conversions averaged into each output sample are
+// spread evenly over the output sample period. That makes the oversampler a boxcar low-pass at the
+// output rate, which rejects wideband noise that would otherwise alias, as well as averaging the
+// ADC's own noise (10*log10(16) = 12 dB less for white noise). AdcIqSource reads Ratio and
+// RightBitShift back to set LPTIM1 and to scale samples.
+//  - LPTIM1 is clocked from PLL2P (49.152 MHz), which is also the SAI2 kernel clock. The SAI frame
+//    clock is PLL2P / 1024 at 48 kHz (1536 at 32 kHz), so RATIO must divide that for the ADC to be
+//    locked to the SAI (no drift): 1024 / 16 = 64 LPTIM counts per conversion at 48 kHz.
+//  - Conversion rate: 48 kHz * 16 = 768 kHz per ADC. The ADC clock is PLL2P / 2 (ASYNC_DIV2) / 2
+//    (Rev.V internal divider) = 12.288 MHz, giving 16 cycles per conversion, enough for 1.5 cycle
+//    sampling plus 8.5 cycle conversion at 16 bits. RATIO 32 (8 cycles) would be too fast at 48 kHz.
+//  - The shifted sum must fit 16 bits for DAMDF = 32_10: 16 * 65535 >> 4 = 65535, gain 1.
+#define ADC_OVERSAMPLING_RATIO 16U
+#define ADC_OVERSAMPLING_SHIFT ADC_RIGHTBITSHIFT_4
+
+static void configureOversampling(ADC_InitTypeDef* init)
+{
+  init->OversamplingMode = ENABLE;
+  init->Oversampling.Ratio = ADC_OVERSAMPLING_RATIO;
+  init->Oversampling.RightBitShift = ADC_OVERSAMPLING_SHIFT;
+  init->Oversampling.TriggeredMode = ADC_TRIGGEREDMODE_MULTI_TRIGGER;
+  init->Oversampling.OversamplingStopReset = ADC_REGOVERSAMPLING_CONTINUED_MODE;
+}
+
 enum ResultCode ADC1_Init(struct AdcChannelConfig* adcChannelConfig, ADC_MultiModeTypeDef* multimode)
 {
   // ADC_HandleTypeDef hadc1 = {0};
@@ -75,7 +101,9 @@ enum ResultCode ADC1_Init(struct AdcChannelConfig* adcChannelConfig, ADC_MultiMo
   adcChannelConfig->adc.Init.ContinuousConvMode = DISABLE;
   adcChannelConfig->adc.Init.NbrOfConversion = 1;
   adcChannelConfig->adc.Init.DiscontinuousConvMode = DISABLE;
-  adcChannelConfig->adc.Init.ExternalTrigConv = ADC_EXTERNALTRIG_T6_TRGO;
+  // LPTIM1 on the SAI's kernel clock (PLL2P) triggers the ADCs; see configureOversampling().
+  __HAL_RCC_LPTIM1_CONFIG(RCC_LPTIM1CLKSOURCE_PLL2);
+  adcChannelConfig->adc.Init.ExternalTrigConv = ADC_EXTERNALTRIG_LPTIM1_OUT;
   adcChannelConfig->adc.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
   // Dual regular-simultaneous with DMA: master and slave are both set to DMA circular (as in ST's
   // dual-mode examples); only the master's DMA stream is started, reading ADC12_CDR.
@@ -83,8 +111,7 @@ enum ResultCode ADC1_Init(struct AdcChannelConfig* adcChannelConfig, ADC_MultiMo
   adcChannelConfig->adc.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DMA_CIRCULAR;
   adcChannelConfig->adc.Init.Overrun = ADC_OVR_DATA_OVERWRITTEN;
   adcChannelConfig->adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE;
-  adcChannelConfig->adc.Init.OversamplingMode = DISABLE;
-  adcChannelConfig->adc.Init.Oversampling.Ratio = 1;
+  configureOversampling(&adcChannelConfig->adc.Init);
   HAL_StatusTypeDef rc = HAL_ADC_Init(&adcChannelConfig->adc);
   if (rc != HAL_OK)
   {
@@ -164,8 +191,7 @@ enum ResultCode ADC2_Init(struct AdcChannelConfig* adcChannelConfig)
   adcChannelConfig->adc.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DMA_CIRCULAR;
   adcChannelConfig->adc.Init.Overrun = ADC_OVR_DATA_OVERWRITTEN;
   adcChannelConfig->adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE;
-  adcChannelConfig->adc.Init.OversamplingMode = DISABLE;
-  adcChannelConfig->adc.Init.Oversampling.Ratio = 1;
+  configureOversampling(&adcChannelConfig->adc.Init);
   if (HAL_ADC_Init(&adcChannelConfig->adc) != HAL_OK)
   {
     return ERR_ADC_INIT;
@@ -173,7 +199,7 @@ enum ResultCode ADC2_Init(struct AdcChannelConfig* adcChannelConfig)
 
   /** Configure Regular Channel
   */
-  adcChannelConfig->channel.Channel = ADC_CHANNEL_3;
+  adcChannelConfig->channel.Channel = ADC_CHANNEL_0; // PA0_C (Q)
   adcChannelConfig->channel.Rank = ADC_REGULAR_RANK_1;
   adcChannelConfig->channel.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
   adcChannelConfig->channel.SingleDiff = ADC_SINGLE_ENDED;
@@ -195,7 +221,10 @@ enum ResultCode ADC2_Init(struct AdcChannelConfig* adcChannelConfig)
 extern HAL_StatusTypeDef MX_SAI2_ClockConfig(SAI_HandleTypeDef *hsai, uint32_t SampleRate)
 {
   (void)hsai;
-  // Only the 48 kHz family (8/16/48/96k) is valid with this PLL2 setting
-  return ((SampleRate == AUDIO_FREQUENCY_11K) || (SampleRate == AUDIO_FREQUENCY_22K) ||
-          (SampleRate == AUDIO_FREQUENCY_44K)) ? HAL_ERROR : HAL_OK;
+  // Only the 48 kHz family (8/16/32/48/96k) is valid with this PLL2 setting
+  if ((SampleRate == AUDIO_FREQUENCY_11K) || (SampleRate == AUDIO_FREQUENCY_22K) ||
+      (SampleRate == AUDIO_FREQUENCY_44K)) {
+    return HAL_ERROR;
+  }
+  return HAL_OK;
 }

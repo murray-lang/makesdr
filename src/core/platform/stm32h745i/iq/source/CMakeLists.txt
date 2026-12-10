@@ -29,7 +29,7 @@ endif()
 
 target_compile_definitions(core-stm32h745i-iq-source PUBLIC
         ADC_DMA_HALF_FRAMES=${ADC_DMA_HALF_FRAMES}
-        SAMPLE_RATE=32000
+        SAMPLE_RATE=48000
         ADC_BUFFER_SIZE=512
         STACK_SIZE=1024
         THREAD_PRIORITY=6

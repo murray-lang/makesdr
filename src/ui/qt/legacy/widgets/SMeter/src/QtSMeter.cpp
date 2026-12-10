@@ -4,9 +4,9 @@
 
 #include "QtSMeter.h"
 
-#include "../../ScaleRenderer/include/ui/qt/widgets/ScaleLayoutHelpers.h"
-#include "../../ScaleRenderer/include/ui/qt/widgets/ScaleModelHelpers.h"
-#include "../../ScaleRenderer/include/ui/qt/widgets/ScaleRenderer.h"
+#include "ui/qt/widgets/ScaleLayoutHelpers.h"
+#include "ui/qt/widgets/ScaleModelHelpers.h"
+#include "ui/qt/widgets/ScaleRenderer.h"
 #include "SMeterTickProvider.h"
 
 #include <QEvent>

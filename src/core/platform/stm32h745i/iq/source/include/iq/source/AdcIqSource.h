@@ -55,9 +55,20 @@ private:
   ResultCode calibrateAdcs();
   ResultCode startDma();
   void stopDma();
+  // The trigger timer follows the master's ExternalTrigConv: LPTIM1_OUT or TIM6 TRGO.
+  [[nodiscard]] bool usesLptim1() const;
   ResultCode configureTimer();
+  ResultCode configureTim6(uint32_t triggerRate);
+  ResultCode configureLptim1(uint32_t triggerRate);
   uint32_t getTimerClockFreq();
+  static uint32_t getLptim1ClockFreq();
   ResultCode startTimer();
+  ResultCode startLptim1();
+  void stopTimer();
+  // ADC conversions per output sample, from the master's oversampling config (1 if disabled).
+  [[nodiscard]] uint32_t oversamplingRatio() const;
+  // Sets m_adcCentre and m_adcToFloat from the oversampling gain (Ratio / 2^RightBitShift).
+  void updateSampleScaling();
 
   void getSamplesFromBuffer(size_t numSamples);
 
@@ -76,6 +87,12 @@ private:
   Semaphore m_dataAvailable;
   uint32_t m_maxPacketSamples;
   uint32_t m_numCurrentSamples;
+  // Raw ADC value at mid-scale, and the factor from (raw - centre) to [-1.0, 1.0]. With
+  // oversampling, full scale is 65535 * Ratio / 2^RightBitShift rather than 65535.
+  float m_adcCentre;
+  float m_adcToFloat;
+  // LPTIM1 kernel clocks per trigger (one ADC conversion), set by configureLptim1().
+  uint32_t m_lptimPeriod;
 };
 
 #endif // STM32H745_ADC_IQ_SOURCE_H

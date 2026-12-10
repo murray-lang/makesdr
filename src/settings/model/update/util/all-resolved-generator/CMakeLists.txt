@@ -11,7 +11,7 @@ target_link_libraries(settings-model-update-all-resolved-generator PRIVATE
     settings-model-update-radios-basic-rx-lookup
     settings-model-update-radios-basic-rxtx-lookup
     settings-model-update-radios-single-iq-rx-lookup
-    settings-model-update-radios-basic-iq-rxtx-lookup
+    settings-model-update-radios-single-iq-rxtx-lookup
     settings-model-update-radios-dual-iq-rx-lookup
     settings-model-update-radios-dual-iq-rxtx-lookup
     settings-model-update-radios-dual-split-lookup
