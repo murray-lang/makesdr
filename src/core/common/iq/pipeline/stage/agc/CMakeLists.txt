@@ -19,7 +19,7 @@ set(AGC_LIBS
         settings-model-radio-base
 )
 
-if(PLATFORM_FAMILY STREQUAL "linux")
+if(FRAMEWORK STREQUAL "linux")
     set(AGC_LIBS
             ${AGC_LIBS}
             core-linux-liquid-dsp

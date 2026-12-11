@@ -52,6 +52,12 @@ protected:
   void setDemodulator(const Mode& mode);
 
 private:
+  // Once the sample rates are known.
+  void appendStages();
+  [[nodiscard]] bool needsResampler() const
+  {
+    return m_inputSampleRate != 0 && m_outputSampleRate != m_inputSampleRate;
+  }
 
   // DcShift m_dcShift;
 

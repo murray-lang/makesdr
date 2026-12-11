@@ -46,8 +46,8 @@ target_link_libraries(core-stm32h745i-audio PUBLIC
         etl::etl
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-stm32h745i-audio PUBLIC core-stm32h745i-drivers-bsp-disco-cm4)
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
     target_link_libraries(core-stm32h745i-audio PUBLIC core-stm32h745i-drivers-bsp-disco-cm7)
 endif()

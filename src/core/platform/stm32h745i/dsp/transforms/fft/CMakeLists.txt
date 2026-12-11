@@ -4,7 +4,7 @@ set(TRANSFORM_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/include/dsp/transforms/fft/Fft.h
 )
 
-if (TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if (CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-cm4-dsp-transforms-fft INTERFACE ${TRANSFORM_SOURCES})
 
     target_include_directories(core-stm32h745i-cm4-dsp-transforms-fft INTERFACE
@@ -16,7 +16,7 @@ if (TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
             core-common-dsp-window
             core-stm32h745i-cm4-math
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-cm7-dsp-transforms-fft INTERFACE ${TRANSFORM_SOURCES})
 
     target_include_directories(core-stm32h745i-cm7-dsp-transforms-fft INTERFACE

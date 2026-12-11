@@ -154,7 +154,7 @@ void
 RadioDisplay::setAgcSpeed(AgcSpeed agcSpeed)
 {
   m_suppressSubjectHandling = true;
-  lv_subject_set_int(subject_mode, static_cast<int>(agcSpeed));
+  lv_subject_set_int(subject_agc_speed, static_cast<int>(agcSpeed));
   m_suppressSubjectHandling = false;
 }
 

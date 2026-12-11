@@ -20,7 +20,7 @@ set(STM32_SUPPORT_CM4_SOURCES
         src/dummy.c
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-app-support-cm7 STATIC ${STM32_SUPPORT_CM7_SOURCES})
 
     target_compile_definitions(core-stm32h745i-app-support-cm7 PUBLIC
@@ -39,7 +39,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
             core-stm32h745i-fatfs-cm7
             core-stm32h745i-hsem-cm7
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+elseif(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-app-support-cm4 STATIC ${STM32_SUPPORT_CM4_SOURCES})
 
     target_compile_definitions(core-stm32h745i-app-support-cm4 PUBLIC

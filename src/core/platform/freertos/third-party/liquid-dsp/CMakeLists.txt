@@ -24,7 +24,7 @@ add_compile_definitions(
         posix_memalign=liquid_freertos_posix_memalign  # not in newlib for arm-none-eabi
 )
 
-add_subdirectory(${LIQUID_DSP_DIR} ${CMAKE_BINARY_DIR}/freertos-liquid-dsp-${TARGET_PLATFORM})
+add_subdirectory(${LIQUID_DSP_DIR} ${CMAKE_BINARY_DIR}/freertos-liquid-dsp-${BOARD}-${CPU_CORE})
 
 set(LIQUID_OVERRIDE_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/src/liquid_freertos_calloc.c
@@ -43,15 +43,15 @@ add_library(core-freertos-liquid-dsp INTERFACE)
 
 target_include_directories(core-freertos-liquid-dsp INTERFACE
         ${LIQUID_DSP_DIR}/include
-        ${CMAKE_BINARY_DIR}/freertos-liquid-dsp-${TARGET_PLATFORM}
+        ${CMAKE_BINARY_DIR}/freertos-liquid-dsp-${FRAMEWORK}-${CPU_CORE}
 )
 
 # With BUILD_SHARED_LIBS OFF, liquid-dsp only defines the static target
 # "liquid-static" (output name libliquid.a). A bare "liquid" isn't a target,
 # so CMake would emit -lliquid and the linker would search for a system lib.
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     set(LIQUID_FREERTOS_LIB core-stm32h745i-cm7-freertos)
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+elseif(CPU_CORE STREQUAL "cm4")
     set(LIQUID_FREERTOS_LIB core-stm32h745i-cm4-freertos)
 endif()
 

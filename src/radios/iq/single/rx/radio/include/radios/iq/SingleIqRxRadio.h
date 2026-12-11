@@ -18,10 +18,14 @@
 
 using SingleIqRxTransport = QtIqCapableRadioTransportT<QtSingleIqRxSettingsRings>;
 #elif defined(IS_STM32)
-#include <transport/freertos/radio/IqCapableRadioTransportT.h>
+#include <transport/radio/IqCapableRadioTransportT.h>
+#include <transport/freertos/TaskDispatchThread.h>
+#include <transport/freertos/TaskRecipientT.h>
 #include <transport/stm32h745i/globalStm32H745SingleIqRxRings.h>
 
 using SingleIqRxTransport = IqCapableRadioTransportT<
+  TaskRecipientT,
+  TaskDispatchThread,
   Stm32H745SingleIqRxSettingsRings,
   Stm32H745UpdateMessageRings,
   Stm32H745MetaMessageRings,

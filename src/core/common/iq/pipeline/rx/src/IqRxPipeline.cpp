@@ -29,21 +29,14 @@ IqRxPipeline::IqRxPipeline(
   , m_sMeterStage(pipelineId, radioPublishers->getRxMeteringPublisher())
   , m_mute(false)
 {
-  SampleRateProvider sampleRateProvider = [this]() { return this->m_inputSampleRate; };
-  m_monitorStage.setSampleRateProvider(sampleRateProvider);
+  // The monitor comes before the resampler, the S-meter after it. (Without a
+  // resampler the two rates are the same.)
+  m_monitorStage.setSampleRateProvider([this]() { return this->m_inputSampleRate; });
   m_monitorStage.setAverageBuffers(8);
-  m_sMeterStage.setSampleRateProvider(sampleRateProvider);
+  m_sMeterStage.setSampleRateProvider([this]() { return this->m_outputSampleRate; });
   m_sMeterStage.setAgcGainProvider([this]() { return this->m_agcStage.getGainDb(); });
 
-  appendStage(&m_monitorStage);
-  appendStage(&m_oscillatorMixer);
-  // appendStage(&m_resampler); // This was moved to reduce filter workload
-  appendStage(&m_ifFilter); // This now operates at the output sample rate
-  // // appendStage(&m_monitorStage);
-  //
-  // appendStage(&m_resampler);
-  appendStage(&m_sMeterStage);
-  appendStage(&m_agcStage);
+  // The stages are appended by initialise(), once the sample rates are known.
 
 
   m_pDemodulator = &m_ssbDemodulator; // For now TODO: Get setting updates working again.
@@ -59,14 +52,36 @@ IqRxPipeline::initialise(IqIo* pIo, AudioSink* pAudioSink)
   m_oscillatorMixer.initialise(m_inputSampleRate, 0);
   uint32_t preferredOutputRate = pIo->getOutputSampleRate();
   setOutputSampleRate(preferredOutputRate);
+  appendStages();
+}
+
+void
+IqRxPipeline::appendStages()
+{
+  LockGuard lock(m_settingsMutex);
+  clearStages();
+  appendStage(&m_monitorStage);
+  appendStage(&m_oscillatorMixer);
+  // Only where the rates differ (e.g. a 192000 FUNcube into a 48000 sound
+  // card): left out where they match (the STM32), to save its workload.
+  if (needsResampler()) {
+    appendStage(&m_resampler); // Before the IF filter, to reduce its workload
+  }
+  appendStage(&m_ifFilter); // This now operates at the output sample rate
+  appendStage(&m_sMeterStage);
+  appendStage(&m_agcStage);
 }
 
 void
 IqRxPipeline::setOutputSampleRate(uint32_t preferredOutputRate)
 {
-  // TODO: See why this hangs on STM32 with both sample rates at 48000
-  // m_outputSampleRate = m_resampler.configure(m_inputSampleRate, preferredOutputRate);
+  // Without the resampler where the rates differ, the output is fed samples
+  // at the input rate, and audio queues up behind the display. Where they
+  // match it is left out (it was found to hang on the STM32, both at 48000).
   m_outputSampleRate = preferredOutputRate;
+  if (needsResampler()) {
+    m_outputSampleRate = m_resampler.configure(m_inputSampleRate, preferredOutputRate);
+  }
   m_amDemodulator.setSampleRate(m_outputSampleRate);
   m_fmnDemodulator.setSampleRate(m_outputSampleRate);
   m_ssbDemodulator.setSampleRate(m_outputSampleRate);

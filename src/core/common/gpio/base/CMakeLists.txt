@@ -29,8 +29,8 @@ set(GPIO_BASE_SOURCES
 
 add_library(core-gpio-base STATIC ${GPIO_BASE_SOURCES})
 target_compile_definitions(core-gpio-base PUBLIC
-        TIMESTAMP_WIDTH=$<IF:$<STREQUAL:${PLATFORM_FAMILY},linux>,64,32>
-        LINE_MASK_WIDTH=$<IF:$<STREQUAL:${PLATFORM_FAMILY},stm32h745i>,16,32>
+        TIMESTAMP_WIDTH=$<IF:$<STREQUAL:${FRAMEWORK},linux>,64,32>
+        LINE_MASK_WIDTH=$<IF:$<STREQUAL:${FRAMEWORK},stm32h745i>,16,32>
 )
 
 target_include_directories(core-gpio-base PUBLIC

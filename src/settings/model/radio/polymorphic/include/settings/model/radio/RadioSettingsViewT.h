@@ -3,7 +3,7 @@
 #include "ActiveBandSettingsViewT.h"
 
 // Adapts a concrete RadioSettings flavour to IRadioSettingsView.
-// Header-only and only instantiated by the front end, alongside RadioSettingsMirrorPolymorphicT.
+// Header-only and only instantiated by the front end, by QtRadioClientT.
 template<typename RadioSettingsT>
 class RadioSettingsViewT final : public IRadioSettingsView
 {

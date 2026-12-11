@@ -108,7 +108,7 @@ set(STM32_HAL_SOURCES
         src/stm32h7xx_ll_usb.c
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-drivers-hal-cm7 STATIC ${STM32_HAL_SOURCES})
     target_include_directories(core-stm32h745i-drivers-hal-cm7 PUBLIC
             ${CMAKE_CURRENT_LIST_DIR}/include
@@ -120,7 +120,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
     )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-drivers-hal-cm4 STATIC ${STM32_HAL_SOURCES})
     target_include_directories(core-stm32h745i-drivers-hal-cm4 PUBLIC
             ${CMAKE_CURRENT_LIST_DIR}/include

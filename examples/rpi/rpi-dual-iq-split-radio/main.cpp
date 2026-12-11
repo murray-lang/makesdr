@@ -13,6 +13,8 @@
 #include <QFile>
 #include <ui/qt/util/QtUtil.h>
 #include <ui/qt/MainWindow.h>
+#include <ui/qt/QtRadioClientT.h>
+#include <transport/qt/globalQtDualIqSplitRings.h>
 #include <test-utils/testRadioSettings.h>
 #include <gpio/service/Gpio.h>
 
@@ -73,7 +75,9 @@ int main(int argc, char *argv[])
     return 1;
   }
 
-  MainWindow w(radioConfig);
+  // The client for this radio's settings type, over the rings it shares with it.
+  QtRadioClientT<SplitBandDualIqRxTxSettings> radioClient(globalQtDualIqSplitRings());
+  MainWindow w(radioConfig, radioClient);
   rc = w.connectRadio();
   if (rc != ResultCode::OK) {
     // radio.start() has already started the IQ source thread, which is calling

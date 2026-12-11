@@ -14,19 +14,19 @@ set(IQ_IO_LIBS
         core-common-samples
 )
 
-if(PLATFORM_FAMILY STREQUAL "linux")
+if(FRAMEWORK STREQUAL "linux")
     set(IQ_IO_LIBS
             ${IQ_IO_LIBS}
             core-linux-iq-source
             core-linux-audio
     )
-elseif(PLATFORM_FAMILY STREQUAL "stm32h745i")
+elseif(FRAMEWORK STREQUAL "stm32h745i")
     set(IQ_IO_LIBS
             ${IQ_IO_LIBS}
 #            core-freertos-thread
             core-stm32h745i-audio
             core-stm32h745i-iq-source
-            core-stm32h745i-drivers-bsp-disco-cm4 # for BSP_LED_*
+#            core-stm32h745i-drivers-bsp-disco-cm4 # for BSP_LED_*
     )
 endif()
 

@@ -7,7 +7,7 @@
 namespace BasicRxResolved{
 // extern const FieldDescriptor active_bands;
 // extern const FieldDescriptor active_bands_focus_band;
-// extern const FieldDescriptor active_bands_focus_band_band_request;
+extern const FieldDescriptor active_bands_focus_band_band_request;
 // extern const FieldDescriptor active_bands_focus_band_band;
 // extern const FieldDescriptor active_bands_focus_band_band_name;
 // extern const FieldDescriptor active_bands_focus_band_band_label;
@@ -32,7 +32,7 @@ namespace BasicRxResolved{
 // extern const FieldDescriptor active_bands_focus_band_mode_hi_cut;
 // extern const FieldDescriptor active_bands_focus_band_mode_offset;
 // extern const FieldDescriptor active_bands_focus_band_rf;
-// extern const FieldDescriptor active_bands_focus_band_rf_frequency;
+extern const FieldDescriptor active_bands_focus_band_rf_frequency;
 // extern const FieldDescriptor active_bands_focus_band_rf_frequency_value;
 // extern const FieldDescriptor active_bands_focus_band_rf_frequency_coarse_delta;
 // extern const FieldDescriptor active_bands_focus_band_rf_frequency_fine_delta;

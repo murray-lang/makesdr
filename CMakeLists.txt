@@ -1,18 +1,17 @@
 cmake_minimum_required(VERSION 4.1)
 
 
+option(BOARD "The box" "")
+set_property(CACHE BOARD PROPERTY STRINGS "" "pc" "rpi" "stm32h745i-disco")
 
-set_property(CACHE TARGET_PLATFORM PROPERTY STRINGS "linux-pc" "rpi" "stm32h745i-cm7" "stm32h745i-cm4")
-set_property(CACHE TARGET_EXAMPLE PROPERTY STRINGS
-        "play"
-        "save"
-        "restore"
-        "qt-json-config"
-        "qt-gpio-input"
-        "indirect-update"
-        "adc-test"
-        "qt-basic-iq-rx-radio"
-)
+option(FRAMEWORK "The software framework. A particular build might involve > 1 (e.g. stm32h745i + freertos)" "")
+set_property(CACHE FRAMEWORK PROPERTY STRINGS "" "linux" "freertos" "stm32h745i")
+
+option(CPU_CORE "The CPU core to build for" "")
+set_property(CACHE CPU_CORE PROPERTY STRINGS "" "cm7" "cm4")
+
+option(EXAMPLE "The name of the example program (the ultimate build target)" "")
+set_property(CACHE EXAMPLE PROPERTY STRINGS "" "single-iq-rx" "qt-dual-iq-split-radio")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/modules")
 
@@ -24,9 +23,8 @@ include(cmake/GoogleTest.cmake)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Derive platform family from TARGET_PLATFORM
-if(TARGET_PLATFORM MATCHES "^stm32h745i-(cm[47])$")
-    set(PLATFORM_FAMILY "stm32h745i")
-    set(PLATFORM_VARIANT "${CMAKE_MATCH_1}")
+if(BOARD STREQUAL "stm32h745i-disco")
+    set(FRAMEWORK "stm32h745i")
 
     add_definitions(
             -DIS_STM32
@@ -35,20 +33,18 @@ if(TARGET_PLATFORM MATCHES "^stm32h745i-(cm[47])$")
             -DMAX_GPIO_CONTEXT_LENGTH=4
     )
     set(IS_LINUX OFF)
-elseif(TARGET_PLATFORM STREQUAL "rpi")
-    set(PLATFORM_FAMILY "linux")
-    set(PLATFORM_VARIANT "rpi")
+elseif(BOARD STREQUAL "rpi")
+    set(FRAMEWORK "linux")
     set(IS_LINUX ON)
     add_definitions(-DIS_LINUX)
 
-elseif(TARGET_PLATFORM STREQUAL "linux-pc")
-    set(PLATFORM_FAMILY "linux")
-    set(PLATFORM_VARIANT "pc")
+elseif(BOARD STREQUAL "pc")
+    set(FRAMEWORK "linux")
     set(IS_LINUX ON)
     add_definitions(-DIS_LINUX)
 endif()
 
-if(PLATFORM_FAMILY STREQUAL "linux")
+if(FRAMEWORK STREQUAL "linux")
     if(USE_GPIO)
         add_definitions(
             -DMAX_GPIO=27
@@ -139,5 +135,10 @@ add_subdirectory(src/config)
 add_subdirectory(src/radios)
 add_subdirectory(src/ui)
 
-include(${CMAKE_SOURCE_DIR}/examples/${TARGET_PLATFORM}/${TARGET_EXAMPLE}/${TARGET_EXAMPLE}.cmake)
+#include(${CMAKE_SOURCE_DIR}/examples/${BOARD}/${EXAMPLE}/${EXAMPLE}.cmake)
+if (CPU_CORE)
+    include(${CMAKE_SOURCE_DIR}/examples/${BOARD}/${EXAMPLE}/${CPU_CORE}/${EXAMPLE}.cmake)
+else()
+    include(${CMAKE_SOURCE_DIR}/examples/${BOARD}/${EXAMPLE}/${EXAMPLE}.cmake)
+endif()
 
