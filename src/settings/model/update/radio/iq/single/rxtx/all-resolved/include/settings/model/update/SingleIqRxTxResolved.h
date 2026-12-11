@@ -7,7 +7,7 @@
 namespace SingleIqRxTxResolved{
 // extern const FieldDescriptor active_bands;
 // extern const FieldDescriptor active_bands_focus_band;
-// extern const FieldDescriptor active_bands_focus_band_band_request;
+extern const FieldDescriptor active_bands_focus_band_band_request;
 // extern const FieldDescriptor active_bands_focus_band_band;
 // extern const FieldDescriptor active_bands_focus_band_band_name;
 // extern const FieldDescriptor active_bands_focus_band_band_label;
@@ -24,7 +24,7 @@ namespace SingleIqRxTxResolved{
 // extern const FieldDescriptor active_bands_focus_band_band_default_mode_hi_cut;
 // extern const FieldDescriptor active_bands_focus_band_band_default_mode_offset;
 // extern const FieldDescriptor active_bands_focus_band_rf;
-// extern const FieldDescriptor active_bands_focus_band_rf_frequency;
+extern const FieldDescriptor active_bands_focus_band_rf_frequency;
 // extern const FieldDescriptor active_bands_focus_band_rf_frequency_value;
 // extern const FieldDescriptor active_bands_focus_band_rf_frequency_coarse_delta;
 // extern const FieldDescriptor active_bands_focus_band_rf_frequency_fine_delta;
@@ -52,8 +52,8 @@ namespace SingleIqRxTxResolved{
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode_hi_cut;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode_offset;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf;
-// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency;
-// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_value;
+extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency;
+extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_value;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_coarse_delta;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_fine_delta;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_use_fine;
@@ -75,8 +75,8 @@ namespace SingleIqRxTxResolved{
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_coarse_delta;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_fine_delta;
 // extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections_dc_shift_use_fine;
-// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_mute;
-// extern const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed;
+extern const FieldDescriptor active_bands_focus_band_focus_pipeline_mute;
+extern const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed;
 // extern const FieldDescriptor receiver;
 // extern const FieldDescriptor receiver_volume;
 // extern const FieldDescriptor receiver_volume_gain;
@@ -91,6 +91,6 @@ namespace SingleIqRxTxResolved{
 // extern const FieldDescriptor transmitter_mic_gain_coarse_delta;
 // extern const FieldDescriptor transmitter_mic_gain_fine_delta;
 // extern const FieldDescriptor transmitter_mic_gain_use_fine;
-// extern const FieldDescriptor ptt;
+extern const FieldDescriptor ptt;
 
 }

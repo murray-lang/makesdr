@@ -35,7 +35,7 @@ set(STM32_TINYUSB_HOST_SOURCES
 #)
 
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-cm4-tinyusb-host STATIC ${STM32_TINYUSB_HOST_SOURCES})
     target_include_directories(core-stm32h745i-cm4-tinyusb-host PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 
@@ -60,7 +60,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
     )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-cm7-tinyusb-host STATIC ${STM32_TINYUSB_HOST_SOURCES})
     target_include_directories(core-stm32h745i-cm7-tinyusb-host PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 

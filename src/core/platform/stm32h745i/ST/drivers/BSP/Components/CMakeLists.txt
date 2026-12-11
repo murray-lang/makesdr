@@ -32,7 +32,7 @@ set(STM32_BSP_COMPONENTS_SOURCES
 
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-drivers-bsp-components-cm7 STATIC ${STM32_BSP_COMPONENTS_SOURCES})
     target_include_directories(core-stm32h745i-drivers-bsp-components-cm7 PUBLIC
             include
@@ -43,7 +43,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
     )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-drivers-bsp-components-cm4 STATIC ${STM32_BSP_COMPONENTS_SOURCES})
     target_include_directories(core-stm32h745i-drivers-bsp-components-cm4 PUBLIC
             include

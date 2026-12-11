@@ -23,7 +23,7 @@ set(RADIO_CONTROL_LIBS
 
 if (USE_GPIO)
     set(RADIO_CONTROL_LIBS ${RADIO_CONTROL_LIBS} settings-control-hal-digital)
-    if (PLATFORM_FAMILY STREQUAL "linux")
+    if (FRAMEWORK STREQUAL "linux")
         set(RADIO_CONTROL_LIBS ${RADIO_CONTROL_LIBS} core-linux-gpio)
     endif()
 endif()

@@ -3,7 +3,6 @@
 #ifdef IS_QT
 #include <transport/qt/globalQtUpdateRings.h>
 
-#include <transport/qt/globalQtIqRings.h>
 #include <transport/qt/globalQtMetaRings.h>
 #include <transport/qt/globalQtRxMeteringRings.h>
 #include <transport/qt/globalQtSpectrumRings.h>
@@ -20,7 +19,6 @@ SplitBandDualIqRxTxRadio::SplitBandDualIqRxTxRadio(
     globalQtUpdateRings(),
     globalQtMetaRings(),
     globalQtRxMeteringRings(),
-    globalQtIqRings(),
     globalQtSpectrumRings()
     )
   , m_bands(bands)

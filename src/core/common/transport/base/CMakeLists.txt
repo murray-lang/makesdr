@@ -12,6 +12,7 @@ set(BASE_TRANSPORT_FILES
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/MessageRingBufferT.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/PayloadTypeBits.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/RecipientSideT.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/transport/IDispatchThreadHost.h
  )
 
 add_library(core-common-transport-base INTERFACE ${BASE_TRANSPORT_FILES})

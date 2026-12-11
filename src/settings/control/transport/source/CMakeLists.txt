@@ -13,7 +13,7 @@ target_include_directories(settings-control-transport-source INTERFACE
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-if(PLATFORM_FAMILY STREQUAL "linux")
+if(FRAMEWORK STREQUAL "linux")
     target_link_libraries(settings-control-transport-source INTERFACE
             settings-model-message
             settings-control-source

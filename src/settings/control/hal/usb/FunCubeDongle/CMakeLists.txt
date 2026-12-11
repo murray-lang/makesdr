@@ -14,11 +14,11 @@ set(FUNCUBE_LIBS
         settings-model-radio-base
 )
 
-if (PLATFORM_FAMILY STREQUAL "linux")
+if (FRAMEWORK STREQUAL "linux")
     set(FUNCUBE_LIBS ${FUNCUBE_LIBS} core-linux-usb-host)
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
     set(FUNCUBE_LIBS ${FUNCUBE_LIBS} core-freertos-usb-host)
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+elseif(CPU_CORE STREQUAL "cm4")
     set(FUNCUBE_LIBS ${FUNCUBE_LIBS} core-freertos-usb-host)
 endif()
 

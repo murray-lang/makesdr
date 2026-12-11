@@ -7,9 +7,7 @@ set(RADIOS_POLYMORPHIC_FILES
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/BandSettingsViewT.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/IActiveBandSettingsView.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/IBandSettingsView.h
-        ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/IRadioSettingsMirror.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/IRadioSettingsView.h
-        ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioSettingsMirrorViewT.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioSettingsViewT.h
 
 )

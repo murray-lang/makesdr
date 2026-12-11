@@ -10,8 +10,8 @@ target_include_directories(core-linux-transport-qt-radio-iq INTERFACE ${CMAKE_CU
 
 target_link_libraries(core-linux-transport-qt-radio-iq INTERFACE
         core-common-transport-radio
+        core-linux-transport-qt-base
         core-linux-transport-qt-settings
-        core-linux-transport-qt-iq
         core-linux-transport-qt-meta
         core-linux-transport-qt-metering
         core-linux-transport-qt-spectrum

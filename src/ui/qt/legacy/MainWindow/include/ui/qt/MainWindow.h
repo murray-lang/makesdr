@@ -19,9 +19,12 @@ class MainWindow : public QMainWindow
   Q_OBJECT
 
 public:
-  explicit MainWindow(Config::Radio::Fields& radioConfig, QWidget *parent = nullptr);
+  // radioClient: for the settings type of the radio in use. Must outlive this.
+  MainWindow(Config::Radio::Fields& radioConfig, QtRadioClient& radioClient, QWidget *parent = nullptr);
   ~MainWindow() override;
 
+  // Starts the client and requests what the window needs. Returns at once;
+  // the window is completed by handleRadioReady() once the replies are in.
   ResultCode connectRadio();
 
   // void customEvent(QEvent* event) override;
@@ -34,6 +37,7 @@ public slots:
   void on_actionKeypad_triggered();
   // void on_actionMode_triggered();
   // void on_actionLevels_triggered();
+  void handleRadioReady(ResultCode rc);
   void handleRadioSettings(const IRadioSettingsView* settings);
   // void handleReceiverAudio(const RealSamplesMax* data, uint32_t length, uint32_t sampleRate);
   void handleRxMetering(const RxMeteringMessage* metering);
@@ -70,7 +74,7 @@ private:
   Config::Radio::Fields& m_radioConfig;
   Ui::MainWindow *ui;
 
-  QtRadioClient m_radioClient;
+  QtRadioClient& m_radioClient;
   QtBandDialog* m_bandDialog;
   BandUpdateCallback m_bandUpdateCallback;
 

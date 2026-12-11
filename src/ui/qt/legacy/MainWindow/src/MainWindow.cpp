@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "ui_mainwindow-1024x600.h"
+#include <QCoreApplication>
 #include <QSlider>
 #include <QThreadPool>
 #include <QStyle>
@@ -14,6 +15,7 @@
 #include <ui/qt/widgets/QtBandDialog.h>
 #include <ui/qt/faces/FaceFactory.h>
 #include <ui/qt/widgets/QtNumericKeypad.h>
+#include <settings/model/radio/iq/RxPipelineSettings.h>
 
 struct AgcInfo
 {
@@ -32,11 +34,11 @@ Q_DECLARE_METATYPE(AgcInfo);
 
 constexpr const char * toolbarPopupPropertyName = "isToolbarPopup";
 
-MainWindow::MainWindow(Config::Radio::Fields& radioConfig, QWidget *parent)
+MainWindow::MainWindow(Config::Radio::Fields& radioConfig, QtRadioClient& radioClient, QWidget *parent)
   : QMainWindow(parent)
   , m_radioConfig(radioConfig)
   , m_bandUpdateCallback(makeBandUpdateCallback<MainWindow, &MainWindow::bandUpdateCallback>(this))
-  , m_radioClient(this)
+  , m_radioClient(radioClient)
   , m_bandDialog(nullptr)
   // , m_pRadio(nullptr)
   , ui(new Ui::MainWindow)
@@ -53,6 +55,7 @@ MainWindow::MainWindow(Config::Radio::Fields& radioConfig, QWidget *parent)
 
   m_radioClient.configure(radioConfig);
 
+  connect(&m_radioClient, &QtRadioClient::requestAllCompleted, this, &MainWindow::handleRadioReady);
   connect(&m_radioClient, &QtRadioClient::radioSettingsReceived, this, &MainWindow::handleRadioSettings);
   // connect(&m_radioClient, &QtRadioClient::settingUpdateReceived, this, &MainWindow::handleFieldUpdate);
   // connect(&m_radioClient, &QtRadioClient::receiverAudioReceived, this, &MainWindow::handleReceiverAudio);
@@ -83,8 +86,17 @@ MainWindow::connectRadio()
   ResultCode rc = m_radioClient.start();
   if (rc != ResultCode::OK) return rc;
 
-  rc = m_radioClient.requestAll();
-  if (rc != ResultCode::OK) return rc;
+  return m_radioClient.requestAll();
+}
+
+void
+MainWindow::handleRadioReady(ResultCode rc)
+{
+  if (rc != ResultCode::OK) {
+    qWarning() << "Error connecting to radio: " << static_cast<uint32_t>(rc);
+    QCoreApplication::exit(1);
+    return;
+  }
 
   const ModeList* modes = m_radioClient.getModes();
   if (modes != nullptr) {
@@ -97,7 +109,6 @@ MainWindow::connectRadio()
       }
     }
   }
-  return ResultCode::OK;
 }
 
 //
@@ -249,7 +260,9 @@ MainWindow::on_actionKeypad_triggered()
 void
 MainWindow::handleMainStep(int step)
 {
-  m_radioClient.stepFocusPipelineFrequency(step, true);
+  if (RadioSettingsUpdater* updater = m_radioClient.getUpdater()) {
+    updater->stepFocusPipelineFrequency(step, true);
+  }
   // m_radioClient.stepCentreFrequency(step, true);
 }
 
@@ -355,7 +368,7 @@ MainWindow::setFaceByName(const Config::Ui::FaceString& faceName)
 
   // m_pFace = move(newFace);
   m_pFaceLayout->addWidget(m_pFace.get());
-  m_pFace->initialise(m_radioClient.getSettings(), &m_radioClient);
+  m_pFace->initialise(m_radioClient.getSettings(), m_radioClient.getUpdater());
 }
 
 void

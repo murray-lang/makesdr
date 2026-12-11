@@ -29,16 +29,16 @@ set(GPIO_LIBRARIES
         etl
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     set(GPIO_LIBRARIES ${GPIO_LIBRARIES}
             core-freertos-gpio
-            core-stm32h745i-drivers-bsp-disco-cm4 # For debugging with the LEDs
+#            core-stm32h745i-drivers-bsp-disco-cm4 # For debugging with the LEDs
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
     set(GPIO_LIBRARIES ${GPIO_LIBRARIES}
             core-freertos-gpio
     )
-elseif(PLATFORM_FAMILY STREQUAL "linux")
+elseif(FRAMEWORK STREQUAL "linux")
     set(GPIO_LIBRARIES ${GPIO_LIBRARIES}
             core-linux-gpio
     )

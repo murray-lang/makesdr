@@ -15,7 +15,7 @@ set(FREERTOS_GPIO_SOURCES
 add_library(core-freertos-gpio STATIC ${FREERTOS_GPIO_SOURCES})
 target_include_directories(core-freertos-gpio PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
 
     target_link_libraries(core-freertos-gpio PUBLIC
             core-gpio-base
@@ -26,7 +26,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
             core-stm32h745i-drivers-hal-cm4
             etl::etl
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
 
     target_link_libraries(core-freertos-gpio PUBLIC
             core-gpio-base

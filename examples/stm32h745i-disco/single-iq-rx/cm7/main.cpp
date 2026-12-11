@@ -216,8 +216,7 @@ static void prvLvglTask( void *pvParameters )
       idleMs = 10;
     }
     // Must block, so lower priority tasks can run. Wakes early for messages.
-    const TickType_t ticks = pdMS_TO_TICKS(idleMs);
-    radioClient->waitAndDispatch(ticks > 0 ? ticks : 1);
+    radioClient->waitAndDispatch(idleMs > 0 ? idleMs : 1);
   }
 }
 

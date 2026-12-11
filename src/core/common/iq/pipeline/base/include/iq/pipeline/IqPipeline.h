@@ -75,6 +75,11 @@ protected:
     m_stages.erase(m_stages.begin());
   }
 
+  void clearStages()
+  {
+    m_stages.clear();
+  }
+
   void setOscillatorMixerFrequency(const BandRfSettings* bandRfSettings, const PipelineRfSettings* rfSettings);
 
 protected:

@@ -23,13 +23,13 @@ target_include_directories(core-common-dsp-filters-fir-custom PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-common-dsp-filters-fir-custom PUBLIC
             core-common-dsp-constants
             core-common-dsp-window
             core-stm32h745i-cm4-dsp-transforms-fft
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+elseif(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-common-dsp-filters-fir-custom PUBLIC
             core-common-dsp-constants
             core-common-dsp-window

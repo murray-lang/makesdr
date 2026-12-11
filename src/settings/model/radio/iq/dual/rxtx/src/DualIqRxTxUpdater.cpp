@@ -7,6 +7,8 @@
 
 #include <settings/model/meta/band/BandTypes.h>
 
+using namespace DualIqRxTxResolved;
+
 ResultCode
 DualIqRxTxUpdater::selectBand(const char * bandName, bool final)
 {

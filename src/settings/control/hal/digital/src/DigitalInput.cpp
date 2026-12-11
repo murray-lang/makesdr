@@ -3,7 +3,7 @@
 
 #include "settings/model/update/FieldUpdateSink.h"
 #include "settings/model/update/ResolveDottedStringFunc.h"
-#include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
+// #include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
 // #include <cstdio>
 
 DigitalInput::DigitalInput()

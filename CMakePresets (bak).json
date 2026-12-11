@@ -1,0 +1,486 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "qt-json-config-debug",
+      "displayName": "Qt JSON Config Debug",
+      "binaryDir": "${sourceDir}/build-qt-json-config-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "qt-json-config",
+        "TARGET_PLATFORM": "linux-pc",
+        "IS_QT": "ON",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "qt-json-config-release",
+      "displayName": "Qt JSON Config",
+      "binaryDir": "${sourceDir}/build-qt-json-config-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "qt-json-config",
+        "TARGET_PLATFORM": "linux-pc",
+        "IS_QT": "ON",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "qt-gpio-input-rpi-debug",
+      "displayName": "Qt GPIO input Debug (RPi)",
+      "binaryDir": "${sourceDir}/build-qt-gpio-input-rpi-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "qt-gpio-input",
+        "TARGET_PLATFORM": "rpi",
+        "IS_QT": "ON",
+        "USE_GPIO": "ON",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "qt-gpio-input-rpi-release",
+      "displayName": "Qt GPIO input (RPi)",
+      "binaryDir": "${sourceDir}/build-qt-gpio-input-rpi-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "qt-gpio-input",
+        "TARGET_PLATFORM": "rpi",
+        "IS_QT": "ON",
+        "USE_GPIO": "ON",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "linux-indirect-update-debug",
+      "displayName": "Indirect Update Debug (linux)",
+      "binaryDir": "${sourceDir}/build-linux-indirect-update-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "indirect-update",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "linux-indirect-update-release",
+      "displayName": "Indirect Update Release (linux)",
+      "binaryDir": "${sourceDir}/build-linux-indirect-update-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "indirect-update",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "linux-payload-update-debug",
+      "displayName": "Payload Update Debug (linux)",
+      "binaryDir": "${sourceDir}/build-linux-payload-update-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "payload-update",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "linux-payload-update-release",
+      "displayName": "Payload Update Release (linux)",
+      "binaryDir": "${sourceDir}/build-linux-payload-update-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "payload-update",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "CM7-single-iq-rx-debug",
+      "displayName": "Single IQ Rx Debug (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-single-iq-rx-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "single-iq-rx",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "CM7-single-iq-rx-release",
+      "displayName": "Single IQ Rx Release (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-single-iq-rx-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "single-iq-rx",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "CM4-single-iq-rx-debug",
+      "displayName": "Single IQ Rx Debug (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-single-iq-rx-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "single-iq-rx",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "CM4-single-iq-rx-release",
+      "displayName": "Single IQ Rx Release (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-single-iq-rx-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "single-iq-rx",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "CM7-usb-mmc-debug",
+      "displayName": "USB/MMC Debug (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-usb-mmc-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "usb-mmc",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM7-usb-mmc-release",
+      "displayName": "USB/MMC Release (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-usb-mmc-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "usb-mmc",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM4-usb-mmc-debug",
+      "displayName": "USB/MMC Debug (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-usb-mmc-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "usb-mmc",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM4-usb-mmc-release",
+      "displayName": "USB/MMC Release (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-usb-mmc-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "usb-mmc",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM4-adc-test-debug",
+      "displayName": "ADC Test Debug (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-adc-test-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "adc-test",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM4-adc-test-release",
+      "displayName": "ADC Test Release (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-adc-test-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "adc-test",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM7-indirect-update-debug",
+      "displayName": "Indirect Update Debug (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-indirect-update-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "indirect-update",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM7-indirect-update-release",
+      "displayName": "Indirect Update Release (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-indirect-update-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "indirect-update",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+
+    {
+      "name": "CM7-payload-update-debug",
+      "displayName": "Payload Update Debug (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-payload-update-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "payload-update",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "CM7-payload-update-release",
+      "displayName": "Payload Update Release (CM7)",
+      "binaryDir": "${sourceDir}/build-cm7-payload-update-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "payload-update",
+        "TARGET_PLATFORM": "stm32h745i-cm7",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON"
+      }
+    },
+
+    {
+      "name": "CM4-indirect-update-debug",
+      "displayName": "Indirect Update Debug (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-indirect-update-debug",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "indirect-update",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "CM4-indirect-update-release",
+      "displayName": "Indirect Update Release (CM4)",
+      "binaryDir": "${sourceDir}/build-cm4-indirect-update-release",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "indirect-update",
+        "TARGET_PLATFORM": "stm32h745i-cm4",
+        "USE_GPIO": "ON",
+        "USE_ETL": "ON",
+        "NO_STL": "ON",
+        "NO_SYSTEM_INCLUDE": "ON"
+      }
+    },
+    {
+      "name": "linux-play-debug",
+      "displayName": "Play Debug (linux)",
+      "binaryDir": "${sourceDir}/build-play-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "play",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "linux-play-release",
+      "displayName": "Play Release (linux)",
+      "binaryDir": "${sourceDir}/build-play-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "play",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "OFF"
+      }
+    },
+    {
+      "name": "linux-save-debug",
+      "displayName": "Save Debug (linux)",
+      "binaryDir": "${sourceDir}/build-save-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "save",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "linux-save-release",
+      "displayName": "Save Release (linux)",
+      "binaryDir": "${sourceDir}/build-save-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "save",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "linux-restore-debug",
+      "displayName": "Restore Debug (linux)",
+      "binaryDir": "${sourceDir}/build-restore-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "restore",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "linux-restore-release",
+      "displayName": "Restore Release (linux)",
+      "binaryDir": "${sourceDir}/build-restore-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "restore",
+        "TARGET_PLATFORM": "linux-pc",
+        "USE_GPIO": "OFF",
+        "USE_ETL": "ON"
+      }
+    },
+    {
+      "name": "qt-dual-iq-split-radio-debug",
+      "displayName": "qt-dual-iq-split-radio Debug (linux)",
+      "binaryDir": "${sourceDir}/build-qt-dual-iq-split-radio-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "qt-dual-iq-split-radio",
+        "TARGET_PLATFORM": "linux-pc",
+        "IS_QT": "ON",
+        "USE_GPIO": "ON",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "qt-dual-iq-split-radio-release",
+      "displayName": "qt-dual-iq-split-radio Release (linux)",
+      "binaryDir": "${sourceDir}/build-qt-dual-iq-split-radio-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "qt-dual-iq-split-radio",
+        "TARGET_PLATFORM": "linux-pc",
+        "IS_QT": "ON",
+        "USE_GPIO": "ON",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+
+      }
+    },
+    {
+      "name": "rpi-dual-iq-split-radio-debug",
+      "displayName": "rpi-dual-iq-split-radio Debug (RPi)",
+      "binaryDir": "${sourceDir}/build-rpi-dual-iq-split-radio-debug",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TARGET_EXAMPLE": "rpi-dual-iq-split-radio",
+        "TARGET_PLATFORM": "rpi",
+        "IS_QT": "ON",
+        "USE_GPIO": "ON",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "rpi-dual-iq-split-radio-release",
+      "displayName": "rpi-dual-iq-split-radio Release (RPi)",
+      "binaryDir": "${sourceDir}/build-rpi-dual-iq-split-radio-release",
+      "toolchainFile": "${sourceDir}/linux-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TARGET_EXAMPLE": "rpi-dual-iq-split-radio",
+        "TARGET_PLATFORM": "rpi",
+        "IS_QT": "ON",
+        "USE_GPIO": "ON",
+        "USE_ETL": "OFF",
+        "BUILD_TESTING": "ON"
+
+      }
+    }
+  ]
+}

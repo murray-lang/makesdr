@@ -5,6 +5,7 @@ project(core-freertos-transport-base)
 set(FREERTOS_TRANSPORT_BASE_FILES
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/SemaphoreNotifier.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/freertos/TaskDispatcher.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/transport/freertos/TaskDispatchThread.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/freertos/TaskNotifier.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/freertos/TaskNotify.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/freertos/TaskRecipientT.h

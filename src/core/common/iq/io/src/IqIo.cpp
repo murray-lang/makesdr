@@ -3,7 +3,7 @@
 #include <iq/source/IqSourceFactory.h>
 #include <audio/AudioOutputFactory.h>
 
-#include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
+// #include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
 
 ResultCode IqIo::configure(const Config::IqIo::Fields& config)
 {

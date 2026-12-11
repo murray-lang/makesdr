@@ -8,6 +8,8 @@ find_package(Qt6 REQUIRED COMPONENTS Core)
 
 set(TRANSPORT_QT_BASE_HEADERS
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/qt/MessageEvent.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/transport/qt/QtDispatcher.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/transport/qt/QtDispatchThread.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/qt/QtNotifier.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/qt/QtTransportBase.h
         ${CMAKE_CURRENT_LIST_DIR}/include/transport/qt/QtRecipientT.h

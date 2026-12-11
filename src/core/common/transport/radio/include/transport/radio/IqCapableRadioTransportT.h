@@ -1,9 +1,10 @@
 #pragma once
 
-#include <ResultCode.h>
-#include <thread/Runnable.h>
-#include <thread/Thread.h>
+#include <cstdint>
 
+#include <ResultCode.h>
+
+#include <transport/IDispatchThreadHost.h>
 #include <transport/IRadioPublishers.h>
 #include <transport/RecipientSideT.h>
 #include <transport/MetaRadioSideRingsT.h>
@@ -11,8 +12,6 @@
 #include <transport/SettingsRadioSideRingsT.h>
 #include <transport/SpectrumRadioSideRingsT.h>
 #include <transport/UpdateRadioSideRingsT.h>
-#include <transport/freertos/TaskDispatcher.h>
-#include <transport/freertos/TaskRecipientT.h>
 
 #ifndef RADIO_TRANSPORT_STACK_SIZE
 #define RADIO_TRANSPORT_STACK_SIZE 2048
@@ -23,28 +22,45 @@
 #endif
 
 //*****************************************************************************
-// The radio's end of the rings shared with the CM7: the counterpart of
-// QtIqCapableRadioTransportT, with the same interface, so a radio selects one
-// or the other by platform and is otherwise unchanged.
+// The radio's end of the rings shared with its client, independent of
+// platform: the counterpart of IqCapableClientTransportT.
 //
-// Where the Qt transport moves its settings recipient to a QThread, this one
-// runs a FreeRTOS task that waits on its TaskDispatcher and delivers settings
-// and field updates from the CM7 to the connected sinks, on that task.
+// Settings and field updates from the client are delivered to the connected
+// sinks on a dispatch thread of the transport's own, between start() and
+// stop(). Everything else only goes to the client, so needs no thread.
 //
-// There are no IQ rings between the cores (the UI takes spectrum messages),
-// so getIqPublisher() returns nullptr, as the Qt transport's currently does.
+// The platform supplies a recipient template and a dispatch thread, which is
+// also the dispatcher its recipients register with:
+//
+//   FreeRTOS: TaskRecipientT, TaskDispatchThread (a task waiting on its
+//             task notifications)
+//   Qt:       QtRecipientT, QtDispatchThread (a QThread whose event loop
+//             delivers them)
+//
+// The rings' notifiers must suit the recipient: TaskNotifier or HsemNotifier
+// for TaskRecipientT, QtNotifier for QtRecipientT.
+//
+// DispatchThreadT provides:
+//   bool start(const DispatchThreadOptions&, IDispatchThreadHost&)
+//   void stop()   // returns once the thread has stopped dispatching
+// and RecipientT<Side> is constructible from (Side&, DispatchThreadT&).
+//
+// There are no IQ rings to the client (the UI takes spectrum messages), so
+// getIqPublisher() returns nullptr.
 //*****************************************************************************
 template<
+  template<typename> class RecipientT,
+  typename DispatchThreadT,
   typename SettingsRingsT,
   typename UpdateRingsT,
   typename MetaRingsT,
   typename RxMeteringRingsT,
   typename SpectrumRingsT
 >
-class IqCapableRadioTransportT : public IRadioPublishers, private Runnable
+class IqCapableRadioTransportT : public IRadioPublishers, private IDispatchThreadHost
 {
 public:
-  using RadioSettings = SettingsRingsT::RadioSettings;
+  using RadioSettings = typename SettingsRingsT::RadioSettings;
 
   IqCapableRadioTransportT(
     SettingsRingsT& settingsRings,
@@ -53,9 +69,8 @@ public:
     RxMeteringRingsT& rxMeteringRings,
     SpectrumRingsT& spectrumRings
     )
-    : m_thread(*this)
-    , m_settingsTransport(settingsRings, m_dispatcher)
-    , m_updateTransport(updateRings, m_dispatcher)
+    : m_settingsTransport(settingsRings, m_dispatchThread)
+    , m_updateTransport(updateRings, m_dispatchThread)
     , m_metaTransport(metaRings)
     , m_rxMeteringTransport(rxMeteringRings)
     , m_spectrumTransport(spectrumRings)
@@ -67,32 +82,28 @@ public:
     stop();
   }
 
+  IqCapableRadioTransportT(const IqCapableRadioTransportT&) = delete;
+  IqCapableRadioTransportT& operator=(const IqCapableRadioTransportT&) = delete;
+
   // Nothing to configure: the channels are fixed.
   ResultCode configure() { return ResultCode::OK; }
 
-  // Only settings and field updates travel to the radio, so only those sides
-  // are awakened; the task attaches them once it is running.
+  // Starts the dispatch thread, which attaches the settings and update sides
+  // (the only ones that receive) once it is running.
   ResultCode start()
   {
-    if (m_thread.isRunning()) {
-      return ResultCode::OK;
-    }
-    const bool started = m_thread.start(
-      RADIO_TRANSPORT_STACK_SIZE/sizeof(uint32_t), RADIO_TRANSPORT_PRIORITY, "RadioTransport");
-    return started ? ResultCode::OK : ResultCode::ERR_TRANSPORT_THREAD_START_FAILED;
+    const DispatchThreadOptions options{
+      "RadioTransport", RADIO_TRANSPORT_STACK_SIZE, RADIO_TRANSPORT_PRIORITY
+    };
+    return m_dispatchThread.start(options, *this)
+      ? ResultCode::OK
+      : ResultCode::ERR_TRANSPORT_THREAD_START_FAILED;
   }
 
+  // Returns once nothing more will be delivered to the sinks.
   void stop()
   {
-    if (!m_thread.isRunning()) {
-      return;
-    }
-    // Wake the task so it notices the stop request without waiting for its
-    // timeout.
-    if (TaskHandle_t task = m_dispatcher.taskHandle()) {
-      TaskNotify::setBits(task, 0);
-    }
-    m_thread.stop();
+    m_dispatchThread.stop();
   }
 
   void connectRadioSettingsSink(MessageSinkT<RadioSettings>* settingsSink)
@@ -115,30 +126,25 @@ public:
   ResultCode send(BandCategoryList* bands)   { return m_metaTransport.send(bands); }
 
 private:
-  void run() override
+  // On the dispatch thread
+  void dispatchThreadStarted() override
   {
-    m_dispatcher.bindToCurrentTask();
     m_settingsTransport.attachRecipient();
     m_updateTransport.attachRecipient();
+  }
 
-    while (!m_thread.shouldStop()) {
-      m_dispatcher.waitAndDispatch(pdMS_TO_TICKS(WaitTimeoutMs));
-    }
-
+  void dispatchThreadStopping() override
+  {
     m_settingsTransport.detachRecipient();
     m_updateTransport.detachRecipient();
   }
 
-  // A backstop only: stop() wakes the task directly.
-  static constexpr uint32_t WaitTimeoutMs = 100;
-
-  // Declaration order matters: the dispatcher is constructed before the
+  // Declaration order matters: the dispatch thread is constructed before the
   // recipients that register with it, and destroyed after them.
-  Thread         m_thread;
-  TaskDispatcher m_dispatcher;
+  DispatchThreadT m_dispatchThread;
 
-  RecipientSideT<SettingsRadioSideRingsT<SettingsRingsT>, TaskRecipientT>            m_settingsTransport;
-  RecipientSideT<UpdateRadioSideRingsT<UpdateRingsT>, TaskRecipientT> m_updateTransport;
+  RecipientSideT<SettingsRadioSideRingsT<SettingsRingsT>, RecipientT> m_settingsTransport;
+  RecipientSideT<UpdateRadioSideRingsT<UpdateRingsT>, RecipientT>     m_updateTransport;
   MetaRadioSideRingsT<MetaRingsT>                                     m_metaTransport;
   RxMeteringRadioSideRingsT<RxMeteringRingsT>                         m_rxMeteringTransport;
   SpectrumRadioSideRingsT<SpectrumRingsT>                             m_spectrumTransport;

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.1)
 
 project(ui-lvgl)
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_subdirectory(lvgl_makesdr)
     # Link the LVGL Editor's generated UI library against our LVGL port build.
     # Done here so the generated lvgl/CMakeLists.txt doesn't need editing.

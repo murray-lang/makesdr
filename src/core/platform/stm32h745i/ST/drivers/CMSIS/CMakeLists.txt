@@ -59,7 +59,7 @@ target_compile_definitions(core-stm32h745i-drivers-cmsis INTERFACE
 )
 
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
 # CM7-specific variant
     add_library(core-stm32h745i-drivers-cmsis-cm7 INTERFACE)
     target_link_libraries(core-stm32h745i-drivers-cmsis-cm7 INTERFACE
@@ -71,7 +71,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
     )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     # CM4-specific variant
     add_library(core-stm32h745i-drivers-cmsis-cm4 INTERFACE)
     target_link_libraries(core-stm32h745i-drivers-cmsis-cm4 INTERFACE

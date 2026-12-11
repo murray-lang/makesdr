@@ -18,7 +18,7 @@ target_include_directories(core-stm32h745i-transport PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-stm32h745i-transport PUBLIC
             core-common-transport-base
             core-common-transport-meta
@@ -32,7 +32,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
             core-stm32h745i-hsem-cm4
             settings-model-radio-base
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
     target_link_libraries(core-stm32h745i-transport PUBLIC
             core-common-transport-base
             core-common-transport-meta

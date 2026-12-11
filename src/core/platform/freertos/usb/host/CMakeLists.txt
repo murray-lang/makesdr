@@ -25,14 +25,14 @@ target_compile_definitions(core-freertos-usb-host PRIVATE
         USB_HOST_THREAD_PRIORITY=7
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     target_link_libraries(core-freertos-usb-host PUBLIC
             core-usb-base
             core-stm32h745i-cm7-tinyusb-host
             core-freertos-thread
             etl::etl
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+elseif(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-freertos-usb-host PUBLIC
             core-usb-base
             core-stm32h745i-cm4-tinyusb-host

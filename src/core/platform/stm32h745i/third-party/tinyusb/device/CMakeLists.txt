@@ -25,7 +25,7 @@ set(STM32_TINYUSB_DEVICE_SOURCES
         ${TINYUSB_DIR}/portable/synopsys/dwc2/dwc2_common.c
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-cm4-tinyusb-device STATIC ${STM32_TINYUSB_DEVICE_SOURCES})
     target_include_directories(core-stm32h745i-cm4-tinyusb-device PUBLIC include)
 
@@ -37,7 +37,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
     )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-cm7-tinyusb-device STATIC ${STM32_TINYUSB_DEVICE_SOURCES})
     target_include_directories(core-stm32h745i-cm7-tinyusb-device PUBLIC include)
 

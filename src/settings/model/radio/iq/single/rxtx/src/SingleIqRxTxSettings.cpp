@@ -16,7 +16,7 @@ ResolveDottedStringFunc
 SingleIqRxTxSettings::resolveDottedStringFunc()
 {
   return [](const char* dottedPath, FieldDescriptor& descriptor) -> ResultCode {
-    return ::resolveDottedString(dottedPath, basic_iq_rxtx_radio_fields, descriptor);
+    return ::resolveDottedString(dottedPath, single_iq_rxtx_radio_fields, descriptor);
   };
 }
 #endif

@@ -16,7 +16,7 @@ target_include_directories(core-stm32h745i-math INTERFACE
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     # CM7 variants - choose based on floating point configuration
 
     # CM7 without FPU
@@ -43,7 +43,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
 #    )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     # CM4 variants
 
     # CM4 without FPU

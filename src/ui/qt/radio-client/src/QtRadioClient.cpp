@@ -1,4 +1,3 @@
 #include "ui/qt/QtRadioClient.h"
 
-// Implementation for QtRadioClientBase
-// MOC will generate the meta-object code
+// For AUTOMOC: QtRadioClient's meta-object code is generated from its header.

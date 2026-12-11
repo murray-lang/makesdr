@@ -27,7 +27,7 @@ set(DISCO_SOURCES
 add_definitions(-DUSE_STM32H745I_DISCO)
 
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+if(CPU_CORE STREQUAL "cm7")
     add_library(core-stm32h745i-drivers-bsp-disco-cm7 STATIC ${DISCO_SOURCES})
     target_include_directories(core-stm32h745i-drivers-bsp-disco-cm7 PUBLIC
             ${CMAKE_CURRENT_LIST_DIR}/include
@@ -40,7 +40,7 @@ if(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
     )
 endif()
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-drivers-bsp-disco-cm4 STATIC ${DISCO_SOURCES})
     target_include_directories(core-stm32h745i-drivers-bsp-disco-cm4 PUBLIC
             ${CMAKE_CURRENT_LIST_DIR}/include

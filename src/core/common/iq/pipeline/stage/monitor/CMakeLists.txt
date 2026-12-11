@@ -21,7 +21,7 @@ set(IQ_MONITOR_LIBS
         core-common-dsp-transforms-power-spectrum
 )
 
-#if(PLATFORM_FAMILY STREQUAL "linux")
+#if(FRAMEWORK STREQUAL "linux")
 #    set(IQ_MONITOR_LIBS
 #            ${IQ_MONITOR_LIBS}
 #            core-linux-event-data

@@ -18,13 +18,11 @@ const FieldDescriptor active_bands_focus_band = FieldDescriptor(
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_band_request = FieldDescriptor(
     FieldPath{2, 1, 1},
     true,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_band = FieldDescriptor(
     FieldPath{2, 1, 2},
@@ -137,13 +135,11 @@ const FieldDescriptor active_bands_focus_band_rf = FieldDescriptor(
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 5, 1001},
     false,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 5, 1001, 1},
@@ -270,13 +266,11 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base = FieldDescrip
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode_request = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 1},
     true,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 2},
@@ -333,20 +327,16 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf = FieldDesc
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001},
     false,
     true
 );
-*/
-/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001, 1},
     false,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_coarse_delta = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001, 2},
@@ -494,20 +484,16 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_mute = FieldDescriptor(
     FieldPath{2, 1, 10, 2},
     false,
     true
 );
-*/
-/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed = FieldDescriptor(
     FieldPath{2, 1, 10, 3},
     false,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_pipeline_a = FieldDescriptor(
     FieldPath{2, 1, 11},
@@ -1012,13 +998,11 @@ const FieldDescriptor active_bands_focus_band_pipeline_b_agc_speed = FieldDescri
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_is_multi_pipeline = FieldDescriptor(
     FieldPath{2, 1, 13},
     true,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_id = FieldDescriptor(
     FieldPath{2, 1, 14},
@@ -1264,13 +1248,11 @@ const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc
     true
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_tx_pipeline_id = FieldDescriptor(
     FieldPath{2, 1, 16},
     false,
     true
 );
-*/
 /*
 const FieldDescriptor active_bands_band_1 = FieldDescriptor(
     FieldPath{2, 2},
@@ -2006,13 +1988,11 @@ const FieldDescriptor active_bands_band_1_pipeline_a_base_iq_corrections_dc_shif
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_1_pipeline_a_mute = FieldDescriptor(
     FieldPath{2, 2, 11, 2},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_1_pipeline_a_agc_speed = FieldDescriptor(
     FieldPath{2, 2, 11, 3},
@@ -2258,13 +2238,11 @@ const FieldDescriptor active_bands_band_1_pipeline_b_base_iq_corrections_dc_shif
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_1_pipeline_b_mute = FieldDescriptor(
     FieldPath{2, 2, 12, 2},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_1_pipeline_b_agc_speed = FieldDescriptor(
     FieldPath{2, 2, 12, 3},
@@ -2272,20 +2250,16 @@ const FieldDescriptor active_bands_band_1_pipeline_b_agc_speed = FieldDescriptor
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_1_is_multi_pipeline = FieldDescriptor(
     FieldPath{2, 2, 13},
     true,
     false
 );
-*/
-/*
 const FieldDescriptor active_bands_band_1_focus_pipeline_id = FieldDescriptor(
     FieldPath{2, 2, 14},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_1_tx_pipeline = FieldDescriptor(
     FieldPath{2, 2, 15},
@@ -2524,13 +2498,11 @@ const FieldDescriptor active_bands_band_1_tx_pipeline_base_iq_corrections_dc_shi
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_1_tx_pipeline_id = FieldDescriptor(
     FieldPath{2, 2, 16},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_2 = FieldDescriptor(
     FieldPath{2, 3},
@@ -3266,13 +3238,11 @@ const FieldDescriptor active_bands_band_2_pipeline_a_base_iq_corrections_dc_shif
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_2_pipeline_a_mute = FieldDescriptor(
     FieldPath{2, 3, 11, 2},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_2_pipeline_a_agc_speed = FieldDescriptor(
     FieldPath{2, 3, 11, 3},
@@ -3518,13 +3488,11 @@ const FieldDescriptor active_bands_band_2_pipeline_b_base_iq_corrections_dc_shif
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_2_pipeline_b_mute = FieldDescriptor(
     FieldPath{2, 3, 12, 2},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_2_pipeline_b_agc_speed = FieldDescriptor(
     FieldPath{2, 3, 12, 3},
@@ -3532,20 +3500,16 @@ const FieldDescriptor active_bands_band_2_pipeline_b_agc_speed = FieldDescriptor
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_2_is_multi_pipeline = FieldDescriptor(
     FieldPath{2, 3, 13},
     true,
     false
 );
-*/
-/*
 const FieldDescriptor active_bands_band_2_focus_pipeline_id = FieldDescriptor(
     FieldPath{2, 3, 14},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_band_2_tx_pipeline = FieldDescriptor(
     FieldPath{2, 3, 15},
@@ -3784,27 +3748,21 @@ const FieldDescriptor active_bands_band_2_tx_pipeline_base_iq_corrections_dc_shi
     false
 );
 */
-/*
 const FieldDescriptor active_bands_band_2_tx_pipeline_id = FieldDescriptor(
     FieldPath{2, 3, 16},
     false,
     false
 );
-*/
-/*
 const FieldDescriptor active_bands_focus_band_id = FieldDescriptor(
     FieldPath{2, 4},
     false,
     false
 );
-*/
-/*
 const FieldDescriptor active_bands_tx_band_id = FieldDescriptor(
     FieldPath{2, 5},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_rx_band_id = FieldDescriptor(
     FieldPath{2, 6},
@@ -3812,13 +3770,11 @@ const FieldDescriptor active_bands_rx_band_id = FieldDescriptor(
     false
 );
 */
-/*
 const FieldDescriptor active_bands_is_split = FieldDescriptor(
     FieldPath{2, 7},
     true,
     false
 );
-*/
 /*
 const FieldDescriptor receiver = FieldDescriptor(
     FieldPath{3},
@@ -3917,12 +3873,10 @@ const FieldDescriptor transmitter_mic_gain_use_fine = FieldDescriptor(
     false
 );
 */
-/*
 const FieldDescriptor ptt = FieldDescriptor(
     FieldPath{10},
     false,
     false
 );
-*/
 
 }

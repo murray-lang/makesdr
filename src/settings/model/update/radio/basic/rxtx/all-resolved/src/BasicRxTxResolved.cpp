@@ -18,13 +18,11 @@ const FieldDescriptor active_bands_focus_band = FieldDescriptor(
     false
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_band_request = FieldDescriptor(
     FieldPath{2, 1, 1},
     true,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_band = FieldDescriptor(
     FieldPath{2, 1, 2},
@@ -193,13 +191,11 @@ const FieldDescriptor active_bands_focus_band_rf = FieldDescriptor(
     false
 );
 */
-/*
 const FieldDescriptor active_bands_focus_band_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 5, 1001},
     false,
     false
 );
-*/
 /*
 const FieldDescriptor active_bands_focus_band_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 5, 1001, 1},

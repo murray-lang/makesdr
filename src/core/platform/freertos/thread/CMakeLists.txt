@@ -18,12 +18,12 @@ set(STM32_THREAD_SOURCES
 add_library(core-freertos-thread STATIC ${STM32_THREAD_SOURCES})
 target_include_directories(core-freertos-thread PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 
-if(TARGET_PLATFORM STREQUAL "stm32h745i-cm4")
+if(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-freertos-thread PUBLIC
             core-common-thread
             core-stm32h745i-cm4-freertos
     )
-elseif(TARGET_PLATFORM STREQUAL "stm32h745i-cm7")
+elseif(CPU_CORE STREQUAL "cm7")
     target_link_libraries(core-freertos-thread PUBLIC
             core-common-thread
             core-stm32h745i-cm7-freertos

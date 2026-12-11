@@ -57,6 +57,8 @@ public:
 
   void bind(TaskHandle_t task) { m_task = task; }
   void bindToCurrentTask()     { m_task = xTaskGetCurrentTaskHandle(); }
+  // The name the platform-neutral transports use.
+  void bindToCurrentThread()   { bindToCurrentTask(); }
   [[nodiscard]] TaskHandle_t taskHandle() const { return m_task; }
 
   // Returns false if MaxRecipients are already registered.
@@ -96,15 +98,31 @@ public:
     });
   }
 
-  // Returns true if anything woke the task before timeout.
-  bool waitAndDispatch(TickType_t timeout)
+  // Returns true if anything woke the task before timeoutMs. A non-zero
+  // timeout always blocks for at least a tick, so lower priority tasks run.
+  bool waitAndDispatch(uint32_t timeoutMs)
   {
-    const uint32_t bits = wait(timeout);
+    const uint32_t bits = wait(toTicks(timeoutMs));
     dispatch(bits);
     return bits != 0;
   }
 
+  // Monotonic milliseconds, wrapping with the tick count.
+  static uint32_t nowMs()
+  {
+    return static_cast<uint32_t>(xTaskGetTickCount()) * portTICK_PERIOD_MS;
+  }
+
 private:
+  static TickType_t toTicks(uint32_t ms)
+  {
+    if (ms == 0) {
+      return 0;
+    }
+    const TickType_t ticks = pdMS_TO_TICKS(ms);
+    return ticks > 0 ? ticks : 1;
+  }
+
   TaskHandle_t      m_task = nullptr;
   IPayloadDispatch* m_recipients[MaxRecipients] = {};
 };

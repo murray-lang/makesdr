@@ -1,6 +1,5 @@
 #include "radios/iq/SingleIqRxRadio.h"
 #ifdef IS_QT
-#include <transport/qt/globalQtIqRings.h>
 #include <transport/qt/globalQtMetaRings.h>
 #include <transport/qt/globalQtUpdateRings.h>
 #include <transport/qt/globalQtRxMeteringRings.h>
@@ -19,7 +18,6 @@ SingleIqRxRadio::SingleIqRxRadio(
     globalQtUpdateRings(),
     globalQtMetaRings(),
     globalQtRxMeteringRings(),
-    globalQtIqRings(),
     globalQtSpectrumRings())
 , m_bands(bands)
 #elif defined(IS_STM32)
