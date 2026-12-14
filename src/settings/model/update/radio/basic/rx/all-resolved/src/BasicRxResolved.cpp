@@ -1,7 +1,8 @@
 #include "BasicRxResolved.h"
 
 // Pre-resolved field descriptors (no string processing at runtime)
-// Uncomment the ones you need, likewise in BasicRxResolved.h
+// Do not edit: regenerate with all-resolved-generator.
+// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp
 
 namespace BasicRxResolved{
 /*
@@ -18,11 +19,13 @@ const FieldDescriptor active_bands_focus_band = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_band_request = FieldDescriptor(
     FieldPath{2, 1, 1},
     true,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_band = FieldDescriptor(
     FieldPath{2, 1, 2},
@@ -191,11 +194,13 @@ const FieldDescriptor active_bands_focus_band_rf = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 5, 1001},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 5, 1001, 1},
@@ -323,43 +328,50 @@ const FieldDescriptor receiver = FieldDescriptor(
 );
 */
 /*
-const FieldDescriptor receiver_volume = FieldDescriptor(
+const FieldDescriptor receiver_af = FieldDescriptor(
     FieldPath{3, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain = FieldDescriptor(
+const FieldDescriptor receiver_af_volume = FieldDescriptor(
     FieldPath{3, 2, 1001},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_value = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_value = FieldDescriptor(
     FieldPath{3, 2, 1001, 1},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_coarse_delta = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_coarse_delta = FieldDescriptor(
     FieldPath{3, 2, 1001, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_fine_delta = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_fine_delta = FieldDescriptor(
     FieldPath{3, 2, 1001, 3},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_use_fine = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_use_fine = FieldDescriptor(
     FieldPath{3, 2, 1001, 4},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor receiver_af_mute = FieldDescriptor(
+    FieldPath{3, 2, 2},
     false,
     false
 );

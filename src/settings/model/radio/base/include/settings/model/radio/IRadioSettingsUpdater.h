@@ -27,5 +27,6 @@ public:
   virtual ResultCode setFocusPipelineFrequency(int64_t frequency, bool final) = 0;
   virtual ResultCode stepFocusPipelineFrequency(int32_t steps, bool final) = 0;
   virtual ResultCode setRxVolume(float volume, bool final) = 0;
+  virtual ResultCode muteRxVolume(bool mute, bool final) = 0;
 
 };

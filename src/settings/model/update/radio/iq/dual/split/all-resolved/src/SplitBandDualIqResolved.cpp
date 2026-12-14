@@ -1,7 +1,8 @@
 #include "SplitBandDualIqResolved.h"
 
 // Pre-resolved field descriptors (no string processing at runtime)
-// Uncomment the ones you need, likewise in SplitBandDualIqResolved.h
+// Do not edit: regenerate with all-resolved-generator.
+// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp
 
 namespace SplitBandDualIqResolved{
 /*
@@ -484,11 +485,13 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections
     true
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_mute = FieldDescriptor(
     FieldPath{2, 1, 10, 2},
     false,
     true
 );
+*/
 const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed = FieldDescriptor(
     FieldPath{2, 1, 10, 3},
     false,
@@ -998,11 +1001,13 @@ const FieldDescriptor active_bands_focus_band_pipeline_b_agc_speed = FieldDescri
     true
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_is_multi_pipeline = FieldDescriptor(
     FieldPath{2, 1, 13},
     true,
     true
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_id = FieldDescriptor(
     FieldPath{2, 1, 14},
@@ -1248,11 +1253,13 @@ const FieldDescriptor active_bands_focus_band_tx_pipeline_base_iq_corrections_dc
     true
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_tx_pipeline_id = FieldDescriptor(
     FieldPath{2, 1, 16},
     false,
     true
 );
+*/
 /*
 const FieldDescriptor active_bands_band_1 = FieldDescriptor(
     FieldPath{2, 2},
@@ -3783,47 +3790,50 @@ const FieldDescriptor receiver = FieldDescriptor(
 );
 */
 /*
-const FieldDescriptor receiver_volume = FieldDescriptor(
+const FieldDescriptor receiver_af = FieldDescriptor(
     FieldPath{3, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain = FieldDescriptor(
+const FieldDescriptor receiver_af_volume = FieldDescriptor(
     FieldPath{3, 2, 1001},
     false,
     false
 );
 */
-/*
-const FieldDescriptor receiver_volume_gain_value = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_value = FieldDescriptor(
     FieldPath{3, 2, 1001, 1},
     false,
     false
 );
-*/
 /*
-const FieldDescriptor receiver_volume_gain_coarse_delta = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_coarse_delta = FieldDescriptor(
     FieldPath{3, 2, 1001, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_fine_delta = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_fine_delta = FieldDescriptor(
     FieldPath{3, 2, 1001, 3},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_use_fine = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_use_fine = FieldDescriptor(
     FieldPath{3, 2, 1001, 4},
     false,
     false
 );
 */
+const FieldDescriptor receiver_af_mute = FieldDescriptor(
+    FieldPath{3, 2, 2},
+    false,
+    false
+);
 /*
 const FieldDescriptor transmitter = FieldDescriptor(
     FieldPath{4},
@@ -3839,36 +3849,43 @@ const FieldDescriptor transmitter_mic = FieldDescriptor(
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume = FieldDescriptor(
     FieldPath{4, 2, 1001},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_value = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_value = FieldDescriptor(
     FieldPath{4, 2, 1001, 1},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_coarse_delta = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_coarse_delta = FieldDescriptor(
     FieldPath{4, 2, 1001, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_fine_delta = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_fine_delta = FieldDescriptor(
     FieldPath{4, 2, 1001, 3},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_use_fine = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_use_fine = FieldDescriptor(
     FieldPath{4, 2, 1001, 4},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor transmitter_mic_mute = FieldDescriptor(
+    FieldPath{4, 2, 2},
     false,
     false
 );

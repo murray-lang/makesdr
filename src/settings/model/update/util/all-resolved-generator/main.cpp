@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <unordered_set>
 
 struct RadioConfig
 {
@@ -19,19 +20,99 @@ struct RadioConfig
   const FieldEntry* fieldTable;
   const char* outputBaseName;
   const char* relativePath;
+  std::unordered_set<std::string> used;
+};
+
+// Descriptors referenced by the RadioSettingsUpdater implementations
+// (src/settings/model/radio/**/src/*Updater.cpp). These are generated
+// uncommented; everything else is generated commented out.
+// Add to these lists as new descriptors are needed.
+
+// SingleIqRxUpdater.cpp
+static const std::unordered_set<std::string> singleIqRxUsed = {
+  "active_bands_focus_band_band_request",
+  "active_bands_focus_band_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_mode_request",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency_value",
+  "active_bands_focus_band_focus_pipeline_mute",
+  "active_bands_focus_band_focus_pipeline_agc_speed",
+  "ptt",
+  "receiver_af_volume_value",
+  "receiver_af_mute",
+  "ptt",
+};
+
+// DualIqRxUpdater.cpp
+static const std::unordered_set<std::string> dualIqRxUsed = {
+  "active_bands_focus_band_band_request",
+  "active_bands_focus_band_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_mode_request",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency_value",
+  "active_bands_focus_band_focus_pipeline_mute",
+  "active_bands_focus_band_focus_pipeline_agc_speed",
+  "active_bands_focus_band_is_multi_pipeline",
+  "active_bands_focus_band_focus_pipeline_id",
+  "ptt",
+  "receiver_af_volume_value",
+  "receiver_af_mute",
+};
+
+// DualIqRxTxUpdater.cpp
+static const std::unordered_set<std::string> dualIqRxTxUsed = {
+  "active_bands_focus_band_band_request",
+  "active_bands_focus_band_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_mode_request",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency_value",
+  "active_bands_focus_band_focus_pipeline_mute",
+  "active_bands_focus_band_focus_pipeline_agc_speed",
+  "active_bands_focus_band_is_multi_pipeline",
+  "active_bands_focus_band_focus_pipeline_id",
+  "active_bands_focus_band_tx_pipeline_id",
+  "ptt",
+  "receiver_af_volume_value",
+  "receiver_af_mute",
+};
+
+// SplitBandDualIqRxTxUpdater.cpp
+static const std::unordered_set<std::string> splitBandDualIqUsed = {
+  "active_bands_focus_band_band_request",
+  "active_bands_focus_band_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_mode_request",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency",
+  "active_bands_focus_band_focus_pipeline_base_rf_frequency_value",
+  "active_bands_focus_band_focus_pipeline_agc_speed",
+  "active_bands_band_1_pipeline_a_mute",
+  "active_bands_band_1_pipeline_b_mute",
+  "active_bands_band_1_is_multi_pipeline",
+  "active_bands_band_1_focus_pipeline_id",
+  "active_bands_band_1_tx_pipeline_id",
+  "active_bands_band_2_pipeline_a_mute",
+  "active_bands_band_2_pipeline_b_mute",
+  "active_bands_band_2_is_multi_pipeline",
+  "active_bands_band_2_focus_pipeline_id",
+  "active_bands_band_2_tx_pipeline_id",
+  "active_bands_focus_band_id",
+  "active_bands_tx_band_id",
+  "active_bands_is_split",
+  "ptt",
+  "receiver_af_volume_value",
+  "receiver_af_mute",
 };
 
 int main(int argc, char* argv[])
 {
   // Configuration for all radio types
   RadioConfig configs[] = {
-    {"Basic Rx", basic_rx_radio_fields, "BasicRxResolved", "radio/basic/rx"},
-    {"Basic Rx/Tx", basic_rxtx_radio_fields, "BasicRxTxResolved", "radio/basic/rxtx"},
-    {"Single IQ Rx", single_iq_rx_radio_fields, "SingleIqRxResolved", "radio/iq/single/rx"},
-    {"Single IQ Rx/Tx", single_iq_rxtx_radio_fields, "SingleIqRxTxResolved", "radio/iq/single/rxtx"},
-    {"Dual IQ Rx", dual_iq_rx_radio_fields, "DualIqRxResolved", "radio/iq/dual/rx"},
-    {"Dual IQ Rx/Tx", dual_iq_rxtx_radio_fields, "DualIqRxTxResolved", "radio/iq/dual/rxtx"},
-    {"Split-band Dual IQ", split_band_dual_iq_radio_fields, "SplitBandDualIqResolved", "radio/iq/dual/split" },
+    {"Basic Rx", basic_rx_radio_fields, "BasicRxResolved", "radio/basic/rx", {}},
+    {"Basic Rx/Tx", basic_rxtx_radio_fields, "BasicRxTxResolved", "radio/basic/rxtx", {}},
+    {"Single IQ Rx", single_iq_rx_radio_fields, "SingleIqRxResolved", "radio/iq/single/rx", singleIqRxUsed},
+    {"Single IQ Rx/Tx", single_iq_rxtx_radio_fields, "SingleIqRxTxResolved", "radio/iq/single/rxtx", {}},
+    {"Dual IQ Rx", dual_iq_rx_radio_fields, "DualIqRxResolved", "radio/iq/dual/rx", dualIqRxUsed},
+    {"Dual IQ Rx/Tx", dual_iq_rxtx_radio_fields, "DualIqRxTxResolved", "radio/iq/dual/rxtx", dualIqRxTxUsed},
+    {"Split-band Dual IQ", split_band_dual_iq_radio_fields, "SplitBandDualIqResolved", "radio/iq/dual/split", splitBandDualIqUsed},
   };
 
   // Get the source root
@@ -72,7 +153,7 @@ int main(int argc, char* argv[])
     std::filesystem::current_path(srcDir);
 
     // Generate files
-    generateResolvedPathSourceFiles(config.fieldTable, config.outputBaseName);
+    generateResolvedPathSourceFiles(config.fieldTable, config.outputBaseName, config.used);
 
     // Move header to include directory
     std::string headerName = std::string(config.outputBaseName) + ".h";

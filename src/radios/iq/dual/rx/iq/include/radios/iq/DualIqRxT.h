@@ -1,7 +1,7 @@
 #pragma once
 
 #include <settings/model/radio/BandRfSettings.h>
-#include <iq/base/IqRxBaseT.h>
+#include <radios/iq/IqRxBaseT.h>
 #include <iq/io/IqIo.h>
 #include <iq/pipeline/IqRxPipeline.h>
 #include <audio/mixer/AudioMixer.h>

@@ -10,7 +10,7 @@ namespace Config::SaiAudio
 
   struct Fields : Alternative
   {
-    uint32_t outputVolume = 70; // Headphone/line-out, 0..100
-    uint32_t inputVolume = 75;  // Line-in (mic via external amp), 0..100. About 75-80 avoids clipping.
+    // uint32_t outputVolume = 70; // Headphone/line-out, 0..100
+    // uint32_t inputVolume = 75;  // Line-in (mic via external amp), 0..100. About 75-80 avoids clipping.
   };
 }

@@ -9,12 +9,12 @@ public:
 
 	ReceiverSettings(Proto& rawSettings)
 		: m_rawSettings(rawSettings)
-		,  m_afSettings(rawSettings.volume)
+		,  m_afSettings(rawSettings.af)
 	{}
 
-	[[nodiscard]] bool hasVolume() const { return m_rawSettings.has_volume; }
-	[[nodiscard]] AfSettings& volume() { return m_afSettings; }
-	[[nodiscard]] const AfSettings& volume() const { return m_afSettings; }
+	[[nodiscard]] bool hasAf() const { return m_rawSettings.has_af; }
+	[[nodiscard]] AfSettings& af() { return m_afSettings; }
+	[[nodiscard]] const AfSettings& af() const { return m_afSettings; }
 
 protected:
 	Proto& m_rawSettings;

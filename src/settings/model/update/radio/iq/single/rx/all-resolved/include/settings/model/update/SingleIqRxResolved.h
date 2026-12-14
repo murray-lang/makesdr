@@ -2,7 +2,8 @@
 #include <settings/model/update/FieldDescriptor.h>
 
 // Auto-generated pre-resolved field descriptors
-// Uncomment the ones you need, likewise in SingleIqRxResolved.cpp
+// Do not edit: regenerate with all-resolved-generator.
+// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp
 
 namespace SingleIqRxResolved{
 // extern const FieldDescriptor active_bands;
@@ -78,12 +79,13 @@ extern const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_freq
 extern const FieldDescriptor active_bands_focus_band_focus_pipeline_mute;
 extern const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed;
 // extern const FieldDescriptor receiver;
-// extern const FieldDescriptor receiver_volume;
-// extern const FieldDescriptor receiver_volume_gain;
-extern const FieldDescriptor receiver_volume_gain_value;
-// extern const FieldDescriptor receiver_volume_gain_coarse_delta;
-// extern const FieldDescriptor receiver_volume_gain_fine_delta;
-// extern const FieldDescriptor receiver_volume_gain_use_fine;
+// extern const FieldDescriptor receiver_af;
+// extern const FieldDescriptor receiver_af_volume;
+extern const FieldDescriptor receiver_af_volume_value;
+// extern const FieldDescriptor receiver_af_volume_coarse_delta;
+// extern const FieldDescriptor receiver_af_volume_fine_delta;
+// extern const FieldDescriptor receiver_af_volume_use_fine;
+extern const FieldDescriptor receiver_af_mute;
 extern const FieldDescriptor ptt;
 
 }

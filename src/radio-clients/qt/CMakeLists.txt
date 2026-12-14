@@ -1,30 +1,30 @@
 cmake_minimum_required(VERSION 4.1)
 
-project(ui-qt-radio-client)
+project(radio-clients-qt)
+
+set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core)
 
-# QtRadioClientT is instantiated by the application for its radio's settings
-# type, so the application links that type's settings rings.
-add_library(ui-qt-radio-client STATIC
-        ${CMAKE_CURRENT_LIST_DIR}/include/ui/qt/QtRadioClient.h
-        ${CMAKE_CURRENT_LIST_DIR}/include/ui/qt/QtRadioClientT.h
+add_library(radio-clients-qt STATIC
+        ${CMAKE_CURRENT_LIST_DIR}/include/radio-clients/qt/QtRadioClient.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/radio-clients/qt/QtRadioClientT.h
         ${CMAKE_CURRENT_LIST_DIR}/src/QtRadioClient.cpp
 )
 
 # Enable automatic MOC processing
-set_target_properties(ui-qt-radio-client PROPERTIES
+set_target_properties(radio-clients-qt PROPERTIES
         AUTOMOC ON
 )
 
-target_include_directories(ui-qt-radio-client PUBLIC
+target_include_directories(radio-clients-qt PUBLIC
         ${INCLUDE_DIR}
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-target_link_libraries(ui-qt-radio-client PUBLIC
+target_link_libraries(radio-clients-qt PUBLIC
         Qt6::Core
-        core-common-client
+        radio-clients-base
         core-linux-transport-qt-base
         core-linux-transport-qt-settings
         core-linux-transport-qt-meta

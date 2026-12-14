@@ -150,13 +150,15 @@ typedef struct _makesdr_IfSettingsPb {
 } makesdr_IfSettingsPb;
 
 typedef struct _makesdr_AfSettingsPb {
-    bool has_gain;
-    makesdr_SteppableFloatSettingPb gain;
+    bool has_mute;
+    bool mute;
+    bool has_volume;
+    makesdr_SteppableFloatSettingPb volume;
 } makesdr_AfSettingsPb;
 
 typedef struct _makesdr_ReceiverSettingsPb {
-    bool has_volume;
-    makesdr_AfSettingsPb volume;
+    bool has_af;
+    makesdr_AfSettingsPb af;
 } makesdr_ReceiverSettingsPb;
 
 typedef struct _makesdr_TransmitterSettingsPb {
@@ -582,7 +584,7 @@ extern "C" {
 #define makesdr_BandRfSettingsPb_init_default    {false, makesdr_SteppableInt64SettingPb_init_default, false, makesdr_SteppableFloatSettingPb_init_default}
 #define makesdr_PipelineRfSettingsPb_init_default {false, 0, false, 0, false, makesdr_SteppableInt64SettingPb_init_default}
 #define makesdr_IfSettingsPb_init_default        {false, 0, false, makesdr_SteppableFloatSettingPb_init_default}
-#define makesdr_AfSettingsPb_init_default        {false, makesdr_SteppableFloatSettingPb_init_default}
+#define makesdr_AfSettingsPb_init_default        {false, 0, false, makesdr_SteppableFloatSettingPb_init_default}
 #define makesdr_ReceiverSettingsPb_init_default  {false, makesdr_AfSettingsPb_init_default}
 #define makesdr_TransmitterSettingsPb_init_default {false, makesdr_AfSettingsPb_init_default}
 #define makesdr_PipelineSettingsPb_init_default  {0, {_makesdr_ModeType_MIN}, false, makesdr_PipelineRfSettingsPb_init_default, false, makesdr_IqCorrectionSettingsPb_init_default}
@@ -629,7 +631,7 @@ extern "C" {
 #define makesdr_BandRfSettingsPb_init_zero       {false, makesdr_SteppableInt64SettingPb_init_zero, false, makesdr_SteppableFloatSettingPb_init_zero}
 #define makesdr_PipelineRfSettingsPb_init_zero   {false, 0, false, 0, false, makesdr_SteppableInt64SettingPb_init_zero}
 #define makesdr_IfSettingsPb_init_zero           {false, 0, false, makesdr_SteppableFloatSettingPb_init_zero}
-#define makesdr_AfSettingsPb_init_zero           {false, makesdr_SteppableFloatSettingPb_init_zero}
+#define makesdr_AfSettingsPb_init_zero           {false, 0, false, makesdr_SteppableFloatSettingPb_init_zero}
 #define makesdr_ReceiverSettingsPb_init_zero     {false, makesdr_AfSettingsPb_init_zero}
 #define makesdr_TransmitterSettingsPb_init_zero  {false, makesdr_AfSettingsPb_init_zero}
 #define makesdr_PipelineSettingsPb_init_zero     {0, {_makesdr_ModeType_MIN}, false, makesdr_PipelineRfSettingsPb_init_zero, false, makesdr_IqCorrectionSettingsPb_init_zero}
@@ -705,8 +707,9 @@ extern "C" {
 #define makesdr_PipelineRfSettingsPb_frequency_tag 1001
 #define makesdr_IfSettingsPb_bandwidth_tag       2
 #define makesdr_IfSettingsPb_gain_tag            1001
-#define makesdr_AfSettingsPb_gain_tag            1001
-#define makesdr_ReceiverSettingsPb_volume_tag    2
+#define makesdr_AfSettingsPb_mute_tag            2
+#define makesdr_AfSettingsPb_volume_tag          1001
+#define makesdr_ReceiverSettingsPb_af_tag        2
 #define makesdr_TransmitterSettingsPb_mic_tag    2
 #define makesdr_PipelineSettingsPb_mode_request_tag 1
 #define makesdr_PipelineSettingsPb_mode_tag      2
@@ -926,16 +929,17 @@ X(a, STATIC,   OPTIONAL, MESSAGE,  gain,            1001)
 #define makesdr_IfSettingsPb_gain_MSGTYPE makesdr_SteppableFloatSettingPb
 
 #define makesdr_AfSettingsPb_FIELDLIST(X, a) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  gain,            1001)
+X(a, STATIC,   OPTIONAL, BOOL,     mute,              2) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  volume,          1001)
 #define makesdr_AfSettingsPb_CALLBACK NULL
 #define makesdr_AfSettingsPb_DEFAULT NULL
-#define makesdr_AfSettingsPb_gain_MSGTYPE makesdr_SteppableFloatSettingPb
+#define makesdr_AfSettingsPb_volume_MSGTYPE makesdr_SteppableFloatSettingPb
 
 #define makesdr_ReceiverSettingsPb_FIELDLIST(X, a) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  volume,            2)
+X(a, STATIC,   OPTIONAL, MESSAGE,  af,                2)
 #define makesdr_ReceiverSettingsPb_CALLBACK NULL
 #define makesdr_ReceiverSettingsPb_DEFAULT NULL
-#define makesdr_ReceiverSettingsPb_volume_MSGTYPE makesdr_AfSettingsPb
+#define makesdr_ReceiverSettingsPb_af_MSGTYPE makesdr_AfSettingsPb
 
 #define makesdr_TransmitterSettingsPb_FIELDLIST(X, a) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  mic,               2)
@@ -1332,7 +1336,7 @@ extern const pb_msgdesc_t makesdr_RxMeteringPb_msg;
 
 /* Maximum encoded size of messages (where known) */
 #define MAKESDR_RADIOSETTINGS_PB_H_MAX_SIZE      makesdr_IqPb_size
-#define makesdr_AfSettingsPb_size                20
+#define makesdr_AfSettingsPb_size                22
 #define makesdr_BandCategoryListPb_size          8424
 #define makesdr_BandCategoryPb_size              1050
 #define makesdr_BandListPb_size                  1027
@@ -1342,14 +1346,14 @@ extern const pb_msgdesc_t makesdr_RxMeteringPb_msg;
 #define makesdr_BasicBandSettingsCachePb_BandSettingsEntry_size 243
 #define makesdr_BasicBandSettingsCachePb_size    2460
 #define makesdr_BasicBandSettingsPb_size         231
-#define makesdr_BasicRxSettingsPb_size           263
-#define makesdr_BasicRxTxSettingsPb_size         287
+#define makesdr_BasicRxSettingsPb_size           265
+#define makesdr_BasicRxTxSettingsPb_size         291
 #define makesdr_DualIqActiveBandSettingsPb_size  568
 #define makesdr_DualIqBandSettingsCachePb_BandSettingsEntry_size 577
 #define makesdr_DualIqBandSettingsCachePb_size   5800
 #define makesdr_DualIqBandSettingsPb_size        565
-#define makesdr_DualIqRxSettingsPb_size          597
-#define makesdr_DualIqRxTxSettingsPb_size        816
+#define makesdr_DualIqRxSettingsPb_size          599
+#define makesdr_DualIqRxTxSettingsPb_size        820
 #define makesdr_FieldUpdatePb_size               67
 #define makesdr_IfSettingsPb_size                26
 #define makesdr_IqCorrectionSettingsPb_size      60
@@ -1359,7 +1363,7 @@ extern const pb_msgdesc_t makesdr_RxMeteringPb_msg;
 #define makesdr_PipelineRfSettingsPb_size        60
 #define makesdr_PipelineSettingsPb_size          186
 #define makesdr_RadioLookupPb_size               9050
-#define makesdr_ReceiverSettingsPb_size          22
+#define makesdr_ReceiverSettingsPb_size          24
 #define makesdr_RxMeteringPb_size                12
 #define makesdr_RxPipelineSettingsPb_size        193
 #define makesdr_RxTxDualIqActiveBandSettingsPb_size 763
@@ -1370,14 +1374,14 @@ extern const pb_msgdesc_t makesdr_RxMeteringPb_msg;
 #define makesdr_SingleIqBandSettingsCachePb_BandSettingsEntry_size 375
 #define makesdr_SingleIqBandSettingsCachePb_size 3780
 #define makesdr_SingleIqBandSettingsPb_size      363
-#define makesdr_SingleIqRxSettingsPb_size        395
-#define makesdr_SingleIqRxTxSettingsPb_size      419
+#define makesdr_SingleIqRxSettingsPb_size        397
+#define makesdr_SingleIqRxTxSettingsPb_size      423
 #define makesdr_SpectrumPb_size                  1045
 #define makesdr_SplitBandDualIqActiveBandSettingsPb_size 1536
-#define makesdr_SplitBandDualIqRxTxSettingsPb_size 1589
+#define makesdr_SplitBandDualIqRxTxSettingsPb_size 1593
 #define makesdr_SteppableFloatSettingPb_size     17
 #define makesdr_SteppableInt64SettingPb_size     35
-#define makesdr_TransmitterSettingsPb_size       22
+#define makesdr_TransmitterSettingsPb_size       24
 #define makesdr_TxPipelineSettingsPb_size        189
 
 #ifdef __cplusplus

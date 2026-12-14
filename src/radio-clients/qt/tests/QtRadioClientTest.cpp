@@ -3,7 +3,7 @@
 
 #include <linux/test-utils/QtTransportTestRadio.h>
 
-#include "ui/qt/QtRadioClient.h"
+#include <radio-clients/qt/QtRadioClient.h>
 
 // using ::testing::_;
 

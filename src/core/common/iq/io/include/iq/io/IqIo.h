@@ -14,6 +14,8 @@ public:
 
   ResultCode configure(const Config::IqIo::Fields& config);
 
+  ResultCode applyAfSettings(const AfSettings& afSettings);
+
   void setIqSink(IqSink* pIqSink);
   uint32_t sinkAudio(const RealSamplesRef& samples, uint32_t length, uint32_t numChannels) override;
 

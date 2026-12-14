@@ -128,8 +128,8 @@ void createRadioConfig(Config::Radio::Fields& config)
   // Speaker on receive, line-in on transmit (half duplex): the WM8994 on SAI2.
   Config::SaiAudio::Fields saiAudio = {
     Config::Alternative{ Config::SaiAudio::type },
-    70, // outputVolume
-    75  // inputVolume
+    // 70, // outputVolume
+    // 75  // inputVolume
   };
   Config::IqIo::AudioOutputConfigVariant audioOutput = saiAudio;
   Config::IqIo::Fields iqIo = {

@@ -10,6 +10,5 @@ add_library(ui-qt-icons STATIC ${QT_ICON_RESOURCES})
 target_link_libraries(ui-qt-icons PUBLIC Qt6::Core)
 
 add_subdirectory(legacy)
-add_subdirectory(radio-client)
 add_subdirectory(util)
 

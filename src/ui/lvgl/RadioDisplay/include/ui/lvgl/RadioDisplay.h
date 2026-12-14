@@ -63,6 +63,7 @@ private:
   void handleAgcSpeedSelected(int agcEnum);
   void handleSpectrumClicked(int64_t frequency);
   void handleVolume(int volume);
+  void handleVolumeMute(bool mute);
 
   IRadioSettingsUpdater* m_radioUpdater;
   int32_t m_currentIqSampleRate;

@@ -59,11 +59,12 @@ extern const FieldEntry if_fields[] = {
 };
 
 extern const FieldEntry af_fields[] = {
-  {"gain", makesdr_AfSettingsPb_gain_tag,  steppable_fields},
+  {"volume", makesdr_AfSettingsPb_volume_tag,  steppable_fields},
+  {"mute", makesdr_AfSettingsPb_mute_tag,  nullptr},
   {nullptr, 0,  nullptr}
 };
 
 extern const FieldEntry receiver_fields[] = {
-  {"volume", makesdr_ReceiverSettingsPb_volume_tag,  af_fields},
+  {"af", makesdr_ReceiverSettingsPb_af_tag,  af_fields},
   {nullptr, 0,  nullptr}
 };

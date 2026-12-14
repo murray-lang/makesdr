@@ -14,7 +14,7 @@
 #include <QFile>
 #include <ui/qt/util/QtUtil.h>
 #include <ui/qt/MainWindow.h>
-#include <ui/qt/QtRadioClientT.h>
+#include <radio-clients/qt/QtRadioClientT.h>
 #include <transport/qt/globalQtDualIqSplitRings.h>
 #include <test-utils/testRadioSettings.h>
 

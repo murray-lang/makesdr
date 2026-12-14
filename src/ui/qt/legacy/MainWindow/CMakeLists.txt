@@ -35,6 +35,6 @@ target_link_libraries(ui-qt-main-window PUBLIC
         ui-qt-widgets-stepper
         ui-qt-faces-factory
         ui-qt-faces-standard
-        ui-qt-radio-client
+        radio-clients-qt
         ui-qt-icons
 )

@@ -14,6 +14,7 @@ target_include_directories(radios-iq-single-rx-iq INTERFACE
 )
 
 target_link_libraries(radios-iq-single-rx-iq INTERFACE
+        radios-iq-base
         core-common-iq-base
         core-common-iq-common
         core-common-iq-io

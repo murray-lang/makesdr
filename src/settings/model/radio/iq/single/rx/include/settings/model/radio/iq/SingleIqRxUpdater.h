@@ -23,4 +23,5 @@ public:
   ResultCode setFocusPipelineFrequency(int64_t frequency, bool final) override;
   ResultCode stepFocusPipelineFrequency(int32_t steps, bool final) override;
   ResultCode setRxVolume(float volume, bool final) override;
+  ResultCode muteRxVolume(bool mute, bool final) override;
 };

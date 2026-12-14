@@ -2,7 +2,7 @@
 
 #include <QTimer>
 
-#include <client/RadioClientT.h>
+#include <radio-clients/RadioClientT.h>
 #include <transport/client/IqCapableClientTransportT.h>
 #include <transport/qt/QtDispatcher.h>
 #include <transport/qt/QtRecipientT.h>

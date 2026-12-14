@@ -51,6 +51,8 @@ public:
 
   ResultCode configure(const Config::SaiAudio::Fields& config);
 
+  ResultCode applyAfSettings(const AfSettings& afSettings) override;
+
   // Starts the codec in the current direction: receive (speaker) unless setTransmit(true) was
   // called. maxPacketFrames is the largest packet addAudioData() will be given. It sets how much
   // output is buffered before playback begins.
@@ -114,6 +116,12 @@ private:
   Thread m_thread;
   Semaphore m_micDataAvailable;
   std::atomic<bool> m_micRunning;
+
+  uint32_t m_speakerVolume;
+  bool m_speakerMute;
+
+  uint32_t m_micVolume;
+
 
   std::atomic<uint32_t> m_outputUnderruns;
   std::atomic<uint32_t> m_droppedOutputFrames;

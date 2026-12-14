@@ -275,6 +275,10 @@ public:
   {
     return m_pUpdater != nullptr ? m_pUpdater->setRxVolume(volume, final) : ResultCode::ERR_UPDATER_NOT_SET;
   }
+  ResultCode muteRxVolume(bool mute, bool final) override
+  {
+    return m_pUpdater != nullptr ? m_pUpdater->muteRxVolume(mute, final) : ResultCode::ERR_UPDATER_NOT_SET;
+  }
 
 private:
   enum class Awaiting : uint8_t { None, Capabilities, Modes, Bands, Settings };
