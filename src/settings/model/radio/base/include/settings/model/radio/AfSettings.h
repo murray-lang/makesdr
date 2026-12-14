@@ -10,8 +10,11 @@ public:
     : m_rawSettings(rawSettings)
   {}
 
-  [[nodiscard]] bool hasGain() const { return m_rawSettings.has_gain; }
-  [[nodiscard]] float gain() const { return m_rawSettings.gain.value; }
+  [[nodiscard]] bool hasVolume() const { return m_rawSettings.has_volume; }
+  [[nodiscard]] float volume() const { return m_rawSettings.volume.value; }
+  [[nodiscard]] bool hasMute() const { return m_rawSettings.has_mute; }
+  [[nodiscard]] bool mute() const { return m_rawSettings.mute; }
+
 
 protected:
   Proto& m_rawSettings;

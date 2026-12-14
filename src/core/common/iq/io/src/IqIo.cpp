@@ -26,6 +26,15 @@ ResultCode IqIo::configure(const Config::IqIo::Fields& config)
   return ResultCode::OK;
 }
 
+ResultCode
+IqIo::applyAfSettings(const AfSettings& afSettings)
+{
+  if (m_pAudioOutputAsBase != nullptr) {
+    return m_pAudioOutputAsBase->applyAfSettings(afSettings);
+  }
+  return ResultCode::OK;
+}
+
 void
 IqIo::setIqSink(IqSink* pIqSink)
 {

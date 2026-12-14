@@ -1,6 +1,6 @@
 #pragma once
 
-#include <client/RadioClientT.h>
+#include <radio-clients/RadioClientT.h>
 #include <transport/client/IqCapableClientTransportT.h>
 #include <transport/freertos/TaskDispatcher.h>
 #include <transport/freertos/TaskRecipientT.h>

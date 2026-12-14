@@ -1,6 +1,6 @@
 #pragma once
 
-#include <iq/base/IqRxBaseT.h>
+#include <radios/iq/IqRxBaseT.h>
 #include <iq/io/IqIo.h>
 #include <iq/pipeline/IqRxPipeline.h>
 #include <audio/mixer/AudioMixer.h>
@@ -67,9 +67,9 @@ public:
     ResultCode rc = ResultCode::OK;
     if (settings.hasReceiver()) {
       ReceiverSettings* receiver = settings.receiver();
-      if (receiver->hasVolume()) {
-        const AfSettings& afSettings = receiver->volume();
-        m_mixer.applyAfSettings(afSettings);
+      if (receiver->hasAf()) {
+        const AfSettings& afSettings = receiver->af();
+        m_iqIo.applyAfSettings(afSettings);
       }
     }
     if (settings.hasActiveBands()) {

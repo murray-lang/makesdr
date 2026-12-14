@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
-#include <ui/qt/QtRadioClient.h>
+#include <radio-clients/qt/QtRadioClient.h>
 #include <ui/qt/faces/FaceBase.h>
 #include <ui/qt/widgets/QtBandDialog.h>
 #include <ui/qt/widgets/QtStepper.h>

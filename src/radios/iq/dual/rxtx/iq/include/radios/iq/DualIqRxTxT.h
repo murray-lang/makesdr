@@ -1,6 +1,6 @@
 #pragma once
 
-#include <iq/base/IqRxTxBaseT.h>
+#include <radios/iq/IqRxTxBaseT.h>
 #include <iq/io/IqIo.h>
 #include <iq/pipeline/IqTxPipeline.h>
 #include <iq/common/IqTransmitter.h>

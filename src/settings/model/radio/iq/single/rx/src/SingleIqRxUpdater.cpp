@@ -83,6 +83,14 @@ ResultCode
 SingleIqRxUpdater::setRxVolume(float volume, bool final)
 {
   return notifyFieldUpdate(
-    FieldUpdate(receiver_volume_gain_value, volume, FieldUpdateMeaning::VALUE, final)
+    FieldUpdate(receiver_af_volume_value, volume, FieldUpdateMeaning::VALUE, final)
+  );
+}
+
+ResultCode
+SingleIqRxUpdater::muteRxVolume(bool mute, bool final)
+{
+  return notifyFieldUpdate(
+    FieldUpdate(receiver_af_mute, mute, FieldUpdateMeaning::VALUE, final)
   );
 }

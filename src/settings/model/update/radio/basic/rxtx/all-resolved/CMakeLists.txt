@@ -16,7 +16,7 @@ target_include_directories(settings-model-update-radios-basic-rxtx-resolved PUBL
 )
 
 target_include_directories(settings-model-update-radios-basic-rxtx-resolved PRIVATE
-        ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/path
+        ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/update
 )
 
 target_link_libraries(settings-model-update-radios-basic-rxtx-resolved PUBLIC

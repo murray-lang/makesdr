@@ -86,6 +86,11 @@ RadioDisplay::start()
      self->handleVolume(lv_subject_get_int(i));
    }, this);
 
+  lv_subject_add_observer(subject_volume_mute, [](lv_observer_t* o, lv_subject_t* i) {
+     auto* self = static_cast<RadioDisplay*>(lv_observer_get_user_data(o));
+     self->handleVolumeMute(lv_subject_get_int(i) != 0);
+   }, this);
+
   m_suppressSubjectHandling = false;
 }
 
@@ -131,6 +136,15 @@ RadioDisplay::handleVolume(int volume)
     m_radioUpdater->setRxVolume(static_cast<float>(volume) / 100.0f, true);
   }
 }
+
+void
+RadioDisplay::handleVolumeMute(bool mute)
+{
+  if (m_radioUpdater != nullptr && !m_suppressSubjectHandling) {
+    m_radioUpdater->muteRxVolume(mute, true);
+  }
+}
+
 
 void
 RadioDisplay::setBandButtonText(const char* band)

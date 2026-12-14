@@ -128,11 +128,12 @@ message IfSettingsPb {
 }
 
 message AfSettingsPb {
-  SteppableFloatSettingPb gain = 1001;
+  SteppableFloatSettingPb volume = 1001;
+  optional bool mute = 2;
 }
 
 message ReceiverSettingsPb {
-  AfSettingsPb volume = 2;
+  AfSettingsPb af = 2;
 }
 
   message TransmitterSettingsPb {

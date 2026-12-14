@@ -47,7 +47,10 @@ static void generatePaths(
   }
 }
 
-void generateResolvedPathSourceFiles(const FieldEntry* fieldEntries, const char* baseName)
+void generateResolvedPathSourceFiles(
+    const FieldEntry* fieldEntries,
+    const char* baseName,
+    const std::unordered_set<std::string>& usedIdentifiers)
 {
   std::vector<ResolvedPath> allPaths;
 
@@ -68,11 +71,14 @@ void generateResolvedPathSourceFiles(const FieldEntry* fieldEntries, const char*
 
 
     // Generate header file
+    std::unordered_set<std::string> foundIdentifiers;
+
     std::ofstream hFile(headerFile);
     hFile << "#pragma once\n";
     hFile << "#include <settings/model/update/FieldDescriptor.h>\n\n";
     hFile << "// Auto-generated pre-resolved field descriptors\n";
-    hFile << "// Uncomment the ones you need, likewise in " << sourceFile << "\n\n";
+    hFile << "// Do not edit: regenerate with all-resolved-generator.\n";
+    hFile << "// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp\n\n";
     hFile << "namespace " << baseName << "{\n";
 
     for (const auto& path : allPaths) {
@@ -82,7 +88,9 @@ void generateResolvedPathSourceFiles(const FieldEntry* fieldEntries, const char*
             if (c == '.') c = '_';
         }
 
-        hFile << "// extern const FieldDescriptor " << identifier << ";\n";
+        const bool used = usedIdentifiers.count(identifier) != 0;
+        if (used) foundIdentifiers.insert(identifier);
+        hFile << (used ? "" : "// ") << "extern const FieldDescriptor " << identifier << ";\n";
     }
 
     hFile << "\n}\n";
@@ -92,7 +100,8 @@ void generateResolvedPathSourceFiles(const FieldEntry* fieldEntries, const char*
     std::ofstream cppFile(sourceFile);
     cppFile << "#include \"" << headerFile << "\"\n\n";
     cppFile << "// Pre-resolved field descriptors (no string processing at runtime)\n";
-    cppFile << "// Uncomment the ones you need, likewise in " << headerFile << "\n\n";
+    cppFile << "// Do not edit: regenerate with all-resolved-generator.\n";
+    cppFile << "// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp\n\n";
     cppFile << "namespace " << baseName << "{\n";
 
     for (const auto& path : allPaths) {
@@ -103,7 +112,8 @@ void generateResolvedPathSourceFiles(const FieldEntry* fieldEntries, const char*
         }
 
         // Generate the FieldDescriptor with FieldPath, trigger, and isIndirect
-        cppFile << "/*\n";
+        const bool used = usedIdentifiers.count(identifier) != 0;
+        if (!used) cppFile << "/*\n";
         cppFile << "const FieldDescriptor " << identifier << " = FieldDescriptor(\n";
         cppFile << "    FieldPath{";
         for (size_t i = 0; i < path.tags.size(); ++i) {
@@ -114,13 +124,20 @@ void generateResolvedPathSourceFiles(const FieldEntry* fieldEntries, const char*
         cppFile << "    " << (path.needsAutoComplete ? "true" : "false") << ",\n";
         cppFile << "    " << (path.isIndirect ? "true" : "false") << "\n";
         cppFile << ");\n";
-        cppFile << "*/\n";
+        if (!used) cppFile << "*/\n";
     }
 
     cppFile << "\n}\n";
     cppFile.close();
 
-    std::cout << "Generated " << allPaths.size() << " pre-resolved field descriptors:\n";
+    for (const auto& name : usedIdentifiers) {
+        if (foundIdentifiers.count(name) == 0) {
+            std::cerr << "  WARNING: used descriptor '" << name << "' not found in " << baseName << "\n";
+        }
+    }
+
+    std::cout << "Generated " << allPaths.size() << " pre-resolved field descriptors ("
+              << foundIdentifiers.size() << " used):\n";
     std::cout << "  " << headerFile << "\n";
     std::cout << "  " << sourceFile << "\n";
 }

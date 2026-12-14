@@ -1,7 +1,8 @@
 #include "SingleIqRxTxResolved.h"
 
 // Pre-resolved field descriptors (no string processing at runtime)
-// Uncomment the ones you need, likewise in SingleIqRxTxResolved.h
+// Do not edit: regenerate with all-resolved-generator.
+// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp
 
 namespace SingleIqRxTxResolved{
 /*
@@ -18,11 +19,13 @@ const FieldDescriptor active_bands_focus_band = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_band_request = FieldDescriptor(
     FieldPath{2, 1, 1},
     true,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_band = FieldDescriptor(
     FieldPath{2, 1, 2},
@@ -135,11 +138,13 @@ const FieldDescriptor active_bands_focus_band_rf = FieldDescriptor(
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 5, 1001},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 5, 1001, 1},
@@ -266,11 +271,13 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base = FieldDescrip
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode_request = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 1},
     true,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_mode = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 2},
@@ -327,16 +334,20 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf = FieldDesc
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001},
     false,
     false
 );
+*/
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_value = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001, 1},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_base_rf_frequency_coarse_delta = FieldDescriptor(
     FieldPath{2, 1, 10, 1, 3, 1001, 2},
@@ -484,16 +495,20 @@ const FieldDescriptor active_bands_focus_band_focus_pipeline_base_iq_corrections
     false
 );
 */
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_mute = FieldDescriptor(
     FieldPath{2, 1, 10, 2},
     false,
     false
 );
+*/
+/*
 const FieldDescriptor active_bands_focus_band_focus_pipeline_agc_speed = FieldDescriptor(
     FieldPath{2, 1, 10, 3},
     false,
     false
 );
+*/
 /*
 const FieldDescriptor receiver = FieldDescriptor(
     FieldPath{3},
@@ -502,43 +517,50 @@ const FieldDescriptor receiver = FieldDescriptor(
 );
 */
 /*
-const FieldDescriptor receiver_volume = FieldDescriptor(
+const FieldDescriptor receiver_af = FieldDescriptor(
     FieldPath{3, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain = FieldDescriptor(
+const FieldDescriptor receiver_af_volume = FieldDescriptor(
     FieldPath{3, 2, 1001},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_value = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_value = FieldDescriptor(
     FieldPath{3, 2, 1001, 1},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_coarse_delta = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_coarse_delta = FieldDescriptor(
     FieldPath{3, 2, 1001, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_fine_delta = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_fine_delta = FieldDescriptor(
     FieldPath{3, 2, 1001, 3},
     false,
     false
 );
 */
 /*
-const FieldDescriptor receiver_volume_gain_use_fine = FieldDescriptor(
+const FieldDescriptor receiver_af_volume_use_fine = FieldDescriptor(
     FieldPath{3, 2, 1001, 4},
+    false,
+    false
+);
+*/
+/*
+const FieldDescriptor receiver_af_mute = FieldDescriptor(
+    FieldPath{3, 2, 2},
     false,
     false
 );
@@ -558,44 +580,53 @@ const FieldDescriptor transmitter_mic = FieldDescriptor(
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume = FieldDescriptor(
     FieldPath{4, 2, 1001},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_value = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_value = FieldDescriptor(
     FieldPath{4, 2, 1001, 1},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_coarse_delta = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_coarse_delta = FieldDescriptor(
     FieldPath{4, 2, 1001, 2},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_fine_delta = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_fine_delta = FieldDescriptor(
     FieldPath{4, 2, 1001, 3},
     false,
     false
 );
 */
 /*
-const FieldDescriptor transmitter_mic_gain_use_fine = FieldDescriptor(
+const FieldDescriptor transmitter_mic_volume_use_fine = FieldDescriptor(
     FieldPath{4, 2, 1001, 4},
     false,
     false
 );
 */
+/*
+const FieldDescriptor transmitter_mic_mute = FieldDescriptor(
+    FieldPath{4, 2, 2},
+    false,
+    false
+);
+*/
+/*
 const FieldDescriptor ptt = FieldDescriptor(
     FieldPath{10},
     false,
     false
 );
+*/
 
 }

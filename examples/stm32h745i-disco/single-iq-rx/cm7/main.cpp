@@ -48,7 +48,7 @@
 #include <stm32h745i/app/support/usb_manager.h>
 // #include <tinyusb/device/usbd.h>
 
-#include "stm32h745i/client/RadioClient.h"
+#include "radio-clients/stm32h745i/RadioClient.h"
 #include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
 #include "tinyusb/device/usb_device.h"
 // #include "transport/freertos/client/IqCapableClientTransportT.h"

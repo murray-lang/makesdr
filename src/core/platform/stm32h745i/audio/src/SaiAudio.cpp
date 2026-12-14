@@ -7,6 +7,9 @@
 
 #include "stm32h745i_discovery.h"
 
+#define DEFAULT_SPEAKER_VOLUME 70
+#define DEFAULT_MIC_VOLUME 75
+
 #if USE_HAL_SAI_REGISTER_CALLBACKS != 0
 // With register callbacks on, the BSP still forwards to BSP_AUDIO_*_CallBack, so this would work,
 // but it has only been checked with the BSP's own HAL_SAI_*Callback definitions.
@@ -63,6 +66,9 @@ SaiAudio::SaiAudio()
   , m_pMicSink(nullptr)
   , m_thread(*this)
   , m_micRunning(false)
+  , m_speakerVolume(DEFAULT_SPEAKER_VOLUME)
+  , m_speakerMute(false)
+  , m_micVolume(DEFAULT_MIC_VOLUME)
   , m_outputUnderruns(0)
   , m_droppedOutputFrames(0)
   , m_droppedMicSamples(0)
@@ -99,8 +105,28 @@ ResultCode
 SaiAudio::configure(const Config::SaiAudio::Fields& config)
 {
   m_config = config;
-  m_config.outputVolume = std::min<uint32_t>(m_config.outputVolume, 100);
-  m_config.inputVolume = std::min<uint32_t>(m_config.inputVolume, 100);
+  // m_config.outputVolume = std::min<uint32_t>(m_config.outputVolume, 100);
+  // m_config.inputVolume = std::min<uint32_t>(m_config.inputVolume, 100);
+  return ResultCode::OK;
+}
+
+ResultCode
+SaiAudio::applyAfSettings(const AfSettings& afSettings)
+{
+  if (m_direction == Direction::RECEIVE) {
+    if (afSettings.hasVolume()) {
+      m_speakerVolume = std::min<uint32_t>(afSettings.volume()*100.0, 100);
+      BSP_AUDIO_OUT_SetVolume(BSP_INSTANCE, m_speakerVolume);
+    }
+    if (afSettings.hasMute()) {
+      m_speakerMute = afSettings.mute();
+      if (m_speakerMute) {
+        BSP_AUDIO_OUT_Mute(BSP_INSTANCE);
+      } else {
+        BSP_AUDIO_OUT_UnMute(BSP_INSTANCE);
+      }
+    }
+  }
   return ResultCode::OK;
 }
 
@@ -175,7 +201,7 @@ SaiAudio::startSpeaker()
   init.ChannelsNbr   = 2; // Stereo, even though the demodulators are mono
   init.SampleRate    = AUDIO_FREQUENCY_48K;
   init.BitsPerSample = AUDIO_RESOLUTION_16B;
-  init.Volume        = m_config.outputVolume;
+  init.Volume        = m_speakerVolume;
   if (BSP_AUDIO_OUT_Init(BSP_INSTANCE, &init) != BSP_ERROR_NONE) {
     BSP_AUDIO_OUT_DeInit(BSP_INSTANCE);
     return ResultCode::ERR_AUDIO_OUTPUT_DRIVER_START_FAILED;
@@ -216,7 +242,7 @@ SaiAudio::startMicrophone()
   init.ChannelsNbr   = 2; // As in the audio loopback test. Block B still has only slot 0 active.
   init.SampleRate    = AUDIO_FREQUENCY_48K;
   init.BitsPerSample = AUDIO_RESOLUTION_16B;
-  init.Volume        = m_config.inputVolume;
+  init.Volume        = m_micVolume;
   if (BSP_AUDIO_IN_Init(BSP_INSTANCE, &init) != BSP_ERROR_NONE) {
     BSP_AUDIO_IN_DeInit(BSP_INSTANCE);
     return ResultCode::ERR_AUDIO_INPUT_DRIVER_START_FAILED;

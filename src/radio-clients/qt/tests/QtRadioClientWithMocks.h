@@ -1,5 +1,5 @@
 #pragma once
-#include "QtRadioClient.h"
+#include <radio-clients/qt/QtRadioClient.h>
 #include <gmock/gmock.h>
 
 class QtRadioClientWithMocks : public QtRadioClient

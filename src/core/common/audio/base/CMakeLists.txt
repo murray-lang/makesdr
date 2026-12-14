@@ -16,5 +16,6 @@ target_include_directories(core-common-audio-base INTERFACE
 )
 target_link_libraries(core-common-audio-base INTERFACE
         core-common-samples
+        settings-model-radio-base
         etl::etl
 )

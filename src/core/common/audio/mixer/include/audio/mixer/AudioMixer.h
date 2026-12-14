@@ -22,8 +22,6 @@ class AudioMixerBase
 {
 public:
 
-  ResultCode applyAfSettings(const AfSettings& afSettings);
-
   AudioMixerInput& inputA() { return m_inputA; }
   AudioMixerInput& inputB() { return m_inputB; }
 

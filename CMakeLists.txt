@@ -132,6 +132,7 @@ target_compile_definitions(etl INTERFACE $<$<CONFIG:Debug>:ETL_DEBUG> ETL_NO_CHE
 add_subdirectory(src/core)
 add_subdirectory(src/settings)
 add_subdirectory(src/config)
+add_subdirectory(src/radio-clients)
 add_subdirectory(src/radios)
 add_subdirectory(src/ui)
 

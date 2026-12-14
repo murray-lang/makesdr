@@ -4,8 +4,6 @@ project(core-common-iq-base)
 
 set(IQ_BASE_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/include/iq/base/IqSink.h
-        ${CMAKE_CURRENT_LIST_DIR}/include/iq/base/IqRxBaseT.h
-        ${CMAKE_CURRENT_LIST_DIR}/include/iq/base/IqRxTxBaseT.h
         ${CMAKE_CURRENT_LIST_DIR}/include/iq/base/IqSource.h
 )
 
@@ -17,6 +15,5 @@ target_include_directories(core-common-iq-base INTERFACE
 target_link_libraries(core-common-iq-base INTERFACE
         core-common-samples
         config-struct
-        settings-control-sink
-        settings-model-radio-base
+
 )

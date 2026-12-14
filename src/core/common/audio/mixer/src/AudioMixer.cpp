@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#define HEADROOM_GAIN 0.5f
+
 namespace
 {
   // Gain can push peaks past full scale (e.g. during AGC attack). Clamp rather than let the
@@ -30,26 +32,17 @@ AudioMixerBase::AudioMixerBase(
   , m_pendingA(pendingA)
   , m_pendingB(pendingB)
   , m_stereoOutInterleaved(stereoOut)
-  , m_gain(0.5f) // Turned down from 1.0 to prevent clipping.
+  , m_gain(HEADROOM_GAIN) // Turned down from 1.0 to prevent clipping.
 {
 }
 
-ResultCode
-AudioMixerBase::applyAfSettings(const AfSettings& afSettings)
-{
-  if (afSettings.hasGain()) {
-    m_gain = afSettings.gain(); //volumeToGain(afSettings.gain());
-  }
-  return ResultCode::OK;
-}
-
-sdrreal
-AudioMixerBase::volumeToGain(float v)
-{
-  constexpr float kRangeDb = 50.0f;
-  if (v <= 0.0f) return 0.0f;
-  return std::pow(10.0f, (v - 1.0f) * kRangeDb / 20.0f);
-}
+// sdrreal
+// AudioMixerBase::volumeToGain(float v)
+// {
+//   constexpr float kRangeDb = 50.0f;
+//   if (v <= 0.0f) return 0.0f;
+//   return std::pow(10.0f, (v - 1.0f) * kRangeDb / 20.0f);
+// }
 
 uint32_t
 AudioMixerBase::sinkAudioInput(

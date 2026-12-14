@@ -98,10 +98,10 @@ static constexpr makesdr_SingleIqRxSettingsPb constTestRadioSettingsPb = {
   },
   .has_receiver = true,
   .receiver =  {
-    .has_volume = true,
-    .volume =  {
-      .has_gain = true,
-      .gain =  {
+    .has_af = true,
+    .af =  {
+      .has_volume = true,
+      .volume  =  {
         .value =  1.0,
         .coarse_delta =  0.01,
         .fine_delta =  0.001

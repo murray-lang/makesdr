@@ -14,7 +14,7 @@ target_include_directories(radios-iq-dual-rxtx-iq INTERFACE
 )
 
 target_link_libraries(radios-iq-dual-rxtx-iq INTERFACE
-        core-common-iq-base
+        radios-iq-base
         core-common-iq-common
         core-common-iq-io
         core-common-iq-pipeline-rx

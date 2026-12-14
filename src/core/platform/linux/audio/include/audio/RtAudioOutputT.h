@@ -2,7 +2,9 @@
 
 #include <CrossPlatformTypes.h>
 #include "AudioOutput.h"
+#include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <deque>
 
 template <typename T>
@@ -14,12 +16,25 @@ public:
     AudioOutput(api, deviceInfo, format),
     m_running(false),
     m_audioBuffer(),
-    m_maxPacketFrames(0)
+    m_maxPacketFrames(0),
+    m_gain(1.0f),
+    m_muted(false)
   {
   }
   ~RtAudioOutputT() override
   {
     RtAudioOutputT::stop();
+  }
+
+  ResultCode applyAfSettings(const AfSettings& afSettings) override
+  {
+    if (afSettings.hasVolume()) {
+      m_gain = volumeToGain(afSettings.volume());
+    }
+    if (afSettings.hasMute()) {
+      m_muted = afSettings.mute();
+    }
+    return ResultCode::OK;
   }
 
   ResultCode start(uint32_t maxPacketFrames) override
@@ -98,8 +113,11 @@ public:
 
     T* out = static_cast<T*>(outputBuffer);
 
+    // Applied here rather than in addAudioData() so that changes aren't delayed by whatever is
+    // already queued. Muting still drains the queue to keep it from growing.
+    const float gain = m_muted ? 0.0f : m_gain.load();
     for (unsigned int i = 0; i < samplesToCopy; ++i) {
-      *out++ = m_audioBuffer.front();
+      *out++ = static_cast<T>(static_cast<float>(m_audioBuffer.front()) * gain); // gain <= 1: no overflow
       m_audioBuffer.pop_front();
     }
 
@@ -138,8 +156,22 @@ public:
   }
 
 private:
+  // dB-linear volume taper: 1.0 is unity gain, the bottom of the range is -VOLUME_RANGE_DB, 0.0 is silent.
+  static constexpr float VOLUME_RANGE_DB = 50.0f;
+
+  static float volumeToGain(float volume)
+  {
+    if (volume <= 0.0f) {
+      return 0.0f;
+    }
+    volume = std::min(volume, 1.0f);
+    return std::pow(10.0f, (volume - 1.0f) * VOLUME_RANGE_DB / 20.0f);
+  }
+
   atomic<bool> m_running;
   std::deque<T> m_audioBuffer;
   mutex m_mutex;
   uint32_t m_maxPacketFrames;
+  atomic<float> m_gain;
+  atomic<bool> m_muted;
 };

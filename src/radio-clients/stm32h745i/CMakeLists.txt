@@ -1,20 +1,20 @@
 cmake_minimum_required(VERSION 4.1)
 
-project(core-stm32h745i-client)
+project(radio-clients-stm32h745i)
 
 set(FREERTOS_CLIENT_FILES
-        ${CMAKE_CURRENT_LIST_DIR}/include/stm32h745i/client/RadioClient.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/radio-clients/stm32h745i/RadioClient.h
 )
 
-add_library(core-stm32h745i-client INTERFACE ${FREERTOS_CLIENT_FILES})
+add_library(radio-clients-stm32h745i INTERFACE ${FREERTOS_CLIENT_FILES})
 
-target_include_directories(core-stm32h745i-client INTERFACE
+target_include_directories(radio-clients-stm32h745i INTERFACE
         ${INCLUDE_DIR}
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
 set(FREERTOS_CLIENT_LIBS
-        core-common-client
+        radio-clients-base
         core-freertos-transport-base
         radios-iq-single-rx-transport-stm32h745i-globals
 )
@@ -26,7 +26,7 @@ elseif(CPU_CORE STREQUAL "cm4")
     list(APPEND FREERTOS_CLIENT_LIBS core-stm32h745i-drivers-bsp-disco-cm4)
 endif()
 
-target_link_libraries(core-stm32h745i-client INTERFACE
+target_link_libraries(radio-clients-stm32h745i INTERFACE
         ${FREERTOS_CLIENT_LIBS}
 )
 
