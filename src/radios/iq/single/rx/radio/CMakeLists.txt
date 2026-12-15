@@ -23,22 +23,17 @@ set(SINGLE_RX_RADIO_LIBS
 
 if(IS_QT)
     list(APPEND SINGLE_RX_RADIO_LIBS
-            radios-iq-single-rx-transport-qt-globals
-            core-linux-transport-qt-radio-iq
-            core-linux-transport-qt-settings
-            core-linux-transport-qt-globals-iq
-            core-linux-transport-qt-globals-meta
-            core-linux-transport-qt-globals-updates
-            core-linux-transport-qt-globals-metering
-            core-linux-transport-qt-globals-spectrum
+            radios-iq-single-rx-transport-qt
+            core-linux-transport-qt
+            core-linux-transport-qt-globals
     )
 endif()
 
 if(FRAMEWORK STREQUAL "stm32h745i")
     list(APPEND SINGLE_RX_RADIO_LIBS
-            radios-iq-single-rx-transport-stm32h745i-globals
-            core-common-transport-radio
-            core-freertos-transport-base
+            radios-iq-single-rx-transport-stm32h745i
+            core-common-transport
+            core-freertos-transport
             core-stm32h745i-transport
     )
 endif()

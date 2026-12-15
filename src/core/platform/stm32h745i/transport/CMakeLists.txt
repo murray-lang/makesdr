@@ -20,28 +20,16 @@ target_include_directories(core-stm32h745i-transport PUBLIC
 
 if(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-stm32h745i-transport PUBLIC
-            core-common-transport-base
-            core-common-transport-meta
-            core-common-transport-metering
-            core-common-transport-radio
-            core-common-transport-settings
-            core-common-transport-spectrum
-            core-common-transport-updates
-            core-freertos-transport-base
+            core-common-transport
+            core-freertos-transport
             core-stm32h745i-drivers-hal-cm4
             core-stm32h745i-hsem-cm4
             settings-model-radio-base
     )
 elseif(CPU_CORE STREQUAL "cm7")
     target_link_libraries(core-stm32h745i-transport PUBLIC
-            core-common-transport-base
-            core-common-transport-meta
-            core-common-transport-metering
-            core-common-transport-radio
-            core-common-transport-settings
-            core-common-transport-spectrum
-            core-common-transport-updates
-            core-freertos-transport-base
+            core-common-transport
+            core-freertos-transport
             core-stm32h745i-drivers-hal-cm7
             core-stm32h745i-hsem-cm7
             settings-model-radio-base

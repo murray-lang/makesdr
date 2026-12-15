@@ -2,7 +2,7 @@
 
 
 #ifdef USE_DOTTED_STRING_PATHS
-#include <settings/model/update/DualIqRxTxTagLookup.h>
+#include <settings/model/radio/iq/DualIqRxTxTagLookup.h>
 #include <settings/model/update/resolveDottedString.h>
 #include <settings/model/update/ResolveDottedStringFunc.h>
 #endif

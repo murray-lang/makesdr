@@ -27,7 +27,6 @@ set(BASIC_IQ_RXTX_LIBS
 if (USE_DOTTED_STRING_PATHS)
     set(BASIC_IQ_RXTX_LIBS
             ${BASIC_IQ_RXTX_LIBS}
-            settings-model-update-radios-single-iq-rxtx-lookup
             settings-model-update-util-resolve-one
     )
 endif()

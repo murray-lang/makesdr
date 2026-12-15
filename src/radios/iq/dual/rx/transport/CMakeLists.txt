@@ -1,3 +1,5 @@
 cmake_minimum_required(VERSION 4.1)
 
-add_subdirectory(qt)
+if(IS_QT)
+    add_subdirectory(qt)
+endif()

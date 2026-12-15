@@ -1,5 +1,5 @@
 #include <settings/model/radio/iq/DualIqRxTxUpdater.h>
-#include <settings/model/update/DualIqRxTxResolved.h>
+#include <settings/model/radio/iq/DualIqRxTxResolved.h>
 #include <settings/model/update/FieldUpdate.h>
 
 #include <settings/model/radio/PipelineId.h>

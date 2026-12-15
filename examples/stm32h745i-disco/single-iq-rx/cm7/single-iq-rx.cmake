@@ -28,7 +28,7 @@ target_link_libraries(example-cm7-single-iq-rx PUBLIC
         core-stm32h745i-lvgl-cm7
         ui-lvgl-radio-display
         radio-clients-stm32h745i
-        radios-iq-single-rx-transport-stm32h745i-globals
+        radios-iq-single-rx-transport-stm32h745i
 )
 target_link_options(example-cm7-single-iq-rx PRIVATE -Wl,-Map=example-cm7-single-iq-rx.map,--cref)
 

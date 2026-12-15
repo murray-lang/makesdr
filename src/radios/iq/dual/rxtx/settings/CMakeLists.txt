@@ -11,6 +11,7 @@ set(DUAL_IQ_RXTX_FILES
         ${CMAKE_CURRENT_LIST_DIR}/src/DualIqRxTxSettings.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/DualIqRxTxTagLookup.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/DualIqRxTxUpdater.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/DualIqRxTxTagLookup.cpp
 )
 
 add_library(radios-iq-dual-rxtx-settings STATIC ${DUAL_IQ_RXTX_FILES})
@@ -24,13 +25,11 @@ set(DUAL_IQ_RXTX_LIBS
         settings-model-radio-base
         settings-model-radio-iq-dual
         settings-model-meta-radio
-        settings-model-update-radios-dual-iq-rxtx-resolved
 )
 
 if (USE_DOTTED_STRING_PATHS)
     set(DUAL_IQ_RXTX_LIBS
             ${DUAL_IQ_RXTX_LIBS}
-            settings-model-update-radios-dual-iq-rxtx-lookup
             settings-model-update-util-resolve-one
     )
 endif()

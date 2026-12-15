@@ -1,6 +1,6 @@
 #include "settings/model/radio/iq/DualIqRxSettings.h"
 #ifdef USE_DOTTED_STRING_PATHS
-#include <settings/model/update/DualIqRxTagLookup.h>
+#include <settings/model/radio/iq/DualIqRxTagLookup.h>
 #include <settings/model/update/resolveDottedString.h>
 #endif
 
