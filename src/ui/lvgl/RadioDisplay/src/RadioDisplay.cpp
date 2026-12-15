@@ -13,7 +13,6 @@ RadioDisplay::RadioDisplay()
   , m_currentIqSampleRate(0)
   , m_currentNumBins(0)
   , m_currentCentreFrequency(0)
-  , m_currentVfoFrequency(0)
   , m_screen(nullptr)
   , m_spectrumDisplay(nullptr)
   , m_waterfallBuffer(nullptr)
@@ -177,30 +176,25 @@ RadioDisplay::setCentreFrequency(int32_t frequency)
 {
   m_currentCentreFrequency = frequency;
   lv_subject_set_int(subject_centre_frequency, static_cast<int>(frequency));
-  setPanadapterCursor();
 }
 
 void
 RadioDisplay::setVfoFrequency(int32_t frequency)
 {
-  m_currentVfoFrequency = frequency;
   lv_subject_set_int(subject_frequency, static_cast<int>(frequency));
-  setPanadapterCursor();
-}
-
-void
-RadioDisplay::setPanadapterCursor()
-{
-  // The display converts to a bin, and re-applies it as the spectrum moves
-  if (m_spectrumDisplay != nullptr && m_currentVfoFrequency > 0) {
-    spectrum_display_set_cursor(m_spectrumDisplay, m_currentVfoFrequency);
-  }
 }
 
 void
 RadioDisplay::setSignalStrength(float rssi)
 {
   lv_subject_set_int(subject_rssi, static_cast<int>(rssi));
+}
+
+void
+RadioDisplay::setMode(const Mode& mode)
+{
+  setModeButtonText(mode.name().c_str());
+  spectrum_display_set_passband(m_spectrumDisplay, mode.loCut(), mode.hiCut());
 }
 
 void
