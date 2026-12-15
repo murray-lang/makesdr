@@ -19,13 +19,13 @@ set(DUAL_SPLIT_RADIO_LIBS
         radios-base
         radios-iq-dual-rxtx-iq
         settings-control-radio
-        settings-model-radio-iq-dual-split
+        radios-iq-dual-split-settings
         radios-iq-dual-rxtx-iq
 )
 
 if(IS_QT)
     list(APPEND DUAL_SPLIT_RADIO_LIBS
-            settings-model-radio-iq-dual-split
+            radios-iq-dual-split-settings
             radios-iq-dual-split-transport-qt-globals
             core-linux-transport-qt-radio-iq
             core-linux-transport-qt-settings

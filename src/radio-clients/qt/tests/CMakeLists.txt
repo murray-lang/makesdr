@@ -13,7 +13,7 @@ target_link_libraries(radio-clients-qt-tests
         GTest::gtest
         GTest::gmock
         radio-clients-qt
-        settings-model-radio-iq-dual-split
+        radios-iq-dual-split-settings
         Qt6::Core
 )
 

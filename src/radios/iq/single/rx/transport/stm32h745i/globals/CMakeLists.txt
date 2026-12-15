@@ -14,5 +14,5 @@ target_include_directories(radios-iq-single-rx-transport-stm32h745i-globals INTE
 
 target_link_libraries(radios-iq-single-rx-transport-stm32h745i-globals INTERFACE
         core-stm32h745i-transport
-        settings-model-radio-iq-single-rx
+        radios-iq-single-rx-settings
 )

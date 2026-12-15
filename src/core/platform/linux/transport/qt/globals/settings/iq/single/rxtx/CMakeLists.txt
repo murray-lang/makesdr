@@ -19,6 +19,6 @@ target_include_directories(core-linux-transport-qt-globals-iq-basic-rxtx PUBLIC
 target_link_libraries(core-linux-transport-qt-globals-iq-basic-rxtx PUBLIC
         core-common-transport-iq
         core-linux-transport-qt-base
-        settings-model-radio-iq-single-rxtx
+        radios-iq-single-rxtx-settings
         Qt6::Core
 )

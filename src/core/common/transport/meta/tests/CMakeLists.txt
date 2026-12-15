@@ -11,7 +11,7 @@ target_link_libraries(core-common-transport-meta-tests
         PRIVATE
         GTest::gtest_main
         core-common-transport-meta
-        settings-model-radio-basic-rx
+        radios-basic-rx-settings
 )
 
 gtest_discover_tests(core-common-transport-meta-tests)

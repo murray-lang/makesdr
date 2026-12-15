@@ -7,7 +7,7 @@
 // Field name to tag mappings (organized by message type)
 struct FieldEntry {
   const char* name{};
-  int32_t tag{};
+  uint16_t tag{};  // protobuf field tag; matches FieldPath::value_type
   const FieldEntry* submsg{};  // Pointer to submessage field table, or nullptr
   bool isIndirect = false;
   bool needsAutoComplete = false;

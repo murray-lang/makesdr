@@ -1,10 +1,11 @@
+#include "settings/model/update/generateResolvedPathSourceFiles.h"
+#include "settings/model/update/FieldPath.h"
 
-#include <vector>
+#include <fstream>
 #include <iostream>
 #include <sstream>
-#include <fstream>
-
-#include "settings/model/update/generateResolvedPathSourceFiles.h"
+#include <string>
+#include <vector>
 
 struct ResolvedPath {
   std::string dottedPath;
@@ -22,122 +23,105 @@ static void generatePaths(
 {
   if (table == nullptr) return;
 
-  const FieldEntry* entry = table;
-  while (entry->name != nullptr) {
+  for (const FieldEntry* entry = table; entry->name != nullptr; ++entry) {
     std::string currentPath = prefix.empty()
         ? std::string(entry->name)
         : prefix + "." + entry->name;
 
-    // Add current tag to path
     std::vector<uint32_t> tags = currentTags;
     tags.push_back(entry->tag);
 
     // Accumulate isIndirect: true if any ancestor or current node is indirect
     bool isIndirect = parentIsIndirect || entry->isIndirect;
 
-    // Store this resolved path with all metadata
     paths.push_back({currentPath, tags, isIndirect, entry->needsAutoComplete});
 
-    // Recurse into submessages, passing accumulated isIndirect flag
     if (entry->submsg != nullptr) {
       generatePaths(entry->submsg, currentPath, tags, paths, isIndirect);
     }
-
-    entry++;
   }
 }
 
-void generateResolvedPathSourceFiles(
+static std::string toIdentifier(const std::string& dottedPath)
+{
+  std::string identifier = dottedPath;
+  for (char& c : identifier) {
+    if (c == '.') c = '_';
+  }
+  return identifier;
+}
+
+bool generateResolvedPathSourceFiles(
     const FieldEntry* fieldEntries,
     const char* baseName,
-    const std::unordered_set<std::string>& usedIdentifiers)
+    const std::filesystem::path& outputDir)
 {
   std::vector<ResolvedPath> allPaths;
+  generatePaths(fieldEntries, "", {}, allPaths);
 
-    // Generate all dotted paths with their resolved tags
-    std::vector<uint32_t> emptyTags;
-    generatePaths(fieldEntries, "", emptyTags, allPaths);
-
-    // Output files
-    std::ostringstream oss;
-    oss << baseName << ".h";
-    std::string headerFile = oss.str();
-    // std::string headerFile = std::format("{}.h", baseName);
-    oss.str("");  // Clear the string content
-    oss.clear();  // Clear the error flags
-    oss << baseName << ".cpp";
-    std::string sourceFile = oss.str();
-    // std::string sourceFile = std::format("{}.cpp", baseName);
-
-
-    // Generate header file
-    std::unordered_set<std::string> foundIdentifiers;
-
-    std::ofstream hFile(headerFile);
-    hFile << "#pragma once\n";
-    hFile << "#include <settings/model/update/FieldDescriptor.h>\n\n";
-    hFile << "// Auto-generated pre-resolved field descriptors\n";
-    hFile << "// Do not edit: regenerate with all-resolved-generator.\n";
-    hFile << "// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp\n\n";
-    hFile << "namespace " << baseName << "{\n";
-
-    for (const auto& path : allPaths) {
-        // Convert dotted path to valid C++ identifier
-        std::string identifier = path.dottedPath;
-        for (char& c : identifier) {
-            if (c == '.') c = '_';
-        }
-
-        const bool used = usedIdentifiers.count(identifier) != 0;
-        if (used) foundIdentifiers.insert(identifier);
-        hFile << (used ? "" : "// ") << "extern const FieldDescriptor " << identifier << ";\n";
+  // Validate before writing anything. (The compiler would also reject these,
+  // but failing here gives a clearer message.)
+  bool valid = true;
+  for (const auto& path : allPaths) {
+    if (path.tags.size() > FieldPath::CAPACITY) {
+      std::cerr << "  ERROR: " << path.dottedPath << " has " << path.tags.size()
+                << " tags; FieldPath capacity is " << FieldPath::CAPACITY << "\n";
+      valid = false;
     }
-
-    hFile << "\n}\n";
-    hFile.close();
-
-    // Generate source file
-    std::ofstream cppFile(sourceFile);
-    cppFile << "#include \"" << headerFile << "\"\n\n";
-    cppFile << "// Pre-resolved field descriptors (no string processing at runtime)\n";
-    cppFile << "// Do not edit: regenerate with all-resolved-generator.\n";
-    cppFile << "// To enable a descriptor, add it to the used list in all-resolved-generator/main.cpp\n\n";
-    cppFile << "namespace " << baseName << "{\n";
-
-    for (const auto& path : allPaths) {
-        // Convert dotted path to valid C++ identifier
-        std::string identifier = path.dottedPath;
-        for (char& c : identifier) {
-            if (c == '.') c = '_';
-        }
-
-        // Generate the FieldDescriptor with FieldPath, trigger, and isIndirect
-        const bool used = usedIdentifiers.count(identifier) != 0;
-        if (!used) cppFile << "/*\n";
-        cppFile << "const FieldDescriptor " << identifier << " = FieldDescriptor(\n";
-        cppFile << "    FieldPath{";
-        for (size_t i = 0; i < path.tags.size(); ++i) {
-            if (i > 0) cppFile << ", ";
-            cppFile << path.tags[i];
-        }
-        cppFile << "},\n";
-        cppFile << "    " << (path.needsAutoComplete ? "true" : "false") << ",\n";
-        cppFile << "    " << (path.isIndirect ? "true" : "false") << "\n";
-        cppFile << ");\n";
-        if (!used) cppFile << "*/\n";
+    for (uint32_t tag : path.tags) {
+      if (tag > FieldPath::MAX_TAG) {
+        std::cerr << "  ERROR: " << path.dottedPath << " has tag " << tag
+                  << " > " << FieldPath::MAX_TAG << "\n";
+        valid = false;
+      }
     }
+  }
+  if (!valid) return false;
 
-    cppFile << "\n}\n";
-    cppFile.close();
+  std::ostringstream out;
+  out << "#pragma once\n";
+  out << "#include <settings/model/update/FieldDescriptor.h>\n\n";
+  out << "// Auto-generated pre-resolved field descriptors.\n";
+  out << "// Do not edit: regenerate with settings-model-update-all-resolved-generator.\n";
+  out << "//\n";
+  out << "// Every path is generated. Each is an inline constexpr constant, so only\n";
+  out << "// those actually used are emitted (as read-only data); the rest cost nothing.\n\n";
+  out << "namespace " << baseName << "\n{\n";
 
-    for (const auto& name : usedIdentifiers) {
-        if (foundIdentifiers.count(name) == 0) {
-            std::cerr << "  WARNING: used descriptor '" << name << "' not found in " << baseName << "\n";
-        }
+  for (const auto& path : allPaths) {
+    out << "// " << path.dottedPath << "\n";
+    out << "inline constexpr FieldDescriptor " << toIdentifier(path.dottedPath) << "{FieldPath{";
+    for (size_t i = 0; i < path.tags.size(); ++i) {
+      if (i > 0) out << ", ";
+      out << path.tags[i];
     }
+    out << "}, " << (path.needsAutoComplete ? "true" : "false")
+        << ", " << (path.isIndirect ? "true" : "false") << "};\n";
+  }
 
-    std::cout << "Generated " << allPaths.size() << " pre-resolved field descriptors ("
-              << foundIdentifiers.size() << " used):\n";
-    std::cout << "  " << headerFile << "\n";
-    std::cout << "  " << sourceFile << "\n";
+  out << "}\n";
+
+  // Only rewrite when the content changes, so dependants don't rebuild needlessly.
+  const std::filesystem::path headerPath = outputDir / (std::string(baseName) + ".h");
+  const std::string content = out.str();
+  {
+    std::ifstream existing(headerPath, std::ios::binary);
+    if (existing) {
+      std::string current((std::istreambuf_iterator<char>(existing)), std::istreambuf_iterator<char>());
+      if (current == content) {
+        std::cout << "  " << headerPath << " unchanged (" << allPaths.size() << " descriptors)\n";
+        return true;
+      }
+    }
+  }
+
+  std::filesystem::create_directories(outputDir);
+  std::ofstream hFile(headerPath, std::ios::binary);
+  hFile << content;
+  if (!hFile) {
+    std::cerr << "  ERROR: failed to write " << headerPath << "\n";
+    return false;
+  }
+  std::cout << "  Wrote " << headerPath << " (" << allPaths.size() << " descriptors)\n";
+  return true;
 }

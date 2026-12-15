@@ -21,6 +21,6 @@ target_include_directories(ui-qt-faces-base PUBLIC
 target_link_libraries(ui-qt-faces-base PUBLIC
         Qt6::Widgets
         core-common-samples
-        settings-model-radio-iq-dual-split
+        radios-iq-dual-split-settings
         settings-model-radio-polymorphic
 )

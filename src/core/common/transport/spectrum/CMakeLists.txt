@@ -19,7 +19,7 @@ target_include_directories(core-common-transport-spectrum INTERFACE
 target_link_libraries(core-common-transport-spectrum INTERFACE
         core-common-transport-meta
         settings-model-radio-iq-common
-        settings-model-radio-iq-single-common
+        settings-model-radio-iq-single
 )
 
 #if(BUILD_TESTING)

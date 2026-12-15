@@ -27,7 +27,9 @@ ResultCode resolveDottedString(const char* dottedPath, const FieldEntry* tableRo
     bool found = false;
     while (entry != nullptr && entry->name != nullptr) {
       if (strcmp(entry->name, field_name) == 0) {
-        path.push_back(entry->tag);
+        if (!path.push_back(entry->tag)) {
+          return ResultCode::ERR_SETTING_PATH_TOO_LONG;
+        }
         tag_count++;
         current_table = entry->submsg;
         if (entry->isIndirect) {
