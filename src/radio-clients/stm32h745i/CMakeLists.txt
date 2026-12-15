@@ -15,8 +15,8 @@ target_include_directories(radio-clients-stm32h745i INTERFACE
 
 set(FREERTOS_CLIENT_LIBS
         radio-clients-base
-        core-freertos-transport-base
-        radios-iq-single-rx-transport-stm32h745i-globals
+        core-freertos-transport
+        radios-iq-single-rx-transport-stm32h745i
 )
 
 # For debugging with BSP_LED_*()

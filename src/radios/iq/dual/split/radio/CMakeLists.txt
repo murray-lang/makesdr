@@ -26,14 +26,9 @@ set(DUAL_SPLIT_RADIO_LIBS
 if(IS_QT)
     list(APPEND DUAL_SPLIT_RADIO_LIBS
             radios-iq-dual-split-settings
-            radios-iq-dual-split-transport-qt-globals
-            core-linux-transport-qt-radio-iq
-            core-linux-transport-qt-settings
-            core-linux-transport-qt-globals-updates
-            core-linux-transport-qt-globals-iq
-            core-linux-transport-qt-globals-meta
-            core-linux-transport-qt-globals-metering
-            core-linux-transport-qt-globals-spectrum
+            radios-iq-dual-split-transport-qt
+            core-linux-transport-qt
+            core-linux-transport-qt-globals
 
     )
 endif()

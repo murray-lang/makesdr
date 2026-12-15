@@ -25,11 +25,9 @@ set(DUAL_RX_RADIO_LIBS
 
 if(IS_QT)
     list(APPEND DUAL_RX_RADIO_LIBS
-            radios-iq-dual-rx-transport-qt-globals
-            core-linux-transport-qt-radio-iq
-            core-linux-transport-qt-settings
-            core-linux-transport-qt-globals-iq
-            core-linux-transport-qt-globals-meta
+            radios-iq-dual-rx-transport-qt
+            core-linux-transport-qt
+            core-linux-transport-qt-globals
     )
 endif()
 

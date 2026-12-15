@@ -1,6 +1,6 @@
 #include "settings/model/radio/iq/SingleIqRxTxSettings.h"
 #ifdef USE_DOTTED_STRING_PATHS
-#include <settings/model/update/SingleIqRxTxTagLookup.h>
+#include <settings/model/radio/iq/SingleIqRxTxTagLookup.h>
 #include <settings/model/update/resolveDottedString.h>
 #endif
 

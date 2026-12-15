@@ -7,7 +7,7 @@
 
 #include <settings/model/meta/band/BandTypes.h>
 
-using namespace SplitBandDualIqResolved;
+using namespace SplitBandDualIqRxTxResolved;
 
 ResultCode
 SplitBandDualIqRxTxUpdater::selectBand(const char * bandName, bool final)

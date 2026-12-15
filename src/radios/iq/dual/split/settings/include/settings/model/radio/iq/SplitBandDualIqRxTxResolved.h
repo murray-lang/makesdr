@@ -7,7 +7,7 @@
 // Every path is generated. Each is an inline constexpr constant, so only
 // those actually used are emitted (as read-only data); the rest cost nothing.
 
-namespace SplitBandDualIqResolved
+namespace SplitBandDualIqRxTxResolved
 {
 // active_bands
 inline constexpr FieldDescriptor active_bands{FieldPath{2}, false, false};

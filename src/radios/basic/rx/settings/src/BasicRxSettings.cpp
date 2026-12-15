@@ -1,7 +1,7 @@
 #include "settings/model/radio/basic/BasicRxSettings.h"
 
 #ifdef USE_DOTTED_STRING_PATHS
-#include <settings/model/update/BasicRxTagLookup.h>
+#include <settings/model/radio/basic/BasicRxTagLookup.h>
 #include <settings/model/update/resolveDottedString.h>
 #endif
 

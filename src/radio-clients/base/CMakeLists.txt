@@ -15,7 +15,7 @@ target_include_directories(radio-clients-base INTERFACE
 )
 
 target_link_libraries(radio-clients-base INTERFACE
-        core-common-transport-client
+        core-common-transport
         settings-model-radio-base
         radios-base
 )

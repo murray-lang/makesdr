@@ -25,16 +25,8 @@ target_include_directories(radio-clients-qt PUBLIC
 target_link_libraries(radio-clients-qt PUBLIC
         Qt6::Core
         radio-clients-base
-        core-linux-transport-qt-base
-        core-linux-transport-qt-settings
-        core-linux-transport-qt-meta
-        core-linux-transport-qt-metering
-        core-linux-transport-qt-spectrum
-        core-linux-transport-qt-updates
-        core-linux-transport-qt-globals-meta
-        core-linux-transport-qt-globals-metering
-        core-linux-transport-qt-globals-spectrum
-        core-linux-transport-qt-globals-updates
+        core-linux-transport-qt
+        core-linux-transport-qt-globals
         settings-model-radio-polymorphic
         settings-model-radio-iq-common
 )

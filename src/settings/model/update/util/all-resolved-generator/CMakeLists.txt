@@ -19,7 +19,7 @@ target_include_directories(settings-model-update-all-resolved-generator PRIVATE
 
 # Pass the source directory to the executable via compile definition
 target_compile_definitions(settings-model-update-all-resolved-generator PRIVATE
-    SOURCE_PATH="${CMAKE_SOURCE_DIR}/src/settings/model/update"
+    SOURCE_PATH="${CMAKE_SOURCE_DIR}/src/radios"
 )
 
 # ---------------------------------------------------------------------------
@@ -46,30 +46,13 @@ if (NOT CMAKE_CROSSCOMPILING AND CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
 
     add_custom_command(
             OUTPUT ${RESOLVED_STAMP}
-            COMMAND settings-model-update-all-resolved-generator ${CMAKE_SOURCE_DIR}/src/settings/model/update
+            COMMAND settings-model-update-all-resolved-generator ${CMAKE_SOURCE_DIR}/src/radios
             COMMAND ${CMAKE_COMMAND} -E touch ${RESOLVED_STAMP}
             DEPENDS settings-model-update-all-resolved-generator
             COMMENT "Regenerating resolved FieldDescriptor headers"
             VERBATIM
     )
     add_custom_target(settings-model-update-resolved-headers DEPENDS ${RESOLVED_STAMP})
-
-
-
-#    # Anything linking a resolved (INTERFACE) library waits for regeneration.
-#    # The resolved libraries are defined earlier (update/radio is added before
-#    # update/util), so they exist here.
-#    foreach (RESOLVED_LIB
-#            settings-model-update-radios-basic-rx-resolved
-#            settings-model-update-radios-basic-rxtx-resolved
-#            settings-model-update-radios-basic-iq-rx-resolved
-#            settings-model-update-radios-basic-iq-rxtx-resolved
-#            settings-model-update-radios-dual-rx-resolved
-#            settings-model-update-radios-dual-iq-rxtx-resolved
-#            settings-model-update-radios-dual-split-resolved
-#    )
-#        add_dependencies(${RESOLVED_LIB} settings-model-update-resolved-headers)
-#    endforeach ()
 
     function(register_resolved_lookup CONSUMER_TARGET LOOKUP_SOURCE INCLUDE_DIR)
         if (TARGET settings-model-update-resolved-headers)

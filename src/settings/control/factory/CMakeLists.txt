@@ -27,8 +27,6 @@ set(CONTROL_FACTORY_LIBS
 #if (FRAMEWORK STREQUAL "linux")
 #    set(CONTROL_FACTORY_LIBS
 #            ${CONTROL_FACTORY_LIBS}
-#            settings-control-transport-sink
-#            settings-control-transport-source
 #    )
 #endif()
 
