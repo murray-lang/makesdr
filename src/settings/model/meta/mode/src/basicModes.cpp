@@ -5,7 +5,7 @@ makesdr_ModeListPb basicModes {
     .modes = {
       {
         makesdr_ModeType_MODE_AMN,
-        "AM",
+        "AMN",
         "AMN",
         -3000,
         3000,
@@ -15,8 +15,8 @@ makesdr_ModeListPb basicModes {
         makesdr_ModeType_MODE_AMW,
         "AMW",
         "AMW",
-        -9000,
-        9000,
+        -5000,
+        5000,
         0
       },
       {
@@ -38,7 +38,7 @@ makesdr_ModeListPb basicModes {
       },
       {
         makesdr_ModeType_MODE_FMN,
-        "FM",
+        "FMN",
         "FMN",
         -5000,
         5000,

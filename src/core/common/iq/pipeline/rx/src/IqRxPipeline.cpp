@@ -62,8 +62,7 @@ IqRxPipeline::appendStages()
   clearStages();
   appendStage(&m_monitorStage);
   appendStage(&m_oscillatorMixer);
-  // Only where the rates differ (e.g. a 192000 FUNcube into a 48000 sound
-  // card): left out where they match (the STM32), to save its workload.
+  // Only where the rates differ. Left out where they match to save its workload.
   if (needsResampler()) {
     appendStage(&m_resampler); // Before the IF filter, to reduce its workload
   }
@@ -130,10 +129,7 @@ IqRxPipeline::calcNyquistOffsetsLimits(int32_t* maxNegative, int32_t* maxPositiv
 void
 IqRxPipeline::setMode(const Mode& mode)
 {
-
   IqPipeline::setMode(mode);
-  // const uint32_t decimatorOutputRate = m_decimator.getOutputSampleRate();
-  // m_ifFilter.configure(mode.loCut(), mode.hiCut(), mode.offset(), m_inputSampleRate); // If filter before resample
   m_ifFilter.configure(mode.loCut(), mode.hiCut(), mode.offset(), m_outputSampleRate); // If filter after resample
   setDemodulator(mode);
 }
