@@ -19,7 +19,7 @@ set(DUAL_SPLIT_RADIO_LIBS
         radios-base
         radios-iq-dual-rxtx-iq
         settings-control-radio
-        settings-model-radio-iq-dual-rxtx
+        radios-iq-dual-rxtx-settings
         radios-iq-dual-rxtx-iq
 )
 

@@ -24,6 +24,6 @@ target_link_libraries(radios-iq-single-rx-iqtx PUBLIC
         core-common-iq-io
         core-common-iq-pipeline-rx
         core-common-iq-pipeline-tx
-        settings-model-radio-iq-single-rxtx
+        radios-iq-single-rxtx-settings
 
 )

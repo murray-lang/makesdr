@@ -47,14 +47,13 @@ message(${NANOPB_DIR})
              ${CMAKE_CURRENT_LIST_DIR}/RadioPayloads.proto
      )
 
-     add_custom_target(copy_nanopb_gen_settings ALL
+     # Only ONE target may depend on ${PROTO_SRCS}/${PROTO_HDRS}. With Makefile
+     # generators, each independent target that depends on a custom command's
+     # outputs gets its own copy of the rule, so two such targets run nanopb's
+     # generator copy/protoc steps concurrently under -j and clobber each other.
+     add_custom_target(copy_nanopb_gen ALL
              COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_BINARY_DIR}/RadioSettings.pb.c ${NANOPB_GEN_DIR}/
              COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_BINARY_DIR}/RadioSettings.pb.h ${PROJECT_INCLUDE_DIR}/
-             DEPENDS ${PROTO_SRCS} ${PROTO_HDRS}
-             COMMENT "Copying nanopb generated files to source tree"
-     )
-
-     add_custom_target(copy_nanopb_gen_message ALL
              COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_BINARY_DIR}/RadioPayloads.pb.c ${NANOPB_GEN_DIR}/
              COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_BINARY_DIR}/RadioPayloads.pb.h ${PROJECT_INCLUDE_DIR}/
              DEPENDS ${PROTO_SRCS} ${PROTO_HDRS}
@@ -90,6 +89,6 @@ message(${NANOPB_DIR})
     target_link_libraries(settings-model-proto PUBLIC
             protobuf-nanopb-static
     )
-    add_dependencies(settings-model-proto copy_nanopb_gen_settings copy_nanopb_gen_message)
+    add_dependencies(settings-model-proto copy_nanopb_gen)
 
 #endif()

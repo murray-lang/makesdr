@@ -18,7 +18,7 @@ set(SINGLE_RX_RADIO_LIBS
         radios-base
         radios-iq-single-rx-iq
         settings-control-radio
-        settings-model-radio-iq-single-rx
+        radios-iq-single-rx-settings
 )
 
 if(IS_QT)

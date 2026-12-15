@@ -19,6 +19,6 @@ target_include_directories(core-linux-transport-qt-globals-meta-rx PUBLIC
 target_link_libraries(core-linux-transport-qt-globals-meta-rx PUBLIC
         core-common-transport-meta
         core-linux-transport-qt-base
-        settings-model-radio-basic-rx
+        radios-basic-rx-settings
         Qt6::Core
 )

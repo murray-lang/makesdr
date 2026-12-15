@@ -4,5 +4,4 @@ project(settings-model-update)
 
 add_subdirectory(base)
 add_subdirectory(common)
-add_subdirectory(radio)
 add_subdirectory(util)

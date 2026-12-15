@@ -1,12 +1,19 @@
 #pragma once
 #include "settings/model/update/FieldEntry.h"
 
-#include <string>
-#include <unordered_set>
+#include <filesystem>
 
-// usedIdentifiers: descriptor identifiers (e.g. "active_bands_focus_band_rf_frequency")
-// that are generated uncommented. All others are generated commented out.
-extern void generateResolvedPathSourceFiles(
+/**
+ * Write <outputDir>/<baseName>.h containing every path in the field table as
+ * an inline constexpr FieldDescriptor in namespace <baseName>.
+ *
+ * Inline constexpr variables are only emitted where odr-used, so unused
+ * descriptors cost nothing in the final image.
+ *
+ * Returns false (and writes nothing) if any path can't be represented by
+ * FieldPath (too many tags, or a tag above FieldPath::MAX_TAG).
+ */
+extern bool generateResolvedPathSourceFiles(
     const FieldEntry* fieldEntries,
     const char* baseName,
-    const std::unordered_set<std::string>& usedIdentifiers = {});
+    const std::filesystem::path& outputDir);

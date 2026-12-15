@@ -27,7 +27,7 @@ target_link_libraries(ui-qt-widgets-mini-vfo-toolbar PUBLIC
         Qt6::Gui
         Qt6::Widgets
         config-json
-        settings-model-radio-iq-dual-common
+        settings-model-radio-iq-dual
         settings-model-radio-polymorphic
         ui-qt-widgets-property-setter
 )

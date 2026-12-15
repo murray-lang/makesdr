@@ -19,7 +19,7 @@ set(DUAL_RX_RADIO_LIBS
         radios-base
         radios-iq-dual-rx-iq
         settings-control-radio
-        settings-model-radio-iq-dual-rx
+        radios-iq-dual-rx-settings
         radios-iq-dual-rx-iq
 )
 

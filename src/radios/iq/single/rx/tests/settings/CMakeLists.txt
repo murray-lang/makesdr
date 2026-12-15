@@ -12,7 +12,7 @@ add_library(radios-iq-single-rx-tests-settings STATIC EXCLUDE_FROM_ALL ${SINGLE_
 target_include_directories(radios-iq-single-rx-tests-settings PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 target_link_libraries(radios-iq-single-rx-tests-settings PUBLIC
         settings-model-proto
-        settings-model-radio-iq-single-rx
+        radios-iq-single-rx-settings
         settings-model-meta-band
         settings-model-meta-mode
 )

@@ -18,5 +18,5 @@ target_include_directories(radios-iq-dual-split-transport-qt-globals PUBLIC
 )
 target_link_libraries(radios-iq-dual-split-transport-qt-globals PUBLIC
         core-linux-transport-qt-settings
-        settings-model-radio-iq-dual-split
+        radios-iq-dual-split-settings
 )

@@ -20,7 +20,7 @@ target_link_libraries(linux-test-utils
         test-utils
         core-linux-transport-qt-event-radio
         config-struct
-        settings-model-radio-iq-dual-split
+        radios-iq-dual-split-settings
         settings-model-meta-band
         settings-model-meta-mode
         radios-base

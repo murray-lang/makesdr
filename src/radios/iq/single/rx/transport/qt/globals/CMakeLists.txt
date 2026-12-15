@@ -14,5 +14,5 @@ target_include_directories(radios-iq-single-rx-transport-qt-globals PUBLIC
 )
 target_link_libraries(radios-iq-single-rx-transport-qt-globals PUBLIC
         core-linux-transport-qt-settings
-        settings-model-radio-iq-single-rx
+        radios-iq-single-rx-settings
 )
