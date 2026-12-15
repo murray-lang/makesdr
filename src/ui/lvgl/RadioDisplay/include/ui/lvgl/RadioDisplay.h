@@ -49,9 +49,9 @@ private:
   void setModeButtonText(const char* mode);
   void setCentreFrequency(int32_t frequency);
   void setVfoFrequency(int32_t frequency);
-  void setPanadapterCursor();
   void setSignalStrength(float rssi);
   void setAgcSpeed(AgcSpeed agcSpeed);
+  void setMode(const Mode& mode);
   void populateBandMenu(const makesdr_BandCategoryListPb& bands, bool flat);
   void populateModeMenu(const makesdr_ModeListPb& modes);
   // void setAmplitude(float dcShift);
@@ -69,7 +69,6 @@ private:
   int32_t m_currentIqSampleRate;
   int32_t m_currentNumBins;
   int32_t m_currentCentreFrequency;
-  int32_t m_currentVfoFrequency;
   lv_obj_t * m_screen;
   lv_obj_t * m_spectrumDisplay;
   void* m_waterfallBuffer;
@@ -112,7 +111,8 @@ RadioDisplay::handleRadioSettingsChanged(const RadioSettingsT& state, const Radi
               setAgcSpeed(rxPipelineSettings->agcSpeed());
             }
             if (rxPipelineSettings->base().isMode()) {
-              setModeButtonText(rxPipelineSettings->base().mode().name().c_str());
+              setMode(rxPipelineSettings->base().mode());
+
             }
             const PipelineRfSettings& pipelineRfSettings = rxPipelineSettings->base().rfSettings();
             if (pipelineRfSettings.hasFrequency()) {
