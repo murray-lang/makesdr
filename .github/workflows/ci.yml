@@ -137,7 +137,8 @@ jobs:
       # builds use the committed copies, so they must be up to date.
       - name: Check generated files are committed
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
+          changes="$(git status --porcelain)" || { echo "::error::git status failed"; exit 1; }
+          if [ -n "$changes" ]; then
             echo "::error::The build changed files in the source tree. Rebuild on Linux and commit the regenerated files."
             git status --porcelain
             git diff --stat
