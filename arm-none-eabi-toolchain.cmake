@@ -4,7 +4,25 @@ set(CMAKE_SYSTEM_NAME Generic-ELF)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 20)
 
-set(TOOL_PREFIX "arm-none-eabi-")
+if(NOT ARM_TOOLCHAIN_DIR AND DEFINED ENV{ARM_TOOLCHAIN_DIR})
+    set(ARM_TOOLCHAIN_DIR "$ENV{ARM_TOOLCHAIN_DIR}")
+endif()
+
+# CMake re-reads this file inside try_compile projects; forward the variable
+# so a -D value isn't lost there.
+if(NOT "ARM_TOOLCHAIN_DIR" IN_LIST CMAKE_TRY_COMPILE_PLATFORM_VARIABLES)
+    list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES ARM_TOOLCHAIN_DIR)
+endif()
+
+if(ARM_TOOLCHAIN_DIR)
+    if(NOT EXISTS "${ARM_TOOLCHAIN_DIR}/bin/arm-none-eabi-gcc")
+        message(FATAL_ERROR
+                "ARM_TOOLCHAIN_DIR='${ARM_TOOLCHAIN_DIR}' does not contain bin/arm-none-eabi-gcc")
+    endif()
+    set(TOOL_PREFIX "${ARM_TOOLCHAIN_DIR}/bin/arm-none-eabi-")
+else()
+    set(TOOL_PREFIX "arm-none-eabi-")
+endif()
 set(CMAKE_C_COMPILER ${TOOL_PREFIX}gcc)
 set(CMAKE_CXX_COMPILER ${TOOL_PREFIX}g++)
 set(CMAKE_ASM_COMPILER ${TOOL_PREFIX}gcc)
@@ -19,7 +37,7 @@ add_compile_options(
     -fdata-sections
     -Wall
     -fstack-usage
-    -fcyclomatic-complexity
+#    -fcyclomatic-complexity # An ST-only flag. Not supported by official Arm GCC
     -static
     # No -MMD/-MP here: CMake adds -MD itself, and -MMD would override it and
     # drop -isystem headers (e.g. ETL) from dependency tracking.
