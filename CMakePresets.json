@@ -94,6 +94,19 @@
     { "name": "CM7-single-iq-rx-debug-flash", "displayName": "Flash Single IQ Rx Debug (CM7)", "configurePreset": "CM7-single-iq-rx-debug", "targets": ["FLASH_example-cm7-single-iq-rx"] },
     { "name": "CM7-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM7)", "configurePreset": "CM7-single-iq-rx-release", "targets": ["FLASH_example-cm7-single-iq-rx"] },
     { "name": "CM4-single-iq-rx-debug-flash", "displayName": "Flash Single IQ Rx Debug (CM4)", "configurePreset": "CM4-single-iq-rx-debug", "targets": ["FLASH_example-cm4-single-iq-rx"] },
-    { "name": "CM4-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM4)", "configurePreset": "CM4-single-iq-rx-release", "targets": ["FLASH_example-cm4-single-iq-rx"] }
+    { "name": "CM4-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM4)", "configurePreset": "CM4-single-iq-rx-release", "targets": ["FLASH_example-cm4-single-iq-rx"] },
+    { "name": "qt-dual-iq-split-radio-debug-tests", "displayName": "Known-good tests Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests"] },
+    { "name": "qt-dual-iq-split-radio-release-tests", "displayName": "Known-good tests Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests"] }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-tests",
+      "hidden": true,
+      "description": "Runs the tests built by the *-tests build presets. gtest_discover_tests adds a <target>_NOT_BUILT placeholder for every test executable that wasn't built; skip those.",
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "name": "_NOT_BUILT$" } }
+    },
+    { "name": "qt-dual-iq-split-radio-debug", "displayName": "Known-good tests Debug (linux)", "inherits": "linux-tests", "configurePreset": "qt-dual-iq-split-radio-debug" },
+    { "name": "qt-dual-iq-split-radio-release", "displayName": "Known-good tests Release (linux)", "inherits": "linux-tests", "configurePreset": "qt-dual-iq-split-radio-release" }
   ]
 }
