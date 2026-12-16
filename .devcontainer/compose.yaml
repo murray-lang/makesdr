@@ -1,0 +1,32 @@
+# Used by devcontainer.json. Compose is used instead of a plain image only so
+# the mounts can use paths computed on the host by init-env.sh (via .env).
+services:
+  dev:
+    build:
+      context: ../docker
+      dockerfile: Dockerfile
+      target: ci
+    volumes:
+      # Source tree, at the same path as on the host.
+      - ${MAKESDR_WORKSPACE:?run .devcontainer/init-env.sh}:${MAKESDR_WORKSPACE}
+      # Git's shared directory. For a normal clone this is <workspace>/.git
+      # (already mounted above; harmless). For a git worktree it lives in the
+      # main checkout, and git fails inside the container without it.
+      - ${MAKESDR_GIT_COMMON_DIR:?run .devcontainer/init-env.sh}:${MAKESDR_GIT_COMMON_DIR}
+      # The container's own build trees: host <workspace>/build-container is
+      # seen as <workspace>/build inside. CMake caches record absolute tool
+      # paths (host vs /opt/arm-gnu-toolchain), so the host and the container
+      # must never share a build tree.
+      - ${MAKESDR_WORKSPACE}/build-container:${MAKESDR_WORKSPACE}/build
+      - ccache:/ccache
+      # USB debug probes (ST-LINK) for the FLASH_<target> targets. The whole
+      # bus is mounted, plus a cgroup rule for USB devices (major 189), so the
+      # probe can be unplugged and replugged without restarting the container.
+      # Access is still governed by the host's permissions on each device.
+      - /dev/bus/usb:/dev/bus/usb
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    command: sleep infinity
+
+volumes:
+  ccache:
