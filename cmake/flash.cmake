@@ -1,7 +1,8 @@
 # Flash targets for embedded examples.
 #
 #   makesdr_add_flash_target(<target>
-#       OPENOCD_CONFIG <config>              e.g. board/stm32h745i-disco.cfg
+#       OPENOCD_CONFIG <config>              OpenOCD -f argument: a path, or a
+#                                            script name, e.g. board/xyz.cfg
 #       [CUBEPROGRAMMER_ARGS <arg>...])      extra STM32_Programmer_CLI options
 #
 # Adds FLASH_<target>, which builds <target> and programs it onto the board,

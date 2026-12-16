@@ -57,5 +57,5 @@ set(EXTERNAL_LOADER "${CMAKE_CURRENT_LIST_DIR}/MT25TL01G_STM32H745I-DISCO.stldr"
 
 include(${CMAKE_SOURCE_DIR}/cmake/flash.cmake)
 makesdr_add_flash_target(example-cm4-single-iq-rx
-        OPENOCD_CONFIG board/stm32h745i-disco.cfg
+        OPENOCD_CONFIG ${CMAKE_SOURCE_DIR}/cmake/openocd/stm32h745i-disco.cfg
 )

@@ -1,0 +1,72 @@
+{
+  // STM32H745I-DISCO debugging with Cortex-Debug (marus25.cortex-debug) and
+  // OpenOCD, in the dev container or on a Linux host with openocd and
+  // gdb-multiarch installed. Uses the debug presets' build trees.
+  //
+  //   Debug CM7        build, flash the CM7 image, run to main.
+  //   Debug CM7 + CM4  build both, flash both, run the CM7 to main, then
+  //                    attach a second session to the CM4. Each core has its
+  //                    own session in the Call Stack view; halting one doesn't
+  //                    halt the other.
+  //   Attach CM4       attach to the running CM4 without flashing or reset.
+  //
+  // One OpenOCD serves both cores (cmake/openocd/stm32h745i-disco.cfg). The
+  // CM4 waits on a hardware semaphore from the CM7 at start-up, so CM4
+  // breakpoints only hit once the CM7 has released it.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug CM7",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/CM7-single-iq-rx-debug/example-cm7-single-iq-rx.elf",
+      "servertype": "openocd",
+      "configFiles": ["${workspaceFolder}/cmake/openocd/stm32h745i-disco.cfg"],
+      "gdbPath": "gdb-multiarch",
+      "numberOfProcessors": 2,
+      "targetProcessor": 0,
+      "runToEntryPoint": "main",
+      "preLaunchTask": "Build CM7 debug"
+    },
+    {
+      "name": "Debug CM7 + CM4",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/CM7-single-iq-rx-debug/example-cm7-single-iq-rx.elf",
+      "loadFiles": [
+        "${workspaceFolder}/build/CM7-single-iq-rx-debug/example-cm7-single-iq-rx.elf",
+        "${workspaceFolder}/build/CM4-single-iq-rx-debug/example-cm4-single-iq-rx.elf"
+      ],
+      "servertype": "openocd",
+      "configFiles": ["${workspaceFolder}/cmake/openocd/stm32h745i-disco.cfg"],
+      "gdbPath": "gdb-multiarch",
+      "numberOfProcessors": 2,
+      "targetProcessor": 0,
+      "runToEntryPoint": "main",
+      "preLaunchTask": "Build CM7 + CM4 debug",
+      "chainedConfigurations": {
+        "enabled": true,
+        "waitOnEvent": "postInit",
+        "detached": false,
+        "lifecycleManagedByParent": true,
+        "launches": [
+          { "name": "Attach CM4", "folder": "${workspaceFolder}" }
+        ]
+      }
+    },
+    {
+      "name": "Attach CM4",
+      "type": "cortex-debug",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/CM4-single-iq-rx-debug/example-cm4-single-iq-rx.elf",
+      "servertype": "openocd",
+      "configFiles": ["${workspaceFolder}/cmake/openocd/stm32h745i-disco.cfg"],
+      "gdbPath": "gdb-multiarch",
+      "numberOfProcessors": 2,
+      "targetProcessor": 1
+    }
+  ]
+}
