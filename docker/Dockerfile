@@ -82,12 +82,45 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgnutls28-dev \
         libusb-1.0-0-dev \
         libhidapi-dev \
-        libgpiod-dev \
         libasound2-dev \
         libpulse-dev \
         libjack-jackd2-dev \
-        librtaudio-dev \
     && rm -rf /var/lib/apt/lists/*
+
+# The audio code uses the RtAudio 6 API; Ubuntu 24.04 only ships 5.2
+# (librtaudio-dev). ALSA only, like the reference host build. Installs
+# <rtaudio/RtAudio.h> and librtaudio.so into /usr/local.
+ARG RTAUDIO_VERSION=6.0.1
+ARG RTAUDIO_SHA256=7206c8b6cee43b474f43d64988fefaadfdcfc4264ed38d8de5f5d0e6ddb0a123
+RUN curl -fsSL -o /tmp/rtaudio.tar.gz \
+        "https://github.com/thestk/rtaudio/archive/refs/tags/${RTAUDIO_VERSION}.tar.gz" \
+    && echo "${RTAUDIO_SHA256}  /tmp/rtaudio.tar.gz" | sha256sum -c - \
+    && mkdir -p /tmp/rtaudio \
+    && tar -xzf /tmp/rtaudio.tar.gz -C /tmp/rtaudio --strip-components=1 \
+    && cmake -S /tmp/rtaudio -B /tmp/rtaudio/build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
+        -DRTAUDIO_API_ALSA=ON -DRTAUDIO_API_PULSE=OFF -DRTAUDIO_API_JACK=OFF \
+        -DRTAUDIO_BUILD_TESTING=OFF \
+    && cmake --build /tmp/rtaudio/build \
+    && cmake --install /tmp/rtaudio/build \
+    && ldconfig \
+    && rm -rf /tmp/rtaudio /tmp/rtaudio.tar.gz
+
+# The GPIO code uses the libgpiod v2 API; Ubuntu 24.04 only ships v1.6
+# (libgpiod-dev), so build v2 from the release tarball into /usr/local.
+ARG LIBGPIOD_VERSION=2.2.2
+ARG LIBGPIOD_SHA256=7e3bff0209d75fbca2e9fcff1fd5f07cc58b543e129e08b6d4bb1e4a56cfec0d
+RUN curl -fsSL -o /tmp/libgpiod.tar.xz \
+        "https://cdn.kernel.org/pub/software/libs/libgpiod/libgpiod-${LIBGPIOD_VERSION}.tar.xz" \
+    && echo "${LIBGPIOD_SHA256}  /tmp/libgpiod.tar.xz" | sha256sum -c - \
+    && mkdir -p /tmp/libgpiod \
+    && tar -xJf /tmp/libgpiod.tar.xz -C /tmp/libgpiod --strip-components=1 \
+    && cd /tmp/libgpiod \
+    && ./configure --prefix=/usr/local --enable-tools=no --enable-bindings-cxx=no \
+    && make -j"$(nproc)" \
+    && make install \
+    && ldconfig \
+    && cd / && rm -rf /tmp/libgpiod /tmp/libgpiod.tar.xz
 
 # Qt tests run without a display.
 ENV QT_QPA_PLATFORM=offscreen

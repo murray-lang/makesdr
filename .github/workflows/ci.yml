@@ -1,0 +1,255 @@
+# Builds the three example targets and runs the known-good Linux tests, inside
+# the `ci` stage of docker/Dockerfile.
+#
+# The image is published to GHCR, tagged with a hash of docker/Dockerfile, and
+# only rebuilt when the Dockerfile changes. A change to the Dockerfile and the
+# code that needs it can therefore go in the same PR.
+#
+# Only trusted runs (pushes, and PRs from branches of this repository) publish
+# the image. A fork PR can't write to GHCR, so if it changes the Dockerfile the
+# image is built without publishing and handed to the build jobs as an
+# artifact. That's why the build jobs use `docker run`
+# (scripts/ci/run-in-image.sh) rather than `container:`, which can only use an
+# image from a registry.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch/PR cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Scopes not listed here are `none`. The build jobs need packages: read to
+# pull the CI image while the GHCR package is private; the image job raises
+# it to write.
+permissions:
+  contents: read
+  packages: read
+
+env:
+  TRUSTED: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+
+jobs:
+  image:
+    name: CI image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write  # Only effective for trusted runs.
+    outputs:
+      image: ${{ steps.tag.outputs.image }}
+      source: ${{ steps.source.outputs.source }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compute image tag
+        id: tag
+        run: |
+          # GHCR names must be lower case.
+          repo="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/makesdr-ci"
+          hash="${{ hashFiles('docker/Dockerfile') }}"
+          echo "repo=${repo}" >> "$GITHUB_OUTPUT"
+          echo "image=${repo}:${hash:0:16}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        if: env.TRUSTED == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Untrusted runs check anonymously, so they only see the image if the
+      # package is public; otherwise they build it themselves.
+      - name: Check whether the image already exists
+        id: exists
+        run: |
+          if docker manifest inspect "${{ steps.tag.outputs.image }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Image already published: ${{ steps.tag.outputs.image }}"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decide image source
+        id: source
+        run: |
+          if [ "${{ steps.exists.outputs.exists }}" = true ] || [ "$TRUSTED" = true ]; then
+            echo "source=registry" >> "$GITHUB_OUTPUT"
+          else
+            echo "source=artifact" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.exists.outputs.exists != 'true'
+
+      - name: Build and push image
+        if: steps.exists.outputs.exists != 'true' && env.TRUSTED == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: docker
+          file: docker/Dockerfile
+          target: ci
+          push: true
+          tags: |
+            ${{ steps.tag.outputs.image }}
+            ${{ github.ref == 'refs/heads/main' && format('{0}:latest', steps.tag.outputs.repo) || '' }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.description=makesdr CI build image (Qt6 + Arm GNU toolchain)
+          cache-from: type=gha,scope=makesdr-ci
+          cache-to: type=gha,mode=max,scope=makesdr-ci
+
+      - name: Build image without publishing
+        if: steps.source.outputs.source == 'artifact'
+        uses: docker/build-push-action@v7
+        with:
+          context: docker
+          file: docker/Dockerfile
+          target: ci
+          tags: ${{ steps.tag.outputs.image }}
+          outputs: type=docker,dest=${{ runner.temp }}/ci-image.tar
+          cache-from: type=gha,scope=makesdr-ci
+
+      - name: Upload image artifact
+        if: steps.source.outputs.source == 'artifact'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-image
+          path: ${{ runner.temp }}/ci-image.tar
+          compression-level: 1
+          retention-days: 1
+
+  linux:
+    name: Linux ${{ matrix.config }}
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [debug, release]
+    env:
+      PRESET: qt-dual-iq-split-radio-${{ matrix.config }}
+      CI_IMAGE: ${{ needs.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/get-ci-image
+        with:
+          image: ${{ needs.image.outputs.image }}
+          source: ${{ needs.image.outputs.source }}
+          login: ${{ env.TRUSTED }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Kept outside the checkout so the source tree check below stays clean.
+      - name: Set ccache directory
+        run: echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ env.PRESET }}-${{ github.sha }}
+          restore-keys: ccache-${{ env.PRESET }}-
+
+      - name: Configure
+        run: scripts/ci/run-in-image.sh cmake --preset "$PRESET"
+
+      - name: Build example
+        run: scripts/ci/run-in-image.sh cmake --build --preset "$PRESET"
+
+      - name: Build tests
+        run: scripts/ci/run-in-image.sh cmake --build --preset "$PRESET-tests"
+
+      - name: Run tests
+        run: scripts/ci/run-in-image.sh ctest --preset "$PRESET" --output-junit junit.xml
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ env.PRESET }}
+          path: build/${{ env.PRESET }}/junit.xml
+          if-no-files-found: ignore
+
+      # Native Linux builds regenerate the checked-in *Resolved.h headers
+      # (src/settings/model/update/util/all-resolved-generator). The STM32
+      # builds use the committed copies, so they must be up to date.
+      - name: Check generated files are committed
+        run: |
+          changes="$(git status --porcelain)" || { echo "::error::git status failed"; exit 1; }
+          if [ -n "$changes" ]; then
+            echo "::error::The build changed files in the source tree. Rebuild on Linux and commit the regenerated files."
+            git status --porcelain
+            git diff --stat
+            exit 1
+          fi
+
+      - name: ccache statistics
+        if: ${{ !cancelled() }}
+        run: scripts/ci/run-in-image.sh ccache --show-stats
+
+  stm32:
+    name: STM32 ${{ matrix.preset }}
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        preset:
+          - CM7-single-iq-rx-debug
+          - CM7-single-iq-rx-release
+          - CM4-single-iq-rx-debug
+          - CM4-single-iq-rx-release
+    env:
+      PRESET: ${{ matrix.preset }}
+      CI_IMAGE: ${{ needs.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/get-ci-image
+        with:
+          image: ${{ needs.image.outputs.image }}
+          source: ${{ needs.image.outputs.source }}
+          login: ${{ env.TRUSTED }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set ccache directory
+        run: echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ env.PRESET }}-${{ github.sha }}
+          restore-keys: ccache-${{ env.PRESET }}-
+
+      - name: Configure
+        run: scripts/ci/run-in-image.sh cmake --preset "$PRESET"
+
+      - name: Build
+        run: scripts/ci/run-in-image.sh cmake --build --preset "$PRESET"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ env.PRESET }}
+          path: |
+            build/${{ env.PRESET }}/*.elf
+            build/${{ env.PRESET }}/*.map
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: ccache statistics
+        if: ${{ !cancelled() }}
+        run: scripts/ci/run-in-image.sh ccache --show-stats
