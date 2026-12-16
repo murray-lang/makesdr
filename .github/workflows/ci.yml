@@ -172,6 +172,13 @@ jobs:
       - name: Run tests
         run: scripts/ci/run-in-image.sh ctest --preset "$PRESET" --output-junit junit.xml
 
+      # Shown on the run's summary page, so results don't have to be dug out
+      # of the job log.
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/ci/junit-summary.py "build/$PRESET/junit.xml" "Tests: $PRESET" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
