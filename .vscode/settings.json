@@ -1,0 +1,12 @@
+{
+  // Configure/build through CMakePresets.json, the same presets CLion uses.
+  "cmake.useCMakePresets": "always",
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+
+  // Build trees and submodules are large; don't watch them for changes.
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/build-*/**": true,
+    "**/third-party/**": true
+  }
+}

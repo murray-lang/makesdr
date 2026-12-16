@@ -81,5 +81,19 @@
       "inherits": "linux-qt",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "rpi-dual-iq-split-radio", "BOARD": "rpi" }
     }
+  ],
+  "buildPresets": [
+    { "name": "CM7-single-iq-rx-debug", "displayName": "Single IQ Rx Debug (CM7)", "configurePreset": "CM7-single-iq-rx-debug", "targets": ["example-cm7-single-iq-rx"] },
+    { "name": "CM7-single-iq-rx-release", "displayName": "Single IQ Rx Release (CM7)", "configurePreset": "CM7-single-iq-rx-release", "targets": ["example-cm7-single-iq-rx"] },
+    { "name": "CM4-single-iq-rx-debug", "displayName": "Single IQ Rx Debug (CM4)", "configurePreset": "CM4-single-iq-rx-debug", "targets": ["example-cm4-single-iq-rx"] },
+    { "name": "CM4-single-iq-rx-release", "displayName": "Single IQ Rx Release (CM4)", "configurePreset": "CM4-single-iq-rx-release", "targets": ["example-cm4-single-iq-rx"] },
+    { "name": "qt-dual-iq-split-radio-debug", "displayName": "qt-dual-iq-split-radio Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["example-qt-dual-iq-split-radio"] },
+    { "name": "qt-dual-iq-split-radio-release", "displayName": "qt-dual-iq-split-radio Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["example-qt-dual-iq-split-radio"] },
+    { "name": "rpi-dual-iq-split-radio-debug", "displayName": "rpi-dual-iq-split-radio Debug (RPi)", "configurePreset": "rpi-dual-iq-split-radio-debug", "targets": ["example-rpi-dual-iq-split-radio"] },
+    { "name": "rpi-dual-iq-split-radio-release", "displayName": "rpi-dual-iq-split-radio Release (RPi)", "configurePreset": "rpi-dual-iq-split-radio-release", "targets": ["example-rpi-dual-iq-split-radio"] },
+    { "name": "CM7-single-iq-rx-debug-flash", "displayName": "Flash Single IQ Rx Debug (CM7)", "configurePreset": "CM7-single-iq-rx-debug", "targets": ["FLASH_example-cm7-single-iq-rx"] },
+    { "name": "CM7-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM7)", "configurePreset": "CM7-single-iq-rx-release", "targets": ["FLASH_example-cm7-single-iq-rx"] },
+    { "name": "CM4-single-iq-rx-debug-flash", "displayName": "Flash Single IQ Rx Debug (CM4)", "configurePreset": "CM4-single-iq-rx-debug", "targets": ["FLASH_example-cm4-single-iq-rx"] },
+    { "name": "CM4-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM4)", "configurePreset": "CM4-single-iq-rx-release", "targets": ["FLASH_example-cm4-single-iq-rx"] }
   ]
 }

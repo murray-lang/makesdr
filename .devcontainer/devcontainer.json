@@ -1,0 +1,31 @@
+// VS Code Dev Container: builds and edits makesdr inside the docker/Dockerfile
+// 'ci' image (CMake, Arm GNU toolchain, Qt6 and Linux libraries), so nothing
+// but Docker and VS Code is needed on the host.
+//
+// The source is mounted at the same absolute path as on the host so that
+// compile_commands.json, build trees and debug paths are valid on both sides.
+{
+  "name": "makesdr",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "shutdownAction": "stopCompose",
+
+  // Runs on the host before the container starts: writes .devcontainer/.env
+  // with the paths compose.yaml mounts (see init-env.sh).
+  "initializeCommand": ["sh", "${localWorkspaceFolder}/.devcontainer/init-env.sh", "${localWorkspaceFolder}"],
+
+  // The Ubuntu base image's 'ubuntu' user. On Linux hosts its UID/GID is
+  // changed to match yours, so files in the mounted tree keep your ownership.
+  "remoteUser": "ubuntu",
+  "updateRemoteUserUID": true,
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpptools"
+      ]
+    }
+  }
+}

@@ -38,8 +38,8 @@ add_custom_command(TARGET example-cm7-single-iq-rx POST_BUILD
 
 set(EXTERNAL_LOADER "${CMAKE_CURRENT_LIST_DIR}/MT25TL01G_STM32H745I-DISCO.stldr")
 
-
-add_custom_target(FLASH_example-cm7-single-iq-rx
-        COMMAND STM32_Programmer_CLI --connect port=SWD -el "${EXTERNAL_LOADER}" --erase all --write ${CMAKE_BINARY_DIR}/example-cm7-single-iq-rx.elf --verify --start
-        DEPENDS example-cm7-single-iq-rx
+include(${CMAKE_SOURCE_DIR}/cmake/flash.cmake)
+makesdr_add_flash_target(example-cm7-single-iq-rx
+        OPENOCD_CONFIG board/stm32h745i-disco.cfg
+        CUBEPROGRAMMER_ARGS -el "${EXTERNAL_LOADER}" --erase all
 )

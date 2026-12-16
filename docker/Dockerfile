@@ -6,7 +6,8 @@
 #   base   Ubuntu 24.04 + CMake + Ninja + ccache + nanopb code generation tools
 #   linux  base + Qt6 and the Linux libraries for the Qt/PC targets and tests
 #   arm    base + Arm GNU toolchain for the STM32H745I (CM7/CM4) targets
-#   ci     linux + Arm toolchain: builds every known-good target. Used by CI.
+#   ci     linux + Arm toolchain + OpenOCD: builds every known-good target.
+#          Used by CI and the VS Code dev container.
 #   dev    ci + sshd + gdb-multiarch, for development over SSH (e.g. CLion
 #          remote toolchain). Local use only. Don't publish it.
 #
@@ -62,7 +63,11 @@ ENV PATH=/opt/cmake/bin:${PATH} \
 
 # Submodules are mounted with the source tree, whose owner differs from the
 # container user in CI; stop git refusing to work in it.
-RUN git config --system --add safe.directory '*'
+# /ccache is world-writable (sticky) because a named volume mounted there
+# takes these permissions, and the container user's UID varies (CI runner,
+# dev container user remapped to the host UID).
+RUN git config --system --add safe.directory '*' \
+    && mkdir -p /ccache && chmod 1777 /ccache
 
 ###############################################################################
 FROM base AS linux
@@ -114,6 +119,12 @@ FROM linux AS ci
 
 COPY --from=arm-toolchain /opt/arm-gnu-toolchain /opt/arm-gnu-toolchain
 ENV ARM_TOOLCHAIN_DIR=/opt/arm-gnu-toolchain
+
+# OpenOCD for the FLASH_<target> targets (cmake/flash.cmake) in the dev
+# container. Needs the host's USB devices passed through (see
+# .devcontainer/compose.yaml).
+RUN apt-get update && apt-get install -y --no-install-recommends openocd \
+    && rm -rf /var/lib/apt/lists/*
 
 ###############################################################################
 FROM ci AS dev
