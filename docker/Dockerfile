@@ -6,9 +6,9 @@
 #   base   Ubuntu 24.04 + CMake + Ninja + ccache + nanopb code generation tools
 #   linux  base + Qt6 and the Linux libraries for the Qt/PC targets and tests
 #   arm    base + Arm GNU toolchain for the STM32H745I (CM7/CM4) targets
-#   ci     linux + Arm toolchain + OpenOCD: builds every known-good target.
-#          Used by CI and the VS Code dev container.
-#   dev    ci + sshd + gdb-multiarch, for development over SSH (e.g. CLion
+#   ci     linux + Arm toolchain + OpenOCD + gdb-multiarch: builds every
+#          known-good target. Used by CI and the VS Code dev container.
+#   dev    ci + sshd + host gdb, for development over SSH (e.g. CLion
 #          remote toolchain). Local use only. Don't publish it.
 #
 # The source tree is never copied into the image. Mount it at run time, at
@@ -120,10 +120,12 @@ FROM linux AS ci
 COPY --from=arm-toolchain /opt/arm-gnu-toolchain /opt/arm-gnu-toolchain
 ENV ARM_TOOLCHAIN_DIR=/opt/arm-gnu-toolchain
 
-# OpenOCD for the FLASH_<target> targets (cmake/flash.cmake) in the dev
-# container. Needs the host's USB devices passed through (see
+# OpenOCD and gdb for flashing (cmake/flash.cmake) and debugging
+# (.vscode/launch.json) in the dev container. The Arm toolchain's own gdb
+# needs libncursesw.so.5, which Ubuntu 24.04 no longer ships, so use Ubuntu's
+# gdb-multiarch. Needs the host's USB devices passed through (see
 # .devcontainer/compose.yaml).
-RUN apt-get update && apt-get install -y --no-install-recommends openocd \
+RUN apt-get update && apt-get install -y --no-install-recommends openocd gdb-multiarch \
     && rm -rf /var/lib/apt/lists/*
 
 ###############################################################################
@@ -135,7 +137,6 @@ ARG USER_GID=1000
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         gdb \
-        gdb-multiarch \
         openssh-server \
         rsync \
         sudo \

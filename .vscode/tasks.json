@@ -1,0 +1,30 @@
+{
+  // Build tasks used by launch.json before a debug session. Each configures
+  // its preset first if that has never been done, then builds the example.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build CM7 debug",
+      "type": "shell",
+      "command": "{ test -f build/CM7-single-iq-rx-debug/CMakeCache.txt || cmake --preset CM7-single-iq-rx-debug; } && cmake --build --preset CM7-single-iq-rx-debug",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build CM4 debug",
+      "type": "shell",
+      "command": "{ test -f build/CM4-single-iq-rx-debug/CMakeCache.txt || cmake --preset CM4-single-iq-rx-debug; } && cmake --build --preset CM4-single-iq-rx-debug",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build CM7 + CM4 debug",
+      "dependsOn": ["Build CM7 debug", "Build CM4 debug"],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
