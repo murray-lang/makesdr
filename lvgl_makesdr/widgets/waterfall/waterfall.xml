@@ -1,0 +1,27 @@
+<widget>
+	<previews>
+		<preview width="480" height="120" style_bg_color="0xeee" />
+	</previews>
+
+	<api>
+		<!-- The waterfall is driven from C; see waterfall.h for the API
+		     (waterfall_add_row, waterfall_set_buffer, waterfall_set_gradient, ...) -->
+	</api>
+
+	<styles>
+		<!-- No padding or border: the image fills the content area, and when
+		     stacked under a panadapter the columns must line up with its chart -->
+		<style
+			name="style_base"
+			bg_opa="100%"
+			bg_color="0x000000"
+			pad_all="0"
+			border_width="0"
+			radius="0"
+		/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="100%">
+		<style name="style_base" />
+	</view>
+</widget>

@@ -1,0 +1,38 @@
+<component>
+	<previews>
+		<preview width="320" height="240" style_bg_color="0xeee" />
+	</previews>
+
+	<subjects>
+		<int name="default_width" value="3" />
+		<int name="default_height" value="6" />
+	</subjects>
+
+	<api>
+		<prop name="on" type="bool" default="true" help="LED status" />
+		<prop
+			name="colour_on"
+			type="color"
+			default="0xff0000"
+			help="Colour when LED is on?"
+		/>
+		<prop
+			name="colour_off"
+			type="color"
+			default="0x4e1919"
+			help="Colour when LED is on?"
+		/>
+	</api>
+
+	<styles>
+		<style name="style_base" width="100%" height="100%" bg_opa="100%" />
+		<!-- <style name="style_on"  bg_color="{color_on}"/>
+		<style name="style_off"  bg_color="{color_off}"/> -->
+	</styles>
+
+	<view extends="lv_obj" width="{default_width}" height="{default_height}">
+		<lv_obj style_bg_color="{on ? colour_on : colour_off}">
+			<style name="style_base" />
+		</lv_obj>
+	</view>
+</component>

@@ -1,0 +1,9 @@
+cmake_minimum_required(VERSION 4.1)
+
+# Teensy 4.1: NXP i.MX RT1062 (single Cortex-M7, 600 MHz), 8 MB QSPI flash,
+# programmed over USB by PJRC's bootloader chip (no SWD).
+project(core-teensy41)
+
+add_subdirectory(NXP)           # vendored MCUXpresso SDK subset (see NXP/import.sh)
+add_subdirectory(board)         # boot header, linker script, clocks, pins, MPU, console
+add_subdirectory(third-party)

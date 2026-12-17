@@ -33,3 +33,7 @@ elseif(CPU_CORE STREQUAL "cm4")
             freertos_kernel
     )
 endif()
+
+# Board-neutral name for the FreeRTOS kernel + config, used by the shared
+# src/core/platform/freertos layer. Each FreeRTOS board defines this alias.
+add_library(core-platform-freertos ALIAS core-stm32h745i-${CPU_CORE}-freertos)

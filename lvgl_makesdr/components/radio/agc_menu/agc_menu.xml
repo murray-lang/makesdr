@@ -1,0 +1,82 @@
+<component>
+	<previews>
+		<preview width="480" height="272" style_bg_color="0xeee" />
+	</previews>
+
+	<api>
+		<enumdef name="agc_speed">
+			<enum name="off" value="0" />
+			<enum name="slow" value="1" />
+			<enum name="medium" value="2" />
+			<enum name="fast" value="3" />
+		</enumdef>
+	</api>
+
+	<view extends="lv_obj" width="100%" height="content">
+		<list
+			name="agc_list"
+			width="100%"
+			height="content"
+			align="bottom_left"
+			flow="column_wrap"
+		>
+			<style name="style_screen_dark" enabled="true" />
+			<!-- Selections bubble up to here (event_bubble="true" on every row).
+			     Close the menu only if the user has auto-close switched on;
+			     otherwise write active_menu_id back unchanged. -->
+			<set_subject_event
+				trigger="clicked"
+				subject="active_menu_id"
+				value="-1"
+			/>
+			<list_item
+				title="Off"
+				icon=""
+				event_bubble="true"
+				checked="{subject_agc_speed == 0}"
+			>
+				<set_subject_event
+					trigger="clicked"
+					subject="subject_agc_speed"
+					value="0"
+				/>
+			</list_item>
+			<list_item
+				title="Slow"
+				icon=""
+				event_bubble="true"
+				checked="{subject_agc_speed == 1}"
+			>
+				<set_subject_event
+					trigger="clicked"
+					subject="subject_agc_speed"
+					value="1"
+				/>
+			</list_item>
+			<list_item
+				title="Medium"
+				icon=""
+				event_bubble="true"
+				checked="{subject_agc_speed == 2}"
+			>
+				<set_subject_event
+					trigger="clicked"
+					subject="subject_agc_speed"
+					value="2"
+				/>
+			</list_item>
+			<list_item
+				title="Fast"
+				icon=""
+				event_bubble="true"
+				checked="{subject_agc_speed == 3}"
+			>
+				<set_subject_event
+					trigger="clicked"
+					subject="subject_agc_speed"
+					value="3"
+				/>
+			</list_item>
+		</list>
+	</view>
+</component>

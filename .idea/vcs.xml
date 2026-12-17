@@ -11,6 +11,7 @@
     <mapping directory="$PROJECT_DIR$/third-party/liquid-dsp" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/third-party/lvgl" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/third-party/nanopb" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/third-party/pjrc/teensy_loader_cli/teensy_loader_cli" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/third-party/tinyusb_src" vcs="Git" />
   </component>
 </project>

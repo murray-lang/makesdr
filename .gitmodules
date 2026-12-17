@@ -28,3 +28,7 @@
 [submodule "src/ui/lvgl/lvgl_makesdr"]
 	path = src/ui/lvgl/lvgl_makesdr
 	url = https://github.com/murray-lang/lvgl_makesdr.git
+[submodule "third-party/pjrc/teensy_loader_cli/teensy_loader_cli"]
+	path = third-party/pjrc/teensy_loader_cli/teensy_loader_cli
+	url = https://github.com/PaulStoffregen/teensy_loader_cli.git
+

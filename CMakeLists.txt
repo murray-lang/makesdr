@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 4.1)
 
 
 option(BOARD "The box" "")
-set_property(CACHE BOARD PROPERTY STRINGS "" "pc" "rpi" "stm32h745i-disco")
+set_property(CACHE BOARD PROPERTY STRINGS "" "pc" "rpi" "stm32h745i-disco" "teensy41")
 
-option(FRAMEWORK "The software framework. A particular build might involve > 1 (e.g. stm32h745i + freertos)" "")
-set_property(CACHE FRAMEWORK PROPERTY STRINGS "" "linux" "freertos" "stm32h745i")
+option(FRAMEWORK "The software framework. A particular build might involve multiple (e.g. stm32h745i + freertos)" "")
+set_property(CACHE FRAMEWORK PROPERTY STRINGS "" "linux" "freertos" "stm32h745i" "teensy41")
 
 option(CPU_CORE "The CPU core to build for" "")
 set_property(CACHE CPU_CORE PROPERTY STRINGS "" "cm7" "cm4")
@@ -32,6 +32,11 @@ if(BOARD STREQUAL "stm32h745i-disco")
             -DGPIO_EVENT_QUEUE_CAPACITY=32
             -DMAX_GPIO_CONTEXT_LENGTH=4
     )
+    set(IS_LINUX OFF)
+elseif(BOARD STREQUAL "teensy41")
+    # NXP i.MX RT1062 via the MCUXpresso SDK (src/core/platform/teensy41)
+    set(FRAMEWORK "teensy41")
+    add_definitions(-DIS_TEENSY41)
     set(IS_LINUX OFF)
 elseif(BOARD STREQUAL "rpi")
     set(FRAMEWORK "linux")
@@ -111,6 +116,7 @@ set(TINYUSB_DIR ${THIRD_PARTY_DIR}/tinyusb_src/src)
 set(FREERTOS_DIR ${THIRD_PARTY_DIR}/FreeRTOS-Kernel)
 set(WEBSOCKETS_DIR ${THIRD_PARTY_DIR}/libwebsockets)
 set(LIQUID_DSP_DIR ${THIRD_PARTY_DIR}/liquid-dsp)
+set(TEENSY_LOADER_DIR ${THIRD_PARTY_DIR}/pjrc/teensy_loader_cli)
 
 set(INCLUDE_DIR ${CMAKE_SOURCE_DIR}/include)
 

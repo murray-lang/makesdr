@@ -1,0 +1,70 @@
+<component>
+	<previews>
+		<preview width="480" height="272" style_bg_color="0xeee" />
+	</previews>
+
+	<api>
+		<!-- Add your API here here. For example 
+		<prop name="prop1" type="int" default="0" help="What is this property?"/>
+		-->
+	</api>
+
+	<styles>
+		<!-- <style name="style_button" height="30" width="30" pad_hor="11" /> -->
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="content">
+		<style name="style_screen_dark" enabled="true" />
+		<panel width="100%" gap="#space_sm" pad="#space_md">
+			<style name="style_screen_dark" enabled="true" />
+			<row
+				width="100%"
+				vertical_align="center"
+				gap="#space_sm"
+				style_pad_left="#space_lg"
+			>
+				<slider subject="subject_volume" flex_grow="1" height="content">
+					<lv_label text="Volume" style_pad_left="10" />
+					<lv_label
+						bind_text="subject_volume"
+						bind_text-fmt="%d%%"
+						style_align="center"
+					/>
+				</slider>
+				<button
+					name="mute_button"
+					icon="icon_volume_off"
+					text=""
+					hidden="{subject_volume_mute == 1}"
+				>
+					<set_subject_event
+						trigger="clicked"
+						subject="subject_volume_mute"
+						value="1"
+					/>
+				</button>
+				<button
+					name="unmute_button"
+					icon="icon_volume"
+					text=""
+					hidden="{subject_volume_mute == 0}"
+				>
+					<!-- <style name="style_button" /> -->
+					<set_subject_event
+						trigger="clicked"
+						subject="subject_volume_mute"
+						value="0"
+					/>
+				</button>
+			</row>
+			<!-- <slider subject="subject_rx_iq_drive" width="100%" height="content">
+				<lv_label text="Rx IQ Drive" style_pad_left="10" />
+				<lv_label
+					bind_text="subject_rx_iq_drive"
+					bind_text-fmt="%d%%"
+					style_align="center"
+				/>
+			</slider> -->
+		</panel>
+	</view>
+</component>

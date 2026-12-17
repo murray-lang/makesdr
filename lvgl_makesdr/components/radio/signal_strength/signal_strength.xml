@@ -1,0 +1,138 @@
+<component>
+	<previews>
+		<preview width="480" height="272" style_bg_color="0xeee" />
+	</previews>
+
+	<styles>
+		<style name="style_base" bg_opa="100%" bg_color="0x061922" />
+		<!-- S1 to S9 base style -->
+		<style name="s_main" line_color="0xd1d5db" line_width="1" />
+		<style name="s_items" length="6" line_color="0x9ca3af" line_width="1" />
+		<style
+			name="s_indicator"
+			length="6"
+			line_color="0xffffff"
+			line_width="1"
+			text_color="0xffffff"
+			text_font="roboto_mono_tiny"
+		/>
+
+		<!-- Over-S9 (+dB) red section -->
+		<style name="db_main" line_color="0xef4444" line_width="1" />
+		<style
+			name="db_items"
+			length="6"
+			line_color="0xef4444"
+			line_width="1"
+		/>
+		<style
+			name="db_indicator"
+			length="6"
+			line_color="0xef4444"
+			line_width="1"
+			text_color="0xef4444"
+			text_font="roboto_mono_tiny"
+		/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="30" style_pad_all="0">
+		<style name="style_screen_dark" enabled="true" />
+		<column name="main_column" width="100%" height="100%" pad="0" gap="0">
+			<row
+				width="100%"
+				height="30%"
+				gap="0"
+				vertical_align="end"
+				style_pad_left="5"
+				style_pad_right="11"
+			>
+				<lv_obj
+					width="100%"
+					height="100%"
+					align="top_mid"
+					flex_flow="row"
+					style_pad_all="0"
+					style_border_width="0"
+				>
+					<lv_bar
+						name="s0_to_s9"
+						flex_grow="54"
+						height="100%"
+						min_value="-114"
+						max_value="-60"
+						bind_value="{subject_rssi}"
+						style_radius-main="0"
+						style_radius-indicator="0"
+						style_bg_color-main="0x1f2937"
+						style_bg_color-indicator="0x22c55e"
+					/>
+
+					<lv_bar
+						name="twenty_over"
+						flex_grow="20"
+						height="100%"
+						min_value="-59"
+						max_value="-40"
+						bind_value="{subject_rssi}"
+						style_radius-main="0"
+						style_radius-indicator="0"
+						style_bg_color-main="0x1f2937"
+						style_bg_color-indicator="0xeab308"
+					/>
+
+					<lv_bar
+						name="forty_over"
+						flex_grow="20"
+						height="100%"
+						min_value="-39"
+						max_value="-20"
+						bind_value="{subject_rssi}"
+						style_radius-main="0"
+						style_radius-indicator="0"
+						style_bg_color-main="0x1f2937"
+						style_bg_color-indicator="0xef4444"
+					/>
+				</lv_obj>
+			</row>
+			<row
+				width="100%"
+				height="60%"
+				gap="0"
+				vertical_align="start"
+				style_pad_left="5"
+				style_pad_right="11"
+			>
+				<lv_scale
+					height="70%"
+					flex_grow="54"
+					mode="horizontal_bottom"
+					min_value="1"
+					max_value="9"
+					total_tick_count="9"
+					major_tick_every="2"
+					label_show="true"
+					text_src="1 3 5 7 9"
+				>
+					<style name="s_indicator" selector="indicator" />
+					<style name="s_items" selector="items" />
+					<style name="s_main" selector="main" />
+				</lv_scale>
+				<lv_scale
+					height="70%"
+					flex_grow="40"
+					mode="horizontal_bottom"
+					min_value="0"
+					max_value="40"
+					total_tick_count="5"
+					major_tick_every="1"
+					label_show="true"
+					text_src="'' 10 20 30 40"
+				>
+					<style name="db_indicator" selector="indicator" />
+					<style name="db_items" selector="items" />
+					<style name="db_main" selector="main" />
+				</lv_scale>
+			</row>
+		</column>
+	</view>
+</component>

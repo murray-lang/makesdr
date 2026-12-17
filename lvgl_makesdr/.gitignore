@@ -1,0 +1,60 @@
+# Build & CMake artifacts
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Compiled objects, libraries, and simulator executables
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+*.bin
+*.elf
+*.hex
+
+# LVGL / Simulator generated files
+lv_conf.h
+.config*
+defconfig
+test_screenshot_error.h
+*.gcda
+*.gcno
+
+# VS Code (keep shared tasks.json and launch.json, ignore local workspace state)
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Python / Script environments (if using LVGL font/image converter scripts)
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# OS & Temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*.bak
+*~
+
