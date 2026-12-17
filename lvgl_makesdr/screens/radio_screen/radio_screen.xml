@@ -1,0 +1,41 @@
+<screen>
+	<view extends="lv_obj">
+		<!-- <style name="style_screen_dark" enabled="true" /> -->
+		<lv_obj
+			name="screen_container"
+			style_layout="grid"
+			style_grid_column_dsc_array="fr(1)"
+			style_grid_row_dsc_array="fr(1) 38"
+			style_pad_all="0"
+			style_pad_column="4"
+			style_pad_row="1"
+			width="100%"
+			height="100%"
+		>
+			<style name="style_screen_dark" enabled="true" />
+
+			<!-- <lv_label text="Wilma" /> -->
+			<iq_radio_face
+				width="100%"
+				style_grid_cell_x_align="stretch"
+				style_grid_cell_column_pos="0"
+				style_grid_cell_y_align="stretch"
+				style_grid_cell_row_pos="0"
+			/>
+
+			<radio_menus
+				style_grid_cell_x_align="stretch"
+				style_grid_cell_column_pos="0"
+				style_grid_cell_y_align="stretch"
+				style_grid_cell_row_pos="0"
+			/>
+
+			<bottom_bar
+				style_grid_cell_x_align="stretch"
+				style_grid_cell_column_pos="0"
+				style_grid_cell_y_align="stretch"
+				style_grid_cell_row_pos="1"
+			/>
+		</lv_obj>
+	</view>
+</screen>

@@ -49,11 +49,7 @@ target_include_directories(core-freertos-liquid-dsp INTERFACE
 # With BUILD_SHARED_LIBS OFF, liquid-dsp only defines the static target
 # "liquid-static" (output name libliquid.a). A bare "liquid" isn't a target,
 # so CMake would emit -lliquid and the linker would search for a system lib.
-if(CPU_CORE STREQUAL "cm7")
-    set(LIQUID_FREERTOS_LIB core-stm32h745i-cm7-freertos)
-elseif(CPU_CORE STREQUAL "cm4")
-    set(LIQUID_FREERTOS_LIB core-stm32h745i-cm4-freertos)
-endif()
+set(LIQUID_FREERTOS_LIB core-platform-freertos)   # alias defined by the board's third-party/freertos
 
 target_link_libraries(core-freertos-liquid-dsp-overrides PRIVATE ${LIQUID_FREERTOS_LIB})
 

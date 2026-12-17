@@ -1,0 +1,81 @@
+<component>
+	<previews>
+		<preview width="480" height="272" style_bg_color="0xeee" />
+	</previews>
+
+	<api>
+		<!-- Add your API here here. For example 
+		<prop name="prop1" type="int" default="0" help="What is this property?"/>
+		-->
+	</api>
+
+	<styles>
+		<style name="style_button" height="30" width="content" pad_hor="11" />
+	</styles>
+
+	<view extends="lv_obj" width="100%" height="38">
+		<style name="style_screen_dark" enabled="true" />
+		<lv_obj width="100%" height="100%" style_pad_all="#space_sm">
+			<style name="style_screen_dark" enabled="true" />
+			<!-- 
+				These buttons are being positioned the hard way so that their x positions can
+				be shared with the menu overlays 
+			-->
+			<button
+				name="settings_button"
+				icon="icon_settings"
+				text=""
+				x="#menu_settings_x"
+			>
+				<style name="style_button" />
+			</button>
+
+			<button name="band_button" text="{subject_band}" x="9%">
+				<style name="style_button" />
+				<set_subject_event
+					trigger="clicked"
+					subject="active_menu_id"
+					value="{menu_band_id}"
+				/>
+			</button>
+
+			<!-- <container grow="1" /> -->
+
+			<button name="agc_button" text="" x="#menu_agc_x">
+				<style name="style_button" />
+				<set_subject_event
+					trigger="clicked"
+					subject="active_menu_id"
+					value="{menu_agc_id}"
+				/>
+				<lv_label text="Off" hidden="{subject_agc_speed != 0}" />
+				<lv_label text="Slow" hidden="{subject_agc_speed != 1}" />
+				<lv_label text="Med" hidden="{subject_agc_speed != 2}" />
+				<lv_label text="Fast" hidden="{subject_agc_speed != 3}" />
+			</button>
+
+			<button name="mode_button" text="{subject_mode}" x="#menu_mode_x">
+				<style name="style_button" />
+				<set_subject_event
+					trigger="clicked"
+					subject="active_menu_id"
+					value="{menu_mode_id}"
+				/>
+			</button>
+
+			<button
+				name="volume_button"
+				icon="icon_volume"
+				text=""
+				x="#menu_volume_x"
+			>
+				<style name="style_button" />
+				<set_subject_event
+					trigger="clicked"
+					subject="active_menu_id"
+					value="{menu_volume_id}"
+				/>
+			</button>
+		</lv_obj>
+	</view>
+</component>

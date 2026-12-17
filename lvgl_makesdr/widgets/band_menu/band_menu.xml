@@ -1,0 +1,29 @@
+<widget>
+	<previews>
+		<preview width="480" height="272" style_bg_color="0xeee" />
+	</previews>
+
+	<api />
+
+	<styles />
+
+	<view extends="lv_obj" width="100%" height="100%">
+		<list
+			name="band_list"
+			width="100%"
+			height="224"
+			align="bottom_left"
+			flow="column_wrap"
+		>
+			<style name="style_screen_dark" enabled="true" />
+			<!-- Selections bubble up to here (event_bubble="true" on every row).
+			     Close the menu only if the user has auto-close switched on;
+			     otherwise write active_menu_id back unchanged. -->
+			<set_subject_event
+				trigger="clicked"
+				subject="active_menu_id"
+				value="{subject_auto_close_menus ? -1 : active_menu_id}"
+			/>
+		</list>
+	</view>
+</widget>

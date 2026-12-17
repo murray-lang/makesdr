@@ -1,0 +1,100 @@
+<component>
+	<previews>
+		<preview width="480" height="272" style_bg_color="0xeee" />
+	</previews>
+
+	<api>
+		<prop
+			name="frequency"
+			type="int"
+			help="Radio frequency in Hz."
+			default="0"
+			bindable="true"
+		/>
+		<prop name="show_hz" type="bool" help="Show Hz." default="true" />
+		<variants>
+			<variant
+				name="size"
+				options="large medium small tiny"
+				default="small"
+			/>
+		</variants>
+	</api>
+
+	<styles>
+		<style
+			name="style_base"
+			bg_opa="100%"
+			bg_color="0x000000"
+			text_color="0x0dacf1"
+		/>
+		<style
+			name="container_row"
+			layout="flex"
+			flex_flow="row"
+			flex_main_place="start"
+			flex_cross_place="end"
+			pad_column="2"
+			
+		/>
+		<style name="left_text" text_align="left" />
+		<style name="right_text" text_align="right" />
+		<style
+			name="large_text"
+			text_font="roboto_mono_large"
+			translate_y="4"
+		/>
+		<style
+			name="medium_text"
+			text_font="roboto_mono_medium"
+			translate_y="4"
+		/>
+		<style
+			name="small_text"
+			text_font="roboto_mono_small"
+			translate_y="4"
+		/>
+		<style
+			name="smaller_text"
+			text_font="roboto_mono_smaller"
+			translate_y="4"
+		/>
+		<style name="tiny_text" text_font="roboto_mono_tiny" translate_y="4" />
+		<style name="large_size" width="165" height="30" />
+		<style name="medium_size" width="135" height="23" />
+		<style name="small_size" width="108" height="22" />
+		<style name="tiny_size" width="73" height="18" />
+	</styles>
+
+	<view extends="lv_obj">
+		<!-- Add widgets/components here -->
+		<style name="container_row" />
+
+		<style name="large_size" enabled="{size==large}" />
+		<style name="medium_size" enabled="{size==medium}" />
+		<style name="small_size" enabled="{size==small}" />
+		<style name="tiny_size" enabled="{size==tiny}" />
+
+		<row width="100%" gap="0" vertical_align="end">
+			<lv_label name="khz" width="75%" text="{frequency/1000}">
+				<style name="large_text" enabled="{size==large}" />
+				<style name="medium_text" enabled="{size==medium}" />
+				<style name="small_text" enabled="{size==small}" />
+				<style name="smaller_text" enabled="{size==tiny}" />
+				<style name="right_text" />
+			</lv_label>
+			<!-- The palaver with the text attribute below is to format Hz with 3 fixed digits -->
+			<lv_label
+				name="hz"
+				hidden="{!show_hz}"
+				text="{((frequency % 1000) / 100) . ((frequency % 100) / 10) . (frequency % 10)}"
+			>
+				<style name="medium_text" enabled="{size==large}" />
+				<style name="small_text" enabled="{size==medium}" />
+				<style name="smaller_text" enabled="{size==small}" />
+				<style name="tiny_text" enabled="{size==tiny}" />
+				<style name="left_text" />
+			</lv_label>
+		</row>
+	</view>
+</component>

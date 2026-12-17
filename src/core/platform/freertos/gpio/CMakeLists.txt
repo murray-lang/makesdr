@@ -15,26 +15,26 @@ set(FREERTOS_GPIO_SOURCES
 add_library(core-freertos-gpio STATIC ${FREERTOS_GPIO_SOURCES})
 target_include_directories(core-freertos-gpio PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 
-if(CPU_CORE STREQUAL "cm4")
+target_link_libraries(core-freertos-gpio PUBLIC
+        core-gpio-base
+        core-common-time
+        core-common-thread
+        core-freertos-thread
+        etl::etl
+)
 
-    target_link_libraries(core-freertos-gpio PUBLIC
-            core-gpio-base
-            core-common-time
-            core-common-thread
-            core-freertos-thread
-            core-stm32h745i-setup-setup3-cm4
-            core-stm32h745i-drivers-hal-cm4
-            etl::etl
-    )
-elseif(CPU_CORE STREQUAL "cm7")
-
-    target_link_libraries(core-freertos-gpio PUBLIC
-            core-gpio-base
-            core-common-time
-            core-common-thread
-            core-freertos-thread
-            core-stm32h745i-app-setup-setup3-cm7
-            core-stm32h745i-drivers-hal-cm7
-            etl::etl
-    )
+# TODO: the sources don't use these; check whether anything relies on them
+# transitively, then drop. (The cm7 setup name doesn't match any target.)
+if(FRAMEWORK STREQUAL "stm32h745i")
+    if(CPU_CORE STREQUAL "cm4")
+        target_link_libraries(core-freertos-gpio PUBLIC
+                core-stm32h745i-setup-setup3-cm4
+                core-stm32h745i-drivers-hal-cm4
+        )
+    elseif(CPU_CORE STREQUAL "cm7")
+        target_link_libraries(core-freertos-gpio PUBLIC
+                core-stm32h745i-app-setup-setup3-cm7
+                core-stm32h745i-drivers-hal-cm7
+        )
+    endif()
 endif()

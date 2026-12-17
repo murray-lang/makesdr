@@ -58,3 +58,44 @@ function(makesdr_add_flash_target target)
         VERBATIM
     )
 endfunction()
+
+# Teensy flash target.
+#
+#   makesdr_add_teensy_flash_target(<target> MCU <mcu>)   e.g. MCU TEENSY41
+#
+# Adds FLASH_<target>, which builds <target>, converts it to Intel hex and
+# programs it with PJRC's teensy_loader_cli (built from third-party/pjrc for
+# the host; needs libusb-dev and PJRC's udev rules). Press the Teensy's button
+# when prompted: firmware without PJRC's USB stack can't be rebooted into the
+# bootloader remotely. The loader gives up after 60 s instead of waiting forever.
+function(makesdr_add_teensy_flash_target target)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "MCU" "")
+    if(arg_UNPARSED_ARGUMENTS OR NOT arg_MCU)
+        message(FATAL_ERROR "usage: makesdr_add_teensy_flash_target(<target> MCU <mcu>)")
+    endif()
+
+    set(hex "$<TARGET_FILE_DIR:${target}>/${target}.hex")
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_OBJCOPY} -O ihex "$<TARGET_FILE:${target}>" "${hex}"
+        VERBATIM
+    )
+
+    if(NOT TARGET teensy_loader_host)
+        include(ExternalProject)
+        # Built with the host compiler: no CMAKE_TOOLCHAIN_FILE is passed on.
+        ExternalProject_Add(teensy_loader_host
+            SOURCE_DIR   ${TEENSY_LOADER_DIR}
+            BINARY_DIR   ${CMAKE_BINARY_DIR}/host/teensy_loader_cli
+            CMAKE_ARGS   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_DIR}/host
+            EXCLUDE_FROM_ALL TRUE
+        )
+    endif()
+
+    add_custom_target(FLASH_${target}
+        COMMAND timeout --foreground 60
+                ${CMAKE_BINARY_DIR}/host/bin/teensy_loader_cli --mcu=${arg_MCU} -w -v "${hex}"
+        DEPENDS ${target} teensy_loader_host
+        USES_TERMINAL
+        VERBATIM
+    )
+endfunction()

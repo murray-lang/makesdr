@@ -31,6 +31,17 @@
         "BUILD_TESTING": "ON"
       }
     },
+    {
+      "name": "teensy41",
+      "hidden": true,
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/arm-none-eabi-toolchain.cmake",
+      "cacheVariables": {
+        "BOARD": "teensy41",
+        "CPU_CORE": "cm7",
+        "USE_ETL": "ON"
+      }
+    },
 
     {
       "name": "CM7-single-iq-rx-debug",
@@ -55,6 +66,19 @@
       "displayName": "Single IQ Rx Release (CM4)",
       "inherits": "stm32",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "single-iq-rx", "CPU_CORE": "cm4" }
+    },
+
+    {
+      "name": "teensy41-bringup-debug",
+      "displayName": "Teensy 4.1 Bring-up Debug",
+      "inherits": "teensy41",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "EXAMPLE": "bringup" }
+    },
+    {
+      "name": "teensy41-bringup-release",
+      "displayName": "Teensy 4.1 Bring-up Release",
+      "inherits": "teensy41",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "bringup" }
     },
 
     {
@@ -87,6 +111,8 @@
     { "name": "CM7-single-iq-rx-release", "displayName": "Single IQ Rx Release (CM7)", "configurePreset": "CM7-single-iq-rx-release", "targets": ["example-cm7-single-iq-rx"] },
     { "name": "CM4-single-iq-rx-debug", "displayName": "Single IQ Rx Debug (CM4)", "configurePreset": "CM4-single-iq-rx-debug", "targets": ["example-cm4-single-iq-rx"] },
     { "name": "CM4-single-iq-rx-release", "displayName": "Single IQ Rx Release (CM4)", "configurePreset": "CM4-single-iq-rx-release", "targets": ["example-cm4-single-iq-rx"] },
+    { "name": "teensy41-bringup-debug", "displayName": "Teensy 4.1 Bring-up Debug", "configurePreset": "teensy41-bringup-debug", "targets": ["example-cm7-teensy41-bringup"] },
+    { "name": "teensy41-bringup-release", "displayName": "Teensy 4.1 Bring-up Release", "configurePreset": "teensy41-bringup-release", "targets": ["example-cm7-teensy41-bringup"] },
     { "name": "qt-dual-iq-split-radio-debug", "displayName": "qt-dual-iq-split-radio Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["example-qt-dual-iq-split-radio"] },
     { "name": "qt-dual-iq-split-radio-release", "displayName": "qt-dual-iq-split-radio Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["example-qt-dual-iq-split-radio"] },
     { "name": "rpi-dual-iq-split-radio-debug", "displayName": "rpi-dual-iq-split-radio Debug (RPi)", "configurePreset": "rpi-dual-iq-split-radio-debug", "targets": ["example-rpi-dual-iq-split-radio"] },
@@ -95,6 +121,8 @@
     { "name": "CM7-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM7)", "configurePreset": "CM7-single-iq-rx-release", "targets": ["FLASH_example-cm7-single-iq-rx"] },
     { "name": "CM4-single-iq-rx-debug-flash", "displayName": "Flash Single IQ Rx Debug (CM4)", "configurePreset": "CM4-single-iq-rx-debug", "targets": ["FLASH_example-cm4-single-iq-rx"] },
     { "name": "CM4-single-iq-rx-release-flash", "displayName": "Flash Single IQ Rx Release (CM4)", "configurePreset": "CM4-single-iq-rx-release", "targets": ["FLASH_example-cm4-single-iq-rx"] },
+    { "name": "teensy41-bringup-debug-flash", "displayName": "Flash Teensy 4.1 Bring-up Debug", "configurePreset": "teensy41-bringup-debug", "targets": ["FLASH_example-cm7-teensy41-bringup"] },
+    { "name": "teensy41-bringup-release-flash", "displayName": "Flash Teensy 4.1 Bring-up Release", "configurePreset": "teensy41-bringup-release", "targets": ["FLASH_example-cm7-teensy41-bringup"] },
     { "name": "qt-dual-iq-split-radio-debug-tests", "displayName": "Known-good tests Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests"] },
     { "name": "qt-dual-iq-split-radio-release-tests", "displayName": "Known-good tests Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests"] }
   ],
