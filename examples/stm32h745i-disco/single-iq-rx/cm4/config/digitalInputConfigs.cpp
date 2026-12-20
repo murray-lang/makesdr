@@ -9,7 +9,7 @@ Config::DigitalInput::Fields digitalInputConfig = {
       "none",   // bias
       "both",   // edge
     },
-    false, // debounce
+    true, // debounce
     true,  // activeHigh
     false  // rotaryEncoder
   },

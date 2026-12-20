@@ -32,6 +32,14 @@ add_library(core-teensy41-nxp STATIC
         ${NXP_DIR}/components/uart/fsl_adapter_lpuart.c
         ${NXP_DIR}/components/str/fsl_str.c
         ${NXP_DIR}/components/assert/fsl_assert.c
+        # Audio: SAI + eDMA, SGTL5000 over LPI2C
+        ${NXP_DIR}/drivers/sai/fsl_sai.c
+        ${NXP_DIR}/drivers/edma/fsl_edma.c          # also defines the DMAn_DMAm IRQ handlers
+        ${NXP_DIR}/drivers/dmamux/fsl_dmamux.c
+        ${NXP_DIR}/drivers/lpi2c/fsl_lpi2c.c
+        ${NXP_DIR}/components/i2c/fsl_adapter_lpi2c.c
+        ${NXP_DIR}/components/codec/i2c/fsl_codec_i2c.c
+        ${NXP_DIR}/components/codec/sgtl5000/fsl_sgtl5000.c   # register access + defines only
 )
 
 target_include_directories(core-teensy41-nxp SYSTEM PUBLIC
@@ -47,6 +55,13 @@ target_include_directories(core-teensy41-nxp SYSTEM PUBLIC
         ${NXP_DIR}/components/uart
         ${NXP_DIR}/components/str
         ${NXP_DIR}/components/assert
+        ${NXP_DIR}/drivers/sai
+        ${NXP_DIR}/drivers/edma
+        ${NXP_DIR}/drivers/dmamux
+        ${NXP_DIR}/drivers/lpi2c
+        ${NXP_DIR}/components/i2c
+        ${NXP_DIR}/components/codec/i2c
+        ${NXP_DIR}/components/codec/sgtl5000
 )
 
 target_compile_definitions(core-teensy41-nxp PUBLIC
