@@ -7,6 +7,13 @@ extern "C" {
 
 void BOARD_InitBootPins(void);
 
+/* Audio shield 1 (plugged on): SAI1. MCLK 23, BCLK 21, LRCLK 20, TX data 7, RX data 8. */
+void BOARD_InitSai1Pins(void);
+/* Audio shield 2 (wired): SAI2. MCLK 33, BCLK 4, LRCLK 3, TX data 2, RX data 5. */
+void BOARD_InitSai2Pins(void);
+/* SGTL5000 control: LPI2C1. SCL 19, SDA 18. */
+void BOARD_InitCodecI2cPins(void);
+
 #if defined(__cplusplus)
 }
 #endif
