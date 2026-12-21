@@ -12,6 +12,8 @@
 
 #include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
 
+#include "settings/model/radio/ReceiverSettings.h"
+
 //*****************************************************************************
 // The LVGL front end. Everything here, including the sinks, must be called on
 // the task that runs lv_timer_handler(). Messages are only valid for the
@@ -65,6 +67,8 @@ private:
   void handleVolume(int volume);
   void handleVolumeMute(bool mute);
 
+  void applyAfSettings(const AfSettings& afSettings);
+
   IRadioSettingsUpdater* m_radioUpdater;
   int32_t m_currentIqSampleRate;
   int32_t m_currentNumBins;
@@ -90,6 +94,14 @@ ResultCode
 RadioDisplay::handleRadioSettingsChanged(const RadioSettingsT& state, const RadioSettingsT& changes)
 {
   (void)changes;
+  if (state.hasReceiver()) {
+    ReceiverSettings* receiver = state.receiver();
+    if (receiver->hasAf()) {
+      const AfSettings& afSettings = receiver->af();
+      applyAfSettings(afSettings);
+    }
+  }
+
   using ActiveBandSettings = typename RadioSettingsT::ActiveBandSettings;
   using BandSettings = typename RadioSettingsT::BandSettings;
 

@@ -305,3 +305,14 @@ RadioDisplay::applyMessage(SpectrumMessage* spectrumMessage)
                                 m_currentCentreFrequency, static_cast<uint32_t>(m_currentIqSampleRate));
   return ResultCode::OK;
 }
+
+void
+RadioDisplay::applyAfSettings(const AfSettings& afSettings)
+{
+  if (afSettings.hasVolume()) {
+    int32_t volume = std::min<int32_t>(afSettings.volume()*100.0, 100);
+    m_suppressSubjectHandling = true;
+    lv_subject_set_int(subject_volume, volume);
+    m_suppressSubjectHandling = false;
+  }
+}
