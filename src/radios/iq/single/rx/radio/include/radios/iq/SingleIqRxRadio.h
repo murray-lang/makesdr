@@ -9,7 +9,7 @@
 #include <radios/base/RadioBase.h>
 #include <settings/control/radio/RadioControlT.h>
 #include <thread/Mutex.h>
-#include <settings/model/radio/RadioRequester.h>
+#include <settings/model/radio/RadioCommander.h>
 #include <settings/model/message/MessageSinkT.h>
 
 #ifdef IS_QT
@@ -73,7 +73,7 @@ public:
 
 protected:
   ResultCode processCurrentSettings();
-  ResultCode handleRequest(RadioRequester::Requests cmd);
+  ResultCode handleCommand(const FieldUpdate* update);
   ResultCode sendSettings();
   ResultCode sendModes();
   ResultCode sendBands();

@@ -98,6 +98,18 @@ public:
   [[nodiscard]] bool isRequest() const { return m_descriptor.isRequest(); }
   [[nodiscard]] bool isFinal() const { return m_isFinal; }
 
+  template<typename T>
+  [[nodiscard]] optional<T> valueAs() const
+  {
+    return visit([]<typename V>(const V& v) -> optional<T> {
+      if constexpr (is_arithmetic_v<V>) {
+        return static_cast<T>(v);
+      } else {
+        return {};
+      }
+    }, m_value);
+  }
+
 #ifdef USE_ETL
   void setValue(const NameString& value) { m_value = value; }
   void setValue(const LabelString& value) { m_value = value; }

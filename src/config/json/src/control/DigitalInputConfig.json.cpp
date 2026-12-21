@@ -1,6 +1,7 @@
 #include "config/json/DigitalInputConfig.json.h"
 #include "config/json/GpioInputLinesConfig.json.h"
-#include "config/json/FieldDescriptorConfig.json.h"
+
+#include <cstring>
 
 namespace Config::DigitalInput
 {
@@ -12,17 +13,19 @@ namespace Config::DigitalInput
       Config::GpioInputLines::fromJson(json, reinterpret_cast<Config::GpioInputLines::Fields&>(fields));
     if (result != ResultCode::OK) return result;
 
-    if (json["settingPath"].is<JsonVariantConst>()) {
-      // String path
-#ifdef USE_DOTTED_STRING_PATHS
-      fields.settingPath = json["settingPath"].as<const char*>();
-#else
-      return ResultCode::ERR_CONFIG_DOTTED_STRINGS_NOT_SUPPORTED;
-#endif
-    } else if (json["settingDescriptor"].is<JsonVariantConst>()) {
-      return FieldDescriptor::fromJson(json["settingDescriptor"], fields.settingDescriptor.value());
-    } else {
-      return ResultCode::ERR_CONFIG_MISSING_SETTING_PATH;
+    if (json["relatedEncoderIndex"].is<int>()) {
+      fields.relatedEncoderIndex = static_cast<int8_t>(json["relatedEncoderIndex"].as<int>());
+    }
+
+    if (json["meaning"].is<const char*>()) {
+      const char* meaning = json["meaning"].as<const char*>();
+      if (strcmp(meaning, "value") == 0) {
+        fields.meaning = Meaning::VALUE;
+      } else if (strcmp(meaning, "delta") == 0) {
+        fields.meaning = Meaning::DELTA;
+      } else {
+        return ResultCode::ERR_CONFIG_UNKNOWN_TYPE;
+      }
     }
     return ResultCode::OK;
   }

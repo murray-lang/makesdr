@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ResultCode.h>
-#include <settings/control/sink/PttSink.h>
+#include <settings/control/PttSink.h>
 #include <config/struct/IqReceiverConfig.h>
 #include <iq/base/IqSink.h>
 

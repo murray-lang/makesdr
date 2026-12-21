@@ -2,7 +2,7 @@
 
 #include <ResultCode.h>
 #include <config/struct/SdrConfig.h>
-#include <settings/control/sink/PttSink.h>
+#include <settings/control/PttSink.h>
 
 template<typename RadioSettingsT>
 class IqRxTxBaseT : public PttSink  //: public IqSink, public AudioSink

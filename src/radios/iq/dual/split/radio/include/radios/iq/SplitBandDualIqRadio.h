@@ -10,7 +10,7 @@
 
 #include <thread/Mutex.h>
 
-#include <settings/model/radio/RadioRequester.h>
+#include <settings/model/radio/RadioCommander.h>
 
 #ifdef IS_QT
 #include <transport/qt/QtIqCapableRadioTransportT.h>
@@ -58,7 +58,7 @@ public:
 protected:
   // ResultCode applyFieldUpdate(const FieldUpdate& update, PayloadSource source);
   ResultCode processCurrentSettings();
-  ResultCode handleRequest(RadioRequester::Requests cmd);
+  ResultCode handleRequest(RadioCommander::Requests cmd);
   ResultCode sendCapabilities();
   ResultCode sendSettings();
   ResultCode sendModes();

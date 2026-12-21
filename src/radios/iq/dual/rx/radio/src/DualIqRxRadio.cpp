@@ -92,7 +92,7 @@ DualIqRxRadio::applyMessage(FieldUpdateMessage* updateMessage)
   if (updateMessage != nullptr) {
     FieldUpdate update(*updateMessage);
     if (update.isRequest()) {
-      return handleRequest(static_cast<RadioRequester::Requests>(update.path().at(1)));
+      return handleRequest(static_cast<RadioCommander::Requests>(update.path().at(1)));
     } else {
       return applyFieldUpdate(update);
     }
@@ -174,16 +174,16 @@ DualIqRxRadio::ptt(bool on)
 }
 
 ResultCode
-DualIqRxRadio::handleRequest(RadioRequester::Requests request)
+DualIqRxRadio::handleRequest(RadioCommander::Requests request)
 {
   switch (request) {
-  case RadioRequester::Requests::REQUEST_SETTINGS:
+  case RadioCommander::Requests::CMD_REQUEST_SETTINGS:
     return sendSettings();
-  case RadioRequester::Requests::REQUEST_MODES:
+  case RadioCommander::Requests::CMD_REQUEST_MODES:
     return sendModes();
-  case RadioRequester::Requests::REQUEST_BANDS:
+  case RadioCommander::Requests::CMD_REQUEST_BANDS:
     return sendBands();
-  case RadioRequester::Requests::REQUEST_NONE:
+  case RadioCommander::Requests::CMD_NONE:
     return ResultCode::OK;
   default:
     return ResultCode::ERR_RADIO_REQUEST_NOT_IMPLEMENTED;

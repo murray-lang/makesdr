@@ -4,6 +4,10 @@ project(settings-control-radio)
 
 set(RADIO_CONTROL_SOURCES
         include/settings/control/radio/RadioControlT.h
+        include/settings/control/radio/SettingsControlSinkFactoryT.h
+        include/settings/control/radio/SettingsControlSinkTypesT.h
+        include/settings/control/radio/SettingsControlSourceFactoryT.h
+        include/settings/control/radio/SettingsControlSourceTypesT.h
 )
 
 add_library(settings-control-radio INTERFACE ${RADIO_CONTROL_SOURCES})
@@ -15,14 +19,12 @@ target_include_directories(settings-control-radio INTERFACE
 
 set(RADIO_CONTROL_LIBS
         config-struct
-        settings-control-base
-        settings-control-sink
-        settings-control-source
-        settings-control-factory
+        settings-control
+        settings-control-usb
 )
 
 if (USE_GPIO)
-    set(RADIO_CONTROL_LIBS ${RADIO_CONTROL_LIBS} settings-control-hal-digital)
+    set(RADIO_CONTROL_LIBS ${RADIO_CONTROL_LIBS} settings-control-digital)
     if (FRAMEWORK STREQUAL "linux")
         set(RADIO_CONTROL_LIBS ${RADIO_CONTROL_LIBS} core-linux-gpio)
     endif()

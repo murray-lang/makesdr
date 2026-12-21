@@ -10,7 +10,7 @@
 #include <settings/model/meta/mode/ModeList.h>
 #include <settings/model/radio/CapabilitiesMessage.h>
 #include <settings/model/radio/IRadioSettingsUpdater.h>
-#include <settings/model/radio/RadioRequester.h>
+#include <settings/model/radio/RadioCommander.h>
 #include <settings/model/radio/RadioSettingsMirrorT.h>
 #include <settings/model/radio/RadioSettingsUpdater.h>
 #include <settings/model/radio/RxMeteringMessage.h>
@@ -340,7 +340,7 @@ private:
   RadioSettingsUpdater* m_pUpdater;
   BandCategoryList m_bands;
   ModeList m_modes;
-  RadioRequester m_requester;
+  RadioCommander m_requester;
 
   ISettingsListener* m_pSettingsListener{nullptr};
   IRequestAllListener* m_pRequestAllListener{nullptr};

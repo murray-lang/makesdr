@@ -27,7 +27,7 @@ target_link_libraries(example-rpi-dual-iq-split-radio PUBLIC
 #        Qt6::Gui
 #        Qt6::Widgets
         ui-qt-util
-        settings-control-hal-digital
+        settings-control-digital
 
 #        settings-model-update-util-resolve-many
 #        settings-model-update-radios-dual-split-lookup

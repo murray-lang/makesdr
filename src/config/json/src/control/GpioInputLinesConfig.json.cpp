@@ -11,7 +11,7 @@ namespace Config::GpioInputLines
 
     fields.debounce = json["debounce"].is<JsonVariantConst>() ? json["debounce"].as<bool>() : false;
     fields.activeHigh = json["activeHigh"].is<JsonVariantConst>() ? json["activeHigh"].as<bool>() : true;
-    fields.rotaryEncoder = json["rotaryEncoder"].is<JsonVariantConst>() ? json["rotaryEncoder"].as<bool>() : false;
+    fields.isRotaryEncoder = json["rotaryEncoder"].is<JsonVariantConst>() ? json["rotaryEncoder"].as<bool>() : false;
 
     return ResultCode::OK;
   }

@@ -1,5 +1,5 @@
 #pragma once
-#include "settings/control/sink/SettingsControlSinkT.h"
+#include "settings/control/SettingsControlSinkT.h"
 #include <libwebsockets.h>
 #include <cstdint>
 #include <vector>

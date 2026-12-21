@@ -1,6 +1,6 @@
 #pragma once
 #include <settings/model/radio/RadioSettingsSinkT.h>
-#include <settings/control/sink/PttSink.h>
+#include <settings/control/PttSink.h>
 
 #include "config/struct/RadioConfig.h"
 #include "settings/model/update/FieldUpdateSink.h"

@@ -13,6 +13,6 @@ target_include_directories(radios-iq-base INTERFACE
 )
 target_link_libraries(radios-iq-base INTERFACE
         core-common-iq-base
-        settings-control-sink
+        settings-control
         settings-model-radio-base
 )

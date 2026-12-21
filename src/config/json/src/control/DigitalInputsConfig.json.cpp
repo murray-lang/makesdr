@@ -1,51 +1,23 @@
 #include "config/json/DigitalInputsConfig.json.h"
 #include "config/json/DigitalInputConfig.json.h"
-// #include "config/json/RotaryEncoderConfig.json.h"
+#include "config/json/FieldBindingsConfig.json.h"
 
 namespace Config::DigitalInputs
 {
-  // static ResultCode factory(const TypedJson& json, DigitalInputConfigVariant& variant)
-  // {
-  //   ResultCode result = ResultCode::OK;
-  //   if (json.type == DigitalInput::type) {
-  //     DigitalInput::Fields fields{};
-  //     result = DigitalInput::fromJson(json.config, fields);
-
-  //     if (result == ResultCode::OK) {
-  //       variant = fields;
-  //     }
-  //     return result;
-  //   }
-  //   if (json.type == RotaryEncoder::type) {
-  //     RotaryEncoder::Fields fields{};
-  //     result = RotaryEncoder::fromJson(json.config, fields);
-
-  //     if (result == ResultCode::OK) {
-  //       variant = fields;
-  //     }
-  //     return result;
-  //   }
-  //   return ResultCode::ERR_CONFIG_UNKNOWN_TYPE;
-  // }
-
   ResultCode fromJson(const TypedJson& json, Config::DigitalInputs::Fields& fields)
   {
     fields.type = type;
+    fields.contexts.clear();
     fields.inputs.clear();
 
-    ResultCode result = ResultCode::OK;
-    if (json.config["inputs"]) {
-      for (JsonVariantConst inputJson : json.config["inputs"].as<JsonArrayConst>()) {
-        // TypedJson typedJson;
-        // result = typedJson.fromJson(inputJson);
-
-        // if (result != ResultCode::OK) return result;
-        // DigitalInput::Fields diFields{};
-        // result = DigitalInput::fromJson(typedJson.config, diFields);
-
+    if (json.config["contexts"].is<JsonArrayConst>()) {
+      ResultCode result = FieldBindings::fromJson(json.config["contexts"], fields.contexts);
+      if (result != ResultCode::OK) return result;
+    }
+    if (JsonArrayConst inputs = json.config["inputs"]) {
+      for (JsonVariantConst inputJson : inputs) {
         DigitalInput::Fields diFields{};
-        result = DigitalInput::fromJson(inputJson, diFields);
-
+        ResultCode result = DigitalInput::fromJson(inputJson, diFields);
         if (result != ResultCode::OK) return result;
 
         fields.inputs.emplace_back(diFields);
@@ -53,5 +25,4 @@ namespace Config::DigitalInputs
     }
     return ResultCode::OK;
   }
-
 }
