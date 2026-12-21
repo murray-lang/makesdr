@@ -3,6 +3,7 @@
 #include "ConfigBase.h"
 
 #include "DigitalInputConfig.h"
+#include "FieldBindingsConfig.h"
 #include "CrossPlatformTypes.h"
 
 
@@ -18,9 +19,9 @@ namespace Config::DigitalInputs
 
   struct Fields : Alternative
   {
+    // contexts[c][i] binds inputs[i] while context c is active.
+    FieldBindings::Contexts contexts;
     DigitalInputConfigVector inputs;
   };
 
 }
-
-// using DigitalInputsConfig = Config::DigitalInputs::Fields;

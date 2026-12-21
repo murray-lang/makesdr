@@ -6,11 +6,11 @@
 #include <settings/model/update/FieldUpdateSource.h>
 #include <settings/model//update/ResolveDottedStringFunc.h>
 
-#include <settings/control/sink/PttSink.h>
-#include <settings/control/factory/SettingsControlSinkFactoryT.h>
-#include <settings/control/factory/SettingsControlSourceFactoryT.h>
-#include <settings/control/factory/SettingsControlSinkTypesT.h>
-#include <settings/control/factory/SettingsControlSourceTypesT.h>
+#include <settings/control/PttSink.h>
+#include <settings/control/radio/SettingsControlSinkFactoryT.h>
+#include <settings/control/radio/SettingsControlSourceFactoryT.h>
+#include <settings/control/radio/SettingsControlSinkTypesT.h>
+#include <settings/control/radio/SettingsControlSourceTypesT.h>
 
 #include <config/struct/ControlConfig.h>
 
@@ -133,6 +133,30 @@ public:
   }
 
   void stop() {}
+
+  /**
+   * Switch every source that has binding contexts (see FieldBindingContexts) to the given context.
+   * The context index is global; each source owns its own table. Sources without contexts are skipped.
+   * All sources are switched even if one fails; the last failure is returned.
+   */
+  ResultCode setContext(size_t context)
+  {
+    ResultCode result = ResultCode::OK;
+    for (auto& sourceVar : m_controlSources) {
+      const ResultCode rc = visit([context](auto&& source) -> ResultCode
+      {
+        if constexpr (requires { source.setContext(context); }) {
+          return source.setContext(context);
+        } else {
+          return ResultCode::OK;
+        }
+      }, sourceVar);
+      if (rc != ResultCode::OK) {
+        result = rc;
+      }
+    }
+    return result;
+  }
 
   ResultCode applySettings(RadioSettingsT& settings) override
   {

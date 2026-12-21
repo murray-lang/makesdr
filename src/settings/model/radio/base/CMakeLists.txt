@@ -20,7 +20,7 @@ set(RADIOS_BASE_FILES
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/Mode.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/PipelineId.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioSettingsMirrorT.h
-        ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioRequester.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioCommander.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioSettingsSinkT.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioSettingsSourceT.h
         ${CMAKE_CURRENT_LIST_DIR}/include/settings/model/radio/RadioSettingsUpdater.h

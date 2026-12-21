@@ -36,9 +36,7 @@ target_include_directories(settings-control-websocket PUBLIC
 )
 
 target_link_libraries(settings-control-websocket PUBLIC
-        settings-control-base
-        settings-control-source
-        settings-control-sink
+        settings-control
         websockets
         GnuTLS::GnuTLS
 )

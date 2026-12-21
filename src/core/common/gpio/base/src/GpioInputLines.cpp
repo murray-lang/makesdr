@@ -8,7 +8,7 @@ GpioInputLines::configureLines(const Config::GpioInputLines::Fields& config)
 
   m_debounce = config.debounce;
   m_activeHigh = config.activeHigh;
-  m_rotaryEncoder = config.rotaryEncoder;
+  m_rotaryEncoder = config.isRotaryEncoder;
 
   return ResultCode::OK;
 }

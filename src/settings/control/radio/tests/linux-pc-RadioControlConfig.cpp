@@ -111,13 +111,21 @@ const char radioControlConfigJson[] = R"(
           {
             "type": "digitalInputs",
             "config": {
+              "contexts": [
+                [
+                  { "path": "ptt", "altPath": ""},
+                  { "path": "active_bands.focus_band.focus_pipeline.base.mode_request", "altPath": ""},
+                  { "path": "active_bands.focus_band.band_request", "altPath": ""},
+                  { "path": "active_bands.focus_band.rf.frequency", "altPath": ""},
+                  { "path": "active_bands.focus_band.focus_pipeline.base.rf.frequency", "altPath": ""},
+                ]
+              ],
               "inputs": [
                   {
 					  "lines": [22],
 					  "direction": "input",
 					  "bias": "pull-up",
 					  "debounce": true,
-					  "settingPath": "ptt"
 
                   },
                   {
@@ -126,7 +134,6 @@ const char radioControlConfigJson[] = R"(
 					  "direction": "input",
 					  "bias": "pull-up",
 					  "debounce": false,
-					  "settingPath": "active_bands.focus_band.focus_pipeline.base.mode_request"
 
                   },
                   {
@@ -135,7 +142,6 @@ const char radioControlConfigJson[] = R"(
 					  "direction": "input",
 					  "bias": "pull-up",
 					  "debounce": false,
-					  "settingPath": "active_bands.focus_band.band_request"
 
                   },
                   {
@@ -144,7 +150,6 @@ const char radioControlConfigJson[] = R"(
 					  "direction": "input",
 					  "bias": "pull-up",
 					  "debounce": false,
-					  "settingPath": "active_bands.focus_band.focus_pipeline.base.rf.centre_frequency"
 
                   },
                   {
@@ -153,7 +158,6 @@ const char radioControlConfigJson[] = R"(
 					  "direction": "input",
 					  "bias": "none",
 					  "debounce": false,
-					  "settingPath": "active_bands.focus_band.focus_pipeline.base.rf.vfo"
 
                   }
               ]

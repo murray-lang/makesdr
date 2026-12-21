@@ -62,7 +62,7 @@ else()
     set(USE_FREERTOS ON)
     add_definitions(-DUSE_FREERTOS)
 #    set (USE_DOTTED_STRING_PATHS OFF)
-    set (USE_DOTTED_STRING_PATHS ONS)
+    set (USE_DOTTED_STRING_PATHS ON)
 endif()
 
 if(USE_DOTTED_STRING_PATHS)
@@ -74,7 +74,6 @@ endif()
 
 add_definitions(
         # These lengths are one less than the corresponding string sizes in the proto options file ('\0')
-
         -DMAX_NAME_LENGTH=7
         -DMAX_FIELD_PATH_LENGTH=8
         -DMAX_BAND_LABEL_LENGTH=9
@@ -87,6 +86,8 @@ add_definitions(
 
         -DMAX_GPIO_LINES_PER_DEVICE=4
         -DMAX_DIGITAL_INPUT_HANDLERS=8
+        -DMAX_FIELD_BINDING_SLOTS=8
+        -DMAX_FIELD_BINDING_CONTEXTS=2
         -DMAX_DIGITAL_OUTPUT_HANDLERS=4
         -DMAX_USB_CONTROL_SINKS=1
 

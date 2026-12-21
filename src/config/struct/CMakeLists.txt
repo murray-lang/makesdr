@@ -28,6 +28,7 @@ set(CONFIG_STRUCT_SOURCES
         include/config/struct/SdrConfig.h
         include/config/struct/IqTransmitterConfig.h
         include/config/struct/FieldDescriptorConfig.h
+        include/config/struct/FieldBindingsConfig.h
         include/config/struct/FrequencyRangeConfig.h
         include/config/struct/SoftRockConfig.h
         include/config/struct/TxCapabilitiesConfig.h

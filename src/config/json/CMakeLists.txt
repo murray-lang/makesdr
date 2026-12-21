@@ -26,6 +26,7 @@ set(CONFIG_SOURCES
         include/config/json/SdrConfig.json.h
         include/config/json/IqTransmitterConfig.json.h
         include/config/json/FieldDescriptorConfig.json.h
+        include/config/json/FieldBindingsConfig.json.h
         include/config/json/FrequencyRangeConfig.json.h
         include/config/json/SoftRockConfig.json.h
         include/config/json/TxCapabilitiesConfig.json.h
@@ -59,6 +60,7 @@ set(CONFIG_SOURCES
         src/control/FunCubeConfig.json.cpp
 
         src/control/FieldDescriptorConfig.json.cpp
+        src/control/FieldBindingsConfig.json.cpp
         src/control/SoftRockConfig.json.cpp
         src/control/UsbControlSinksConfig.json.cpp
 

@@ -3,7 +3,7 @@
 #include "RadioSettingsUpdater.h"
 #include <settings/model/message/MessageSinkT.h>
 #include <settings/model/message/PayloadPurpose.h>
-#include "RadioRequester.h"
+#include "RadioCommander.h"
 
 // #include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
 
@@ -72,7 +72,7 @@ public:
 
   ResultCode requestSettings()
   {
-    FieldDescriptor descriptor({ 0, RadioRequester::Requests::REQUEST_SETTINGS});
+    FieldDescriptor descriptor({ 0, RadioCommander::Requests::CMD_REQUEST_SETTINGS});
     return m_updateTransport.applyFieldUpdate(FieldUpdate(descriptor, true, FieldUpdateMeaning::VALUE));
   }
 
