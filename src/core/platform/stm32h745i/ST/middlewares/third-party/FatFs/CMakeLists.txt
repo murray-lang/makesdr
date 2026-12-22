@@ -25,6 +25,7 @@ set(STM32_FATFS_SOURCES
 add_library(core-stm32h745i-fatfs-cm7 STATIC ${STM32_FATFS_SOURCES})
 target_include_directories(core-stm32h745i-fatfs-cm7 PUBLIC
         include
+        include/stm32h745i/fatfs   # Unprefixed "ff.h" for platform-neutral code
 )
 target_link_libraries(core-stm32h745i-fatfs-cm7 PUBLIC
         core-stm32h745i-drivers-hal-cm7
@@ -33,6 +34,7 @@ target_link_libraries(core-stm32h745i-fatfs-cm7 PUBLIC
 add_library(core-stm32h745i-fatfs-cm4 STATIC ${STM32_FATFS_SOURCES})
 target_include_directories(core-stm32h745i-fatfs-cm4 PUBLIC
         include
+        include/stm32h745i/fatfs   # Unprefixed "ff.h" for platform-neutral code
 )
 target_link_libraries(core-stm32h745i-fatfs-cm4 PUBLIC
         core-stm32h745i-drivers-hal-cm4

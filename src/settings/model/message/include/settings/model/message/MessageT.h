@@ -21,6 +21,7 @@ public:
   using Proto = MessagePbType;
   using PayloadProto = PayloadPbType;
   static const int payloadType = static_cast<int>(payloadTypeEnum);
+  static constexpr int maxPayloadSize = _payloadSize; // Largest encoded payload
 
   MessageT() : m_payload{0}
   {

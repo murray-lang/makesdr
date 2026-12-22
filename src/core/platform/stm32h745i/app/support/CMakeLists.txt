@@ -6,12 +6,10 @@ set(LOCAL_INCLUDE_DIR include/stm32h745i/app/support)
 
 set(STM32_SUPPORT_CM7_SOURCES
         ${LOCAL_INCLUDE_DIR}/fatfs_wrapper.h
-        ${LOCAL_INCLUDE_DIR}/mmc_diskio.h
         ${LOCAL_INCLUDE_DIR}/safe_printf.h
         ${LOCAL_INCLUDE_DIR}/usb_manager.h
 
         src/fatfs_wrapper.c
-        src/mmc_diskio.c
         src/usb_manager.c
 )
 
@@ -38,13 +36,13 @@ if(CPU_CORE STREQUAL "cm7")
             core-stm32h745i-cm7-tinyusb-device
             core-stm32h745i-fatfs-cm7
             core-stm32h745i-hsem-cm7
+            core-stm32h745i-storage-cm7
     )
 elseif(CPU_CORE STREQUAL "cm4")
     add_library(core-stm32h745i-app-support-cm4 STATIC ${STM32_SUPPORT_CM4_SOURCES})
 
     target_compile_definitions(core-stm32h745i-app-support-cm4 PUBLIC
             CORE_CM4
-            DISABLE_MMC_INIT # CM7 is responsible for MMC init.
     )
 
     target_include_directories(core-stm32h745i-app-support-cm4 PUBLIC

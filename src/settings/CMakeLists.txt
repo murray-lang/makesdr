@@ -4,4 +4,5 @@ project(settings)
 
 add_subdirectory(control)
 add_subdirectory(model)
+add_subdirectory(persist)
 

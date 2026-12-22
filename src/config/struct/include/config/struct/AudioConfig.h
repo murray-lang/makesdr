@@ -2,12 +2,6 @@
 #include "ConfigBase.h"
 #include <cstdint>
 
-#ifdef USE_ETL
-#include <etl/string.h>
-#else
-#include <string>
-#endif
-
 #define SHORT_STRING_LENGTH_INCL_0 8
 #define LONG_STRING_LENGTH_INCL_0 16
 
@@ -15,13 +9,8 @@ namespace Config::Audio
 {
   static constexpr auto type = "audio";
 
-#ifdef USE_ETL
-  using ShortString = etl::string<SHORT_STRING_LENGTH_INCL_0>;
-  using LongString = etl::string<LONG_STRING_LENGTH_INCL_0>;
-#else
-  using ShortString = std::string;
-  using LongString = std::string;
-#endif
+  using ShortString = String<SHORT_STRING_LENGTH_INCL_0>;
+  using LongString = String<LONG_STRING_LENGTH_INCL_0>;
 
   struct Fields : Alternative
   {

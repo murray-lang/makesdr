@@ -18,7 +18,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h745i/fatfs/ff_gen_drv.h"
-#include "stm32h745i/app/support/mmc_diskio.h"
+#include "stm32h745i/storage/mmc_diskio.h"
 #include "stm32h745i/hw_semaphore.h"
 
 #ifdef CORE_CM7
@@ -60,14 +60,27 @@
 #define ENABLE_DMA_CACHE_MAINTENANCE  1
 
 /*
- * CM4 runs at 200MHz (half of CM7's 400MHz) and cannot service the SDMMC FIFO
- * fast enough in polling mode at full speed, causing RX_OVERRUN/TX_UNDERRUN errors.
+ * The BSP reads and writes blocks by polling: the CPU empties/fills the SDMMC
+ * FIFO itself. Without hardware flow control, any interrupt (DSP, USB, ...)
+ * that delays the CPU long enough overruns or underruns the FIFO
+ * (SDMMC_ERROR_RX_OVERRUN / TX_UNDERRUN). The BSP worked around that with a
+ * slower clock (ClockDiv 8), which only narrows the window. With hardware flow
+ * control the SDMMC stops the card clock while the FIFO is full (read) or
+ * empty (write), so the CPU can be interrupted for any length of time.
  *
- * Define LIMIT_FATFS_CLOCK_FOR_CM4 in your build configuration (CMakeLists.txt)
- * to slow down the SDMMC clock (ClockDiv = 32 instead of 8) when CM4 needs
- * FatFs access. Both cores will use the slower clock.
+ * This overrides the BSP's weak MX_MMC_SD_Init(); otherwise identical to it.
  */
-// #define LIMIT_FATFS_CLOCK_FOR_CM4  1  /* Define in CMakeLists.txt instead */
+HAL_StatusTypeDef MX_MMC_SD_Init(MMC_HandleTypeDef *hmmc)
+{
+  hmmc->Instance                 = SDMMC1;
+  hmmc->Init.ClockDiv            = 8;
+  hmmc->Init.ClockPowerSave      = SDMMC_CLOCK_POWER_SAVE_DISABLE;
+  hmmc->Init.ClockEdge           = SDMMC_CLOCK_EDGE_RISING;
+  hmmc->Init.HardwareFlowControl = SDMMC_HARDWARE_FLOW_CONTROL_ENABLE;
+  hmmc->Init.BusWide             = SDMMC_BUS_WIDE_8B;
+
+  return (HAL_MMC_Init(hmmc) == HAL_OK) ? HAL_OK : HAL_ERROR;
+}
 
 /* Private variables ---------------------------------------------------------*/
 /* Disk status */

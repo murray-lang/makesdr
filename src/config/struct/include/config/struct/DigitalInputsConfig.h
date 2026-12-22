@@ -11,11 +11,7 @@ namespace Config::DigitalInputs
 {
   static constexpr auto type = "digitalinputs";
 
-#ifdef USE_ETL
-  using DigitalInputConfigVector  = etl::vector<DigitalInput::Fields, MAX_DIGITAL_INPUT_HANDLERS>;
-#else
-  using DigitalInputConfigVector  = std::vector<DigitalInput::Fields>;
-#endif
+  using DigitalInputConfigVector = Vector<DigitalInput::Fields, MAX_DIGITAL_INPUT_HANDLERS>;
 
   struct Fields : Alternative
   {

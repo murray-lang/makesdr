@@ -123,7 +123,7 @@ public:
 
   ResultCode setAllFieldsPresence(bool present)
   {
-    return m_traverser.setAllFieldsPresence(present, true); // true to ignore first (capabilities)
+    return m_traverser.setAllFieldsPresence(present); // true to ignore first (capabilities)
   }
 
   ResultCode updateField(const FieldPath &path, const FieldUpdateVariant &value)

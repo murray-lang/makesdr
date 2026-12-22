@@ -11,6 +11,7 @@ set(CONFIG_STRUCT_SOURCES
         include/config/struct/IqIoConfig.h
         include/config/struct/SaiAudioConfig.h
         include/config/struct/ConfigBase.h
+        include/config/struct/ConstString.h
         include/config/struct/BandSelectorConfig.h
         include/config/struct/CapabilitiesConfig.h
         include/config/struct/DigitalInputsConfig.h

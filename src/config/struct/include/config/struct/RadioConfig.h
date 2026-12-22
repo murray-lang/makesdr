@@ -12,7 +12,7 @@ namespace Config::Radio
   {
     Capabilities::Fields capabilities;
     Control::Fields control;
-    optional<Sdr::Fields> sdr;
-    optional<Ui::Fields> ui;
+    Optional<Sdr::Fields> sdr;
+    Optional<Ui::Fields> ui;
   };
 }

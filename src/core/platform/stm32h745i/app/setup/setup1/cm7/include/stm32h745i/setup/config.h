@@ -10,7 +10,7 @@
 #include "stm32h745i/drivers/hal/stm32h7xx_hal.h"
 #include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
 #include "stm32h745i/fatfs/ff_gen_drv.h"
-#include "stm32h745i/app/support/mmc_diskio.h"
+#include "stm32h745i/storage/mmc_diskio.h"
 
 
 /* Exported types ------------------------------------------------------------*/

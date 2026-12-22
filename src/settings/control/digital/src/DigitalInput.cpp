@@ -56,7 +56,12 @@ DigitalInput::configure(const Config::DigitalInput::Fields& config)
   if (rc != ResultCode::OK) return rc;
   setEdge(Edge::BOTH);
 
-  m_relatedEncoderIndex = config.relatedEncoderIndex;
+  // Copy the value, not the optional: config's Optional isn't always this optional type.
+  if (config.relatedEncoderIndex.has_value()) {
+    m_relatedEncoderIndex = config.relatedEncoderIndex.value();
+  } else {
+    m_relatedEncoderIndex.reset();
+  }
   m_meaning = config.meaning.value_or(Meaning::VALUE);
   return ResultCode::OK;
 }

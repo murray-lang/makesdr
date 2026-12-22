@@ -19,15 +19,25 @@ set(SINGLE_IQ_RX_SOURCES
 #        ${CMAKE_CURRENT_LIST_DIR}/audio/audioLoopbackTask.cpp
 #        ${CMAKE_CURRENT_LIST_DIR}/audio/audioLoopbackTask.h
 
-        ${CMAKE_CURRENT_LIST_DIR}/config/digitalInputConfigs.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/config/digitalInputConfigs.h
-        ${CMAKE_CURRENT_LIST_DIR}/config/radioConfig.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/config/radioConfig.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/config/radioConfig.h
         ${CMAKE_CURRENT_LIST_DIR}/main.cpp
 #        ${CMAKE_CURRENT_LIST_DIR}/IqSink/MyIqSink.h
 #        ${CMAKE_CURRENT_LIST_DIR}/IqSink/MyIqSink.cpp
 
 )
+
+# The radio config: a constexpr object in flash, or built at runtime (see config/radioConfig.h).
+if(CONFIG_IS_CONSTEXPR)
+    list(APPEND SINGLE_IQ_RX_SOURCES
+            ${CMAKE_CURRENT_LIST_DIR}/config/radioConfigConstexpr.cpp
+    )
+else()
+    list(APPEND SINGLE_IQ_RX_SOURCES
+            ${CMAKE_CURRENT_LIST_DIR}/config/digitalInputConfigs.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/config/digitalInputConfigs.h
+            ${CMAKE_CURRENT_LIST_DIR}/config/radioConfig.cpp
+    )
+endif()
 
 add_executable(example-cm4-single-iq-rx
         ${SINGLE_IQ_RX_SOURCES}
@@ -41,6 +51,8 @@ target_link_libraries(example-cm4-single-iq-rx PUBLIC
         -T${LD_FILE_CM4}
         config-struct
         core-stm32h745i-setup-setup3-cm4
+        core-common-storage-fatfs
+        settings-persist
         radios-iq-single-rx
         core-stm32h745i-cm4-tinyusb-host
         radios-iq-single-rx-tests-settings

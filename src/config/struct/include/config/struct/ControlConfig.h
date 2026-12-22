@@ -51,17 +51,8 @@ namespace Config::Control
 #endif
 
 
-#ifdef USE_ETL
-  using SinkVector = etl::vector<SinkConfigVariant, MAX_CONTROL_SINKS>;
-  using SourceVector = etl::vector<SourceConfigVariant, MAX_CONTROL_SOURCES>;
-#else
-  // using SinkVariant = SinkVariantT<std::variant>;
-  // using SourceVariant = SourceVariantT<std::variant>;
-  // using OptionalSinkVariant = std::optional<SinkVariant>;
-  // using OptionalSourceVariant = std::optional<SourceVariant>;
-  using SinkVector = std::vector<SinkConfigVariant>;
-  using SourceVector = std::vector<SourceConfigVariant>;
-#endif
+  using SinkVector = Vector<SinkConfigVariant, MAX_CONTROL_SINKS>;
+  using SourceVector = Vector<SourceConfigVariant, MAX_CONTROL_SOURCES>;
 
   struct Fields
   {

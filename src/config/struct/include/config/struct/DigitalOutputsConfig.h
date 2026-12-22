@@ -10,23 +10,13 @@
 #include "DigitalOutputConfig.h"
 #include "BandSelectorConfig.h"
 
-#ifdef USE_ETL
-#include <etl/vector.h>
-#else
-#include <vector>
-#endif
-
 namespace Config::DigitalOutputs
 {
   static constexpr auto type = "digitaloutputs";
 
   using DigitalOutputConfigVariant = variant<DigitalOutput::Fields, BandSelector::Fields>;
 
-#ifdef USE_ETL
-  using DigitalOutputConfigVector  = etl::vector<DigitalOutputConfigVariant, MAX_DIGITAL_OUTPUT_HANDLERS>;
-#else
-  using DigitalOutputConfigVector  = std::vector<DigitalOutputConfigVariant>;
-#endif
+  using DigitalOutputConfigVector = Vector<DigitalOutputConfigVariant, MAX_DIGITAL_OUTPUT_HANDLERS>;
 
   struct Fields : Alternative
   {
