@@ -1,14 +1,12 @@
 #include "config/json/UiConfig.json.h"
+#include "config/json/JsonReader.h"
 
 namespace Config::Ui
 {
   ResultCode fromJson(JsonVariantConst json, Fields& fields)
   {
-    if (json["face"].is<JsonVariantConst>()) {
-      fields.face = json["face"].as<const char *>();
-    } else {
-      fields.face = "default";
-    }
-    return ResultCode::OK;
+    Json::Reader in(json);
+    in.optional("face", fields.face, "default");
+    return in.result();
   }
 }

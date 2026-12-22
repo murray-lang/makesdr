@@ -1,6 +1,7 @@
 #pragma once
 #include <ArduinoJson.h>
 #include "ResultCode.h"
+#include "JsonReader.h"
 #include <algorithm>
 
 #ifdef USE_ETL
@@ -46,8 +47,10 @@ using TypeString = etl::string<MAX_TYPE_LENGTH_INCL_0>;
 
     ResultCode fromJson(JsonVariantConst json)
     {
-      if (json["type"].is<JsonVariantConst>()) {
-        type = json["type"].as<const char *>();
+      const JsonVariantConst typeJson = json["type"];
+      if (Json::present(typeJson)) {
+        ResultCode rc = Json::read(typeJson, type);
+        if (rc != ResultCode::OK) return rc;
         // Convert to all lower case for consistency.
         // The config JSON can have any case for readability, but internally they should be all lower.
 #ifdef USE_ETL
@@ -59,8 +62,9 @@ using TypeString = etl::string<MAX_TYPE_LENGTH_INCL_0>;
       } else {
         return ResultCode::ERR_CONFIG_MISSING_TYPE;
       }
-      if (json["config"].is<JsonVariantConst>()) {
-        config.set(json["config"]);
+      const JsonVariantConst configJson = json["config"];
+      if (Json::present(configJson)) {
+        config.set(configJson);
       } else {
         return ResultCode::ERR_CONFIG_MISSING_CONFIG_FOR_TYPE;
       }

@@ -1,14 +1,12 @@
 #include "config/json/IqCapabilitiesConfig.json.h"
+#include "config/json/JsonReader.h"
 
 namespace Config::IqCapabilities
 {
   ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
   {
-    if (json["dualPipeline"].is<JsonVariantConst>()) {
-      fields.dualPipeline = json["dualPipeline"].as<bool>();
-    } else {
-      fields.dualPipeline = false;
-    }
-    return ResultCode::OK;
+    Json::Reader in(json);
+    in.optional("dualPipeline", fields.dualPipeline, false);
+    return in.result();
   }
 }

@@ -1,5 +1,6 @@
 #include "config/json/IqIoConfig.json.h"
 #include "config/json/TypedJson.h"
+#include "config/json/JsonReader.h"
 #include "config/json/AudioConfig.json.h"
 #include "config/json/AudioIqSourceConfig.json.h"
 #include "config/json/AudioSignalIqSourceConfig.json.h"
@@ -54,18 +55,20 @@ namespace Config::IqIo
 
   ResultCode fromJson(JsonVariantConst json, Fields& fields)
   {
-    if (!json["iqSource"].is<JsonVariantConst>()) return ResultCode::ERR_CONFIG_MISSING_IQ_SOURCE;
-    if (!json["audioOutput"].is<JsonVariantConst>()) return ResultCode::ERR_CONFIG_MISSING_AUDIO_OUTPUT;
+    const JsonVariantConst iqSource = json["iqSource"];
+    if (!Json::present(iqSource)) return ResultCode::ERR_CONFIG_MISSING_IQ_SOURCE;
+    const JsonVariantConst audioOutput = json["audioOutput"];
+    if (!Json::present(audioOutput)) return ResultCode::ERR_CONFIG_MISSING_AUDIO_OUTPUT;
 
     TypedJson taggedSourceJson;
-    ResultCode result = taggedSourceJson.fromJson(json["iqSource"]);
+    ResultCode result = taggedSourceJson.fromJson(iqSource);
     if (result != ResultCode::OK) return result;
 
     result = sourceFactory(taggedSourceJson, fields.iqSource);
     if (result != ResultCode::OK) return result;
 
     TypedJson taggedOutputJson;
-    result = taggedOutputJson.fromJson(json["audioOutput"]);
+    result = taggedOutputJson.fromJson(audioOutput);
     if (result != ResultCode::OK) return result;
 
     return outputFactory(taggedOutputJson, fields.audioOutput);

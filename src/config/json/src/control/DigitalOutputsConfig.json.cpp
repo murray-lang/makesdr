@@ -35,20 +35,18 @@ namespace Config::DigitalOutputs
     fields.outputs.clear();
 
     ResultCode result = ResultCode::OK;
-    if (json["outputs"].is<JsonVariantConst>()) {
-      for (JsonVariantConst inputJson : json["outputs"].as<JsonArrayConst>()) {
-        TypedJson typedJson;
-        result = typedJson.fromJson(inputJson);
+    for (JsonVariantConst inputJson : json["outputs"].as<JsonArrayConst>()) {
+      TypedJson typedJson;
+      result = typedJson.fromJson(inputJson);
 
-        if (result != ResultCode::OK) return result;
+      if (result != ResultCode::OK) return result;
 
-        DigitalOutputConfigVariant inputOpt;
-        result = factory(typedJson, inputOpt);
+      DigitalOutputConfigVariant inputOpt;
+      result = factory(typedJson, inputOpt);
 
-        if (result != ResultCode::OK) return result;
+      if (result != ResultCode::OK) return result;
 
-        fields.outputs.emplace_back(inputOpt);
-      }
+      fields.outputs.emplace_back(inputOpt);
     }
     return ResultCode::OK;
   }

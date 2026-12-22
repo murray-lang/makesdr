@@ -59,35 +59,31 @@ namespace Config::Control
     fields.sources.clear();
 
     ResultCode result = ResultCode::OK;
-    if (json["sinks"].is<JsonVariantConst>()) {
-      for (JsonVariantConst sinkJson : json["sinks"].as<JsonArrayConst>()) {
-        TypedJson taggedJson;
-        result = taggedJson.fromJson(sinkJson);
+    for (JsonVariantConst sinkJson : json["sinks"].as<JsonArrayConst>()) {
+      TypedJson taggedJson;
+      result = taggedJson.fromJson(sinkJson);
 
-        if (result != ResultCode::OK) return result;
+      if (result != ResultCode::OK) return result;
 
-        SinkConfigVariant sink;
-        result = SinkFactory(taggedJson, sink);
+      SinkConfigVariant sink;
+      result = SinkFactory(taggedJson, sink);
 
-        if (result != ResultCode::OK) return result;
+      if (result != ResultCode::OK) return result;
 
-        fields.sinks.emplace_back(sink);
-      }
+      fields.sinks.emplace_back(sink);
     }
-    if (json["sources"].is<JsonVariantConst>()) {
-      for (JsonVariantConst sourceJson : json["sources"].as<JsonArrayConst>()) {
-        TypedJson taggedJson;
-        result = taggedJson.fromJson(sourceJson);
+    for (JsonVariantConst sourceJson : json["sources"].as<JsonArrayConst>()) {
+      TypedJson taggedJson;
+      result = taggedJson.fromJson(sourceJson);
 
-        if (result != ResultCode::OK) return result;
+      if (result != ResultCode::OK) return result;
 
-        SourceConfigVariant source;
-        result = SourceFactory(taggedJson, source);
+      SourceConfigVariant source;
+      result = SourceFactory(taggedJson, source);
 
-        if (result != ResultCode::OK) return result;
+      if (result != ResultCode::OK) return result;
 
-        fields.sources.emplace_back(source);
-      }
+      fields.sources.emplace_back(source);
     }
     return ResultCode::OK;
   }

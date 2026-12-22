@@ -1,4 +1,5 @@
 #include "config/json/FieldDescriptorConfig.json.h"
+#include "config/json/JsonReader.h"
 
 #include <ResultCode.h>
 
@@ -6,9 +7,8 @@ namespace Config::FieldDescriptor
 {
   ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
   {
-    const auto arr = json["tags"].as<JsonArrayConst>();
     FieldPathTags tags;
-    for (JsonVariantConst v : arr) {
+    for (JsonVariantConst v : json["tags"].as<JsonArrayConst>()) {
       if (v.is<uint32_t>()) {
         tags.push_back(v.as<uint32_t>());
       } else {
@@ -16,9 +16,10 @@ namespace Config::FieldDescriptor
       }
     }
     fields.tags = tags;
-    fields.isIndirect = json["isIndirect"].is<JsonVariantConst>() ? json["isIndirect"].as<bool>() : false;
-    fields.needsAutoComplete = json["needsAutoComplete"].is<JsonVariantConst>() ? json["needsAutoComplete"].as<bool>() : false;
 
-    return ResultCode::OK;
+    Json::Reader in(json);
+    in.optional("isIndirect", fields.isIndirect, false);
+    in.optional("needsAutoComplete", fields.needsAutoComplete, false);
+    return in.result();
   }
 }

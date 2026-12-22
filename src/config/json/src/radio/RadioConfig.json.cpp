@@ -3,43 +3,19 @@
 #include "config/json/ControlConfig.json.h"
 #include "config/json/SdrConfig.json.h"
 #include "config/json/UiConfig.json.h"
-
-
+#include "config/json/JsonReader.h"
 
 namespace Config::Radio
 {
-ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
-{
-  ResultCode result = ResultCode::OK;
-  if (json[Capabilities::type].is<JsonVariantConst>()) {
-    result = Capabilities::fromJson(json[Capabilities::type], fields.capabilities);
-  } else {
-    return ResultCode::ERR_CONFIG_MISSING_CAPABILITIES;
+  ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
+  {
+    Json::Reader in(json);
+    in.required(Capabilities::type, fields.capabilities, ResultCode::ERR_CONFIG_MISSING_CAPABILITIES);
+    in.optional(Control::type, fields.control);
+    in.optional(Sdr::type, fields.sdr);
+    in.optional(Ui::type, fields.ui);
+    return in.result();
   }
-  if (result != ResultCode::OK) return result;
-
-  if (json[Control::type].is<JsonVariantConst>()) {
-    // TypedJson controlJson;
-    // result = controlJson.fromJson(json[Control::type]);
-    //
-    // if (result == ResultCode::OK) {
-      result = Control::fromJson(json[Control::type], fields.control);
-    // }
-  }
-  if (result != ResultCode::OK) return result;
-
-  if (json[Sdr::type].is<JsonVariantConst>()) {
-    fields.sdr.emplace<Config::Sdr::Fields>({});
-    result = Sdr::fromJson(json[Sdr::type], *fields.sdr);
-  }
-  if (result != ResultCode::OK) return result;
-
-  if (json[Ui::type].is<JsonVariantConst>()) {
-    fields.ui.emplace<Config::Ui::Fields>({});
-    result = Ui::fromJson(json[Ui::type], *fields.ui);
-  }
-  return result;
-}
 }
 
 // inline Config::Radio::Fields tempConfig {
