@@ -76,6 +76,9 @@ protected:
   optional<int8_t> m_relatedEncoderIndex;
   DigitalInput* m_pModifierTarget{nullptr}; // Press switch -> its encoder
 
+  // Button state as last seen; repeated identical events (e.g. from a glitch) are ignored
+  bool m_pressed{false};
+
   // Encoder state, driven by its press switch
   bool m_modifierHeld{false};
   bool m_turnedWhileHeld{false};

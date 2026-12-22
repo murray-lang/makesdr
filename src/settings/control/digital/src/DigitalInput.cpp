@@ -39,6 +39,7 @@ DigitalInput::operator=(DigitalInput&& rhs)  noexcept
     m_meaning = rhs.m_meaning;
     m_relatedEncoderIndex = rhs.m_relatedEncoderIndex;
     m_pModifierTarget = nullptr;
+    m_pressed = false;
     m_modifierHeld = false;
     m_turnedWhileHeld = false;
 
@@ -106,6 +107,9 @@ DigitalInput::handleEncoderEvent(int32_t delta)
 void
 DigitalInput::handleButtonEvent(bool pressed)
 {
+  if (pressed == m_pressed) return; // No change: not a press or a release
+  m_pressed = pressed;
+
   if (m_pModifierTarget) {
     // Encoder press switch: modifier while held; a press without a turn counts as a press of its own,
     // reported on release because only then do we know it wasn't used as a modifier.

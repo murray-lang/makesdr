@@ -24,6 +24,9 @@ GpioLineDebouncer::operator=(const GpioLineDebouncer& other)
     m_debouncePeriod = other.m_debouncePeriod;
     m_debounceStartTicks = other.m_debounceStartTicks;
     m_reader = other.m_reader;
+    m_settling = other.m_settling;
+    m_lastEdge = other.m_lastEdge;
+    m_lastReported = other.m_lastReported;
   }
   return *this;
 }
@@ -36,6 +39,9 @@ GpioLineDebouncer::operator=(GpioLineDebouncer&& other) noexcept
   m_debouncePeriod = other.m_debouncePeriod;
   m_debounceStartTicks = other.m_debounceStartTicks;
   m_reader = other.m_reader;
+  m_settling = other.m_settling;
+  m_lastEdge = other.m_lastEdge;
+  m_lastReported = other.m_lastReported;
   return *this;
 }
 
@@ -67,10 +73,42 @@ GpioLineDebouncer::getEvent(GpioLineEvent* event)
   event->value = getCurrentValue();
 }
 
+bool
+GpioLineDebouncer::noteEdge(Timestamp timestamp)
+{
+  m_lastEdge = timestamp;
+  const bool started = !m_settling;
+  m_settling = true;
+  return started;
+}
+
+bool
+GpioLineDebouncer::checkSettled(Timestamp now)
+{
+  if (!m_settling) return false;
+  if (static_cast<Timestamp>(now - m_lastEdge) < m_debouncePeriod) return false; // wrap-safe
+  m_settling = false;
+  return true;
+}
+
+bool
+GpioLineDebouncer::takeChangedEvent(GpioLineEvent* event)
+{
+  const GpioLineValue value = getCurrentValue();
+  if (value == m_lastReported) return false; // Bounce burst with no net change
+  m_lastReported = value;
+  event->mask = m_lines;
+  event->changed = true;
+  event->timestamp = now();
+  event->value = value;
+  return true;
+}
+
 GpioLineValue
 GpioLineDebouncer::getCurrentValue() const
 {
   GpioLineValue rawValue;
   m_reader(m_lines, &rawValue);
-  return rawValue ? m_activeHigh ? 1 : 0 : 0;
+  // Active level -> 1, inactive -> 0, for both polarities
+  return ((rawValue != 0) == m_activeHigh) ? 1 : 0;
 }
