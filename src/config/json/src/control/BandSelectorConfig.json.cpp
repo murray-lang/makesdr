@@ -1,6 +1,7 @@
 #include "config/json/BandSelectorConfig.json.h"
 #include "config/json/DigitalOutputConfig.json.h"
 #include "config/json/BandSelectorBandsConfig.json.h"
+#include "config/json/JsonReader.h"
 
 namespace Config::BandSelector
 {
@@ -10,18 +11,10 @@ namespace Config::BandSelector
     fields.type = type; // Override what was set above
     if (result != ResultCode::OK) return result;
 
-    if (!json["defaultOut"]) return ResultCode::ERR_CONFIG_BAND_SELECTOR_MISSING_DEFAULT_OUT;
-    if (!json["bands"]) return ResultCode::ERR_CONFIG_BAND_SELECTOR_MISSING_BANDS;
-    auto bandsJson = json["bands"].as<JsonArrayConst>();
-    if (bandsJson.size() == 0) return ResultCode::ERR_CONFIG_BAND_SELECTOR_MISSING_BANDS;
-
-    fields.defaultOut = json["defaultOut"].as<uint32_t>();
-
-    for (JsonVariantConst band : bandsJson) {
-      Band::Fields bandFields{};
-      Band::fromJson(band, bandFields);
-      fields.bands.emplace_back(bandFields);
-    }
-    return ResultCode::OK;
+    Json::Reader in(json);
+    in.required("defaultOut", fields.defaultOut, ResultCode::ERR_CONFIG_BAND_SELECTOR_MISSING_DEFAULT_OUT);
+    in.required("bands", fields.bands, ResultCode::ERR_CONFIG_BAND_SELECTOR_MISSING_BANDS);
+    if (in.ok() && fields.bands.empty()) return ResultCode::ERR_CONFIG_BAND_SELECTOR_MISSING_BANDS;
+    return in.result();
   }
 }

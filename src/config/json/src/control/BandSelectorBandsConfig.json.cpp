@@ -1,24 +1,14 @@
 #include "config/json/BandSelectorBandsConfig.json.h"
+#include "config/json/JsonReader.h"
 
 namespace Config::BandSelector::Band
 {
   ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
   {
-    if (json["fromFrequency"].is<JsonVariantConst>()) {
-      fields.fromFrequency = json["fromFrequency"];
-    } else {
-      return ResultCode::ERR_CONFIG_BAND_MISSING_FROM_FREQUENCY;
-    }
-    if (json["toFrequency"].is<JsonVariantConst>()) {
-      fields.toFrequency = json["toFrequency"];
-    } else {
-      return ResultCode::ERR_CONFIG_BAND_MISSING_TO_FREQUENCY;
-    }
-    if (json["outValue"].is<JsonVariantConst>()) {
-      fields.outValue = json["outValue"];
-    } else {
-      return ResultCode::ERR_CONFIG_BAND_MISSING_OUT_VALUE;
-    }
-    return ResultCode::OK;
+    Json::Reader in(json);
+    in.required("fromFrequency", fields.fromFrequency, ResultCode::ERR_CONFIG_BAND_MISSING_FROM_FREQUENCY);
+    in.required("toFrequency", fields.toFrequency, ResultCode::ERR_CONFIG_BAND_MISSING_TO_FREQUENCY);
+    in.required("outValue", fields.outValue, ResultCode::ERR_CONFIG_BAND_MISSING_OUT_VALUE);
+    return in.result();
   }
 }

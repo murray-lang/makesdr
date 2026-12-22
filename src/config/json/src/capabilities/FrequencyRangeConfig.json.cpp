@@ -1,19 +1,13 @@
 #include "config/json/FrequencyRangeConfig.json.h"
+#include "config/json/JsonReader.h"
 
 namespace Config::FrequencyRange
 {
   ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
   {
-    if (json["min"].is<JsonVariantConst>()) {
-      fields.min = json["min"].as<int64_t>();
-    } else {
-      fields.min = 0;
-    }
-    if (json["max"].is<JsonVariantConst>()) {
-      fields.max = json["max"].as<int64_t>();
-    } else {
-      fields.max = 0;
-    }
-    return ResultCode::OK;
+    Json::Reader in(json);
+    in.optional("min", fields.min, 0);
+    in.optional("max", fields.max, 0);
+    return in.result();
   }
 }

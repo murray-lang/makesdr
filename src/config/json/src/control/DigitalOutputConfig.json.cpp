@@ -1,29 +1,28 @@
 #include "config/json/DigitalOutputConfig.json.h"
 #include "config/json/GpioLinesConfig.json.h"
 #include "config/json/FieldDescriptorConfig.json.h"
-
+#include "config/json/JsonReader.h"
 
 namespace Config::DigitalOutput
 {
   ResultCode fromJson(const JsonVariantConst& json, Fields& fields)
   {
     fields.type = type;
-    ResultCode result =
-      GpioLines::fromJson(json, static_cast<Config::GpioLines::Fields&>(fields));
+    ResultCode result = GpioLines::fromJson(json, fields);
     if (result != ResultCode::OK) return result;
 
-    if (json["settingPath"].is<JsonVariantConst>()) {
-      // String path
+    const JsonVariantConst settingPath = json["settingPath"];
+    if (Json::present(settingPath)) {
 #ifdef USE_DOTTED_STRING_PATHS
-      fields.settingPath = json["settingPath"].as<const char*>();
+      return Json::read(settingPath, fields.settingPath);
 #else
       return ResultCode::ERR_CONFIG_DOTTED_STRINGS_NOT_SUPPORTED;
 #endif
-    } else if (json["settingDescriptor"].is<JsonVariantConst>()) {
-      return FieldDescriptor::fromJson(json["settingDescriptor"], fields.settingDescriptor.value());
-    } else {
-      return ResultCode::ERR_CONFIG_MISSING_SETTING_PATH;
     }
-    return ResultCode::OK;
+    const JsonVariantConst settingDescriptor = json["settingDescriptor"];
+    if (Json::present(settingDescriptor)) {
+      return Json::read(settingDescriptor, fields.settingDescriptor);
+    }
+    return ResultCode::ERR_CONFIG_MISSING_SETTING_PATH;
   }
 }

@@ -10,8 +10,8 @@ namespace Config::DigitalInputs
     fields.contexts.clear();
     fields.inputs.clear();
 
-    if (json.config["contexts"].is<JsonArrayConst>()) {
-      ResultCode result = FieldBindings::fromJson(json.config["contexts"], fields.contexts);
+    if (JsonArrayConst contexts = json.config["contexts"]) {
+      ResultCode result = FieldBindings::fromJson(contexts, fields.contexts);
       if (result != ResultCode::OK) return result;
     }
     if (JsonArrayConst inputs = json.config["inputs"]) {

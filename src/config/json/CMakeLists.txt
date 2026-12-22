@@ -20,6 +20,7 @@ set(CONFIG_SOURCES
         include/config/json/GpioLinesConfig.json.h
         include/config/json/IqCapabilitiesConfig.json.h
         include/config/json/IqIoConfig.json.h
+        include/config/json/JsonReader.h
         include/config/json/SaiAudioConfig.json.h
         include/config/json/RadioConfig.json.h
         include/config/json/IqReceiverConfig.json.h

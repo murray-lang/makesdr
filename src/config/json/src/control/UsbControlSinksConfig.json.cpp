@@ -36,23 +36,21 @@ namespace Config::UsbControlSinks
     fields.devices.clear();
 
     ResultCode result = ResultCode::OK;
-    if (json["devices"].is<JsonVariantConst>()) {
-      for (JsonVariantConst inputJson : json["devices"].as<JsonArrayConst>()) {
-        if (fields.devices.size() == fields.devices.max_size()) {
-          return ResultCode::ERR_CONFIG_TOO_MANY_ITEMS;
-        }
-        TypedJson typedJson;
-        result = typedJson.fromJson(inputJson);
-
-        if (result != ResultCode::OK) return result;
-
-        UsbControlSinkConfigVariant inputOpt;
-        result = factory(typedJson, inputOpt);
-
-        if (result != ResultCode::OK) return result;
-
-        fields.devices.emplace_back(inputOpt);
+    for (JsonVariantConst inputJson : json["devices"].as<JsonArrayConst>()) {
+      if (fields.devices.size() == fields.devices.max_size()) {
+        return ResultCode::ERR_CONFIG_TOO_MANY_ITEMS;
       }
+      TypedJson typedJson;
+      result = typedJson.fromJson(inputJson);
+
+      if (result != ResultCode::OK) return result;
+
+      UsbControlSinkConfigVariant inputOpt;
+      result = factory(typedJson, inputOpt);
+
+      if (result != ResultCode::OK) return result;
+
+      fields.devices.emplace_back(inputOpt);
     }
     return ResultCode::OK;
   }

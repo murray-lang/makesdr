@@ -1,14 +1,12 @@
 #include "config/json/ConfigBase.json.h"
-
+#include "config/json/JsonReader.h"
 
 namespace Config
 {
   ResultCode fromJson(const JsonVariantConst& json, Alternative& fields)
   {
-    if (json["type"].is<JsonVariantConst>()) {
-      fields.type = json["type"].as<const char *>();
-      return ResultCode::OK;
-    }
-    return ResultCode::ERR_CONFIG_MISSING_TYPE;
+    Json::Reader in(json);
+    in.required("type", fields.type, ResultCode::ERR_CONFIG_MISSING_TYPE);
+    return in.result();
   }
 }
