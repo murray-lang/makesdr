@@ -163,13 +163,13 @@ SECTIONS
   
   /* Bulky CM4-only data moved out of D2 SRAM to leave room for the heap.
      Must precede .bss so that these input sections aren't claimed by it.
-     NOT zeroed by startup: only select objects that a constructor fully
-     initialises at runtime (function-local statics), never their guard
-     variables (_ZGV...), which must stay in .bss. */
+     Zeroed by startup (startup_stm32h745xihx.s) like .bss. Variables are
+     placed here with CM4_D1_BSS (stm32h745i/cm4_d1.h), or by name below. */
   .cm4_d1 (NOLOAD) :
   {
     . = ALIGN(32);
     _scm4_d1 = .;
+    *(.bss.cm4_d1)
     *(.bss._ZZN17BandPassFirKernel*)
     . = ALIGN(32);
     _ecm4_d1 = .;

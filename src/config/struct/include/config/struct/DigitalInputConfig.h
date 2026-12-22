@@ -18,8 +18,8 @@ namespace Config::DigitalInput
   {
     // For a press switch built into a rotary encoder: index (in DigitalInputs::Fields::inputs) of that encoder.
     // While held, the encoder uses its alternative binding; a press with no turn is reported as DELTA +1.
-    optional<int8_t> relatedEncoderIndex;
+    Optional<int8_t> relatedEncoderIndex;
     // Buttons only. Defaults to VALUE. Ignored for encoders and encoder press switches.
-    optional<Meaning> meaning;
+    Optional<Meaning> meaning;
   };
 }

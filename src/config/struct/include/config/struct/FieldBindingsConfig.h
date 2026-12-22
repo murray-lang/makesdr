@@ -24,11 +24,6 @@ namespace Config::FieldBindings
 #endif
   };
 
-#ifdef USE_ETL
-  using Context  = etl::vector<Pair, MAX_FIELD_BINDING_SLOTS>;
-  using Contexts = etl::vector<Context, MAX_FIELD_BINDING_CONTEXTS>;
-#else
-  using Context  = std::vector<Pair>;
-  using Contexts = std::vector<Context>;
-#endif
+  using Context  = Vector<Pair, MAX_FIELD_BINDING_SLOTS>;
+  using Contexts = Vector<Context, MAX_FIELD_BINDING_CONTEXTS>;
 }

@@ -22,6 +22,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery_mmc.h"
+#include "stm32h745i/fatfs/ff_gen_drv.h"
 
 /* Exported types ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/

@@ -7,7 +7,6 @@ add_definitions(
         -DUSE_STM32H745I_DISCO
         -DUSE_HAL_DRIVER
         -DUSE_PWR_DIRECT_SMPS_SUPPLY
-        -DLIMIT_FATFS_CLOCK_FOR_CM4
         -DHSE_VALUE=25000000
 )
 
@@ -16,6 +15,7 @@ add_subdirectory(dsp)
 add_subdirectory(hsem)
 add_subdirectory(iq)
 add_subdirectory(ST)
+add_subdirectory(storage)
 add_subdirectory(time)
 add_subdirectory(transport)
 add_subdirectory(third-party)

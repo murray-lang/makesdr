@@ -95,6 +95,22 @@ LoopFillZerobss:
   cmp r2, r4
   bcc FillZerobss
 
+/* Zero fill the CM4's D1 SRAM section (.cm4_d1, see stm32h745i/cm4_d1.h), so
+   that it holds zero-initialised variables just like .bss. The linker script
+   must define _scm4_d1 and _ecm4_d1 (equal if the section is unused). */
+  ldr r2, =_scm4_d1
+  ldr r4, =_ecm4_d1
+  movs r3, #0
+  b LoopFillZeroCm4D1
+
+FillZeroCm4D1:
+  str  r3, [r2]
+  adds r2, r2, #4
+
+LoopFillZeroCm4D1:
+  cmp r2, r4
+  bcc FillZeroCm4D1
+
 /* Call static constructors */
     bl __libc_init_array
 /* Call the application's entry point.*/

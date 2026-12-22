@@ -1,14 +1,11 @@
 #pragma once
 
+#include "ConfigBase.h"
 #include "TxCapabilitiesConfig.h"
 #include "IqCapabilitiesConfig.h"
 #include "FrequencyRangeConfig.h"
 
-#ifdef USE_ETL
-  using FrequencyRangeConfigVector  = etl::vector<Config::FrequencyRange::Fields, MAX_FREQUENCY_RANGES>;
-#else
-using FrequencyRangeConfigVector  = std::vector<Config::FrequencyRange::Fields>;
-#endif
+using FrequencyRangeConfigVector = Config::Vector<Config::FrequencyRange::Fields, MAX_FREQUENCY_RANGES>;
 
 namespace Config::Capabilities
 {
@@ -16,8 +13,8 @@ namespace Config::Capabilities
   struct Fields
   {
     bool rx{true};
-    optional<TxCapabilities::Fields> tx;
-    optional<IqCapabilities::Fields> iq;
+    Optional<TxCapabilities::Fields> tx;
+    Optional<IqCapabilities::Fields> iq;
     FrequencyRangeConfigVector frequencyRanges;
   };
 };

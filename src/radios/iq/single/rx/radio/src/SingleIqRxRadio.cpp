@@ -190,6 +190,12 @@ SingleIqRxRadio::processCurrentSettings()
   // if (rc == ResultCode::OK) {
   //   BSP_LED_Toggle(LED_RED);
   // }
+  SettingsObserverT<Settings>* observer = m_pSettingsObserver;
+  if (observer != nullptr) {
+    m_settingsMutex.lock();
+    observer->settingsApplied(m_settings);
+    m_settingsMutex.unlock();
+  }
   // Clear all has_* flags so that only subsequent updates are seen as changes.
   m_settings.setAllFieldsPresence(false);
   return rc;

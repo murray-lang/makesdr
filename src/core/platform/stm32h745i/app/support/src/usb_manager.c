@@ -24,8 +24,7 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
-#define USB_MANAGER_HSEM_ID (3U)  /* Dedicated semaphore for USB/FatFs coordination */
-#define UART_HSEM_ID (2U)  /* UART semaphore for printf */
+/* USB_MANAGER_HSEM_ID and UART_HSEM_ID come from hw_semaphore.h */
 
 /* Private macro -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/

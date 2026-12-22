@@ -18,6 +18,10 @@
 #include "config/radioConfig.h"
 #include "tinyusb/host/usb_host.h"
 
+#include <storage/FatFsStorage.h>
+#include <storage/FatFsFileStore.h>
+#include <settings/persist/SettingsPersisterT.h>
+
 // #include "audio/audioLoopbackTask.h" // Out of the build: see single-iq-rx.cmake
 
 BandCategoryList bandsByCategory(shortwaveBandCategories);
@@ -25,7 +29,6 @@ ModeList modeList(basicModes);
 SingleIqRxSettings::Cache bandSettingsCache;
 
 //
-static Config::Radio::Fields radioConfig;
 //
 SingleIqRxSettings settings(testRadioSettingsPayloadPb, true);
 //
@@ -56,6 +59,66 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 // ADC IQ arrives by DMA: AdcIqSource registers its own HAL ADC callbacks, so none are defined here.
 
 static void prvRadioTask( void *pvParameters );
+
+// Radio settings persisted on the eMMC: saved a few seconds after they stop
+// changing, and loaded at startup.
+using SettingsPersister = SettingsPersisterT<
+  SingleIqRxSettings, FatFsFileStore, &makesdr_SingleIqRxSettingsPayloadPb_msg>;
+
+static void scrubTransientSettings(SingleIqRxSettings::Payload& payload)
+{
+  // Never come up transmitting.
+  payload.body.has_ptt = false;
+  payload.body.ptt = false;
+}
+
+static SettingsPersister::Options persisterOptions()
+{
+  SettingsPersister::Options options;
+  options.fileName = "settings.binpb";
+  options.quietMs = 3000;
+  options.maxDelayMs = 30000;
+  options.scrub = scrubTransientSettings;
+  return options;
+}
+
+static SettingsPersister settingsPersister(persisterOptions());
+
+static void saveBuiltInSettings()
+{
+  SettingsSaveResult result = settingsPersister.save(settings.payload());
+  if (result != SettingsSaveResult::OK) {
+    SAFE_PRINTF("[CM4]\t Saving built-in settings failed: %d\r\n", static_cast<int>(result));
+  }
+}
+
+// Replace the built-in settings with those saved on the eMMC. If there are
+// none (or they're unreadable), save the built-in ones.
+static void loadSettings()
+{
+  StorageResult src = Storage_Init();
+  if (src != STORAGE_OK) {
+    SAFE_PRINTF("[CM4]\t Storage_Init() failed: %d. Using built-in settings\r\n", static_cast<int>(src));
+    return;
+  }
+
+  switch (settingsPersister.load(settings.payload())) {
+    case SettingsLoadResult::OK:
+      SAFE_PRINTF("[CM4]\t Loaded saved settings\r\n");
+      break;
+    case SettingsLoadResult::NOT_FOUND:
+      SAFE_PRINTF("[CM4]\t No saved settings. Saving built-in settings\r\n");
+      saveBuiltInSettings();
+      break;
+    case SettingsLoadResult::INVALID:
+      SAFE_PRINTF("[CM4]\t Saved settings are invalid. Replacing them with built-in settings\r\n");
+      saveBuiltInSettings();
+      break;
+    case SettingsLoadResult::UNAVAILABLE:
+      SAFE_PRINTF("[CM4]\t Reading saved settings failed. Using built-in settings\r\n");
+      break;
+  }
+}
 
 extern "C" int main()
 {
@@ -105,7 +168,9 @@ extern "C" int main()
 
 
   SAFE_PRINTF("[CM4]\tCalling xTaskCreate()\r\n");
-  BaseType_t taskRc = xTaskCreate( prvRadioTask, "RX", 3072, nullptr, tskIDLE_PRIORITY, nullptr );
+  // 1536 words: peak use measured at ~3.2 KB (-O0, decoding the saved settings). Re-measure
+  // if startup work grows (e.g. parsing a JSON config).
+  BaseType_t taskRc = xTaskCreate( prvRadioTask, "RX", 1536, nullptr, tskIDLE_PRIORITY, nullptr );
   // BaseType_t taskRc = xTaskCreate( vAudioLoopbackTask, "RX", 3072, nullptr, configMAX_PRIORITIES - 2, nullptr );
   if (taskRc == pdPASS) {
     SAFE_PRINTF("[CM4]\txTaskCreate() succeeded\r\n");
@@ -124,14 +189,14 @@ static void prvRadioTask( void *pvParameters )
 {
   static SingleIqRxRadio radio(bandsByCategory, modeList, bandSettingsCache);
   SAFE_PRINTF("[CM4]\t In prvRadioTask()\r\n");
-  createRadioConfig(radioConfig);
-  ResultCode rc = radio.configure(radioConfig);
+  ResultCode rc = radio.configure(radioConfig());
   if (rc != ResultCode::OK) {
     SAFE_PRINTF("[CM4]\t radio.configure() returned %d\r\n", static_cast<int>(rc));
   } else {
     SAFE_PRINTF("[CM4]\t radio.configure() successful\r\n");
   }
 
+  loadSettings();
   radio.setSettings(settings);
 
   rc = radio.start();
@@ -140,6 +205,12 @@ static void prvRadioTask( void *pvParameters )
     SAFE_PRINTF("[CM4]\t radio.start() returned %d\r\n", static_cast<int>(rc));
   } else {
     SAFE_PRINTF("[CM4]\t radio.start() successful\r\n");
+    // After start(), so the settings applied at startup don't count as a change.
+    radio.setSettingsObserver(&settingsPersister);
+    // Lowest priority: saving only needs spare CPU, and the eMMC write blocks.
+    if (!settingsPersister.start(768, tskIDLE_PRIORITY, "SettingsSave")) {
+      SAFE_PRINTF("[CM4]\t Starting the settings save thread failed\r\n");
+    }
   }
 
   TickType_t xLastWakeTime = xTaskGetTickCount();

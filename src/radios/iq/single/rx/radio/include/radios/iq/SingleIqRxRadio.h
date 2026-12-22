@@ -11,6 +11,7 @@
 #include <thread/Mutex.h>
 #include <settings/model/radio/RadioCommander.h>
 #include <settings/model/message/MessageSinkT.h>
+#include <settings/persist/SettingsObserverT.h>
 
 #ifdef IS_QT
 #include <transport/qt/QtIqCapableRadioTransportT.h>
@@ -71,6 +72,10 @@ public:
 
   ResultCode ptt(bool on) override;
 
+  // Told of every applied change, e.g. to save the settings. Set it after start(), so
+  // that the settings applied at startup aren't reported as a change.
+  void setSettingsObserver(SettingsObserverT<Settings>* observer) { m_pSettingsObserver = observer; }
+
 protected:
   ResultCode processCurrentSettings();
   ResultCode handleCommand(const FieldUpdate* update);
@@ -90,4 +95,5 @@ protected:
   Mutex m_settingsMutex;
   Settings m_settings;
   RadioSettingsUpdater* m_pUpdater;
+  SettingsObserverT<Settings>* volatile m_pSettingsObserver = nullptr;
 };

@@ -81,7 +81,8 @@ private:
 };
 
 static_assert(HsemNotifier::FirstId > HSEM_ID_0 && HsemNotifier::FirstId > EMMC_HSEM_ID &&
-              HsemNotifier::FirstId > UART_HSEM_ID && HsemNotifier::FirstId > I2C4_HSEM_ID,
+              HsemNotifier::FirstId > UART_HSEM_ID && HsemNotifier::FirstId > I2C4_HSEM_ID &&
+              HsemNotifier::FirstId > USB_MANAGER_HSEM_ID,
               "ring semaphores would overlap a fixed ID in hw_semaphore.h");
 static_assert(HsemNotifier::FirstId <= HsemNotifier::LastId);
 static_assert(!std::is_polymorphic_v<HsemNotifier>);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CrossPlatformTypes.h>
+#include "ConfigBase.h"
 #include "IqReceiverConfig.h"
 #include "IqTransmitterConfig.h"
 
@@ -10,7 +11,7 @@ namespace Config::Sdr
 
   struct Fields
   {
-    optional<IqReceiver::Fields> receiver;
-    optional<IqTransmitter::Fields> transmitter;
+    Optional<IqReceiver::Fields> receiver;
+    Optional<IqTransmitter::Fields> transmitter;
   };
 }

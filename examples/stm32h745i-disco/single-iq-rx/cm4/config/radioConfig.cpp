@@ -1,7 +1,24 @@
 #include "radioConfig.h"
 #include "digitalInputConfigs.h"
+#include "stm32h745i/cm4_d1.h"
 
-void createRadioConfig(Config::Radio::Fields& config)
+// The runtime-built config (not CONFIG_IS_CONSTEXPR): see radioConfig.h. This is the path a
+// config parsed from JSON would take. It's about 26 KB, so it lives in D1 SRAM.
+CM4_D1_BSS static Config::Radio::Fields s_radioConfig;
+
+static void createRadioConfig(Config::Radio::Fields& config);
+
+const Config::Radio::Fields& radioConfig()
+{
+  static bool created = false;
+  if (!created) {
+    createRadioConfig(s_radioConfig);
+    created = true;
+  }
+  return s_radioConfig;
+}
+
+static void createRadioConfig(Config::Radio::Fields& config)
 {
 
   // FunCube sink
@@ -10,12 +27,11 @@ void createRadioConfig(Config::Radio::Fields& config)
   // Config::Control::SinkConfigVariant funcubeVariant = funcube;
   // config.control.sinks.push_back(funcubeVariant);
 
-  Config::UsbControlSinks::Fields usbControlSinks;
+  // USB control sinks: a SoftRock
+  auto& usbControlSinks = etl::get<Config::UsbControlSinks::Fields>(
+    config.control.sinks.emplace_back(etl::in_place_type<Config::UsbControlSinks::Fields>));
   usbControlSinks.type = "usbControlSinks";
-
-  usbControlSinks.devices.push_back(Config::UsbControlSinks::UsbControlSinkConfigVariant{Config::SoftRock::Fields{}});
-  Config::Control::SinkConfigVariant usbControlSinksVariant = usbControlSinks;
-  config.control.sinks.push_back(usbControlSinks);
+  usbControlSinks.devices.emplace_back(etl::in_place_type<Config::SoftRock::Fields>);
 
 
   // // Digital Outputs sink
@@ -117,32 +133,22 @@ void createRadioConfig(Config::Radio::Fields& config)
   // vfoEncoder.settingPath = "active_bands.focus_band.focus_pipeline.base.rf.vfo";
   // digitalInputs.inputs.push_back(vfoEncoder);
 
-  Config::Control::SourceConfigVariant digitalInputsVariant = move(digitalInputsConfig);
-  config.control.sources.push_back(move(digitalInputsVariant));
+  // Digital inputs source: copied once, straight into place.
+  config.control.sources.emplace_back(etl::in_place_type<Config::DigitalInputs::Fields>, digitalInputsConfig);
 
-  Config::AdcIqSource::Fields adcIqSource = {
-    Config::Alternative{ Config::AdcIqSource::type },
-    48000
-  };
-  Config::IqIo::IqSourceConfigVariant iqSource = adcIqSource;
+  // Receiver
+  Config::IqIo::Fields& iqIo = config.sdr.emplace().receiver.emplace().iqIo;
+
+  // IQ from the ADCs
+  auto& adcIqSource = iqIo.iqSource.emplace<Config::AdcIqSource::Fields>();
+  adcIqSource.type = Config::AdcIqSource::type;
+  adcIqSource.sampleRate = 48000;
+
   // Speaker on receive, line-in on transmit (half duplex): the WM8994 on SAI2.
-  Config::SaiAudio::Fields saiAudio = {
-    Config::Alternative{ Config::SaiAudio::type },
-    // 70, // outputVolume
-    // 75  // inputVolume
-  };
-  Config::IqIo::AudioOutputConfigVariant audioOutput = saiAudio;
-  Config::IqIo::Fields iqIo = {
-    .iqSource = iqSource,
-    .audioOutput = audioOutput
-  };
-  Config::IqReceiver::Fields iqReceiver = {
-    .iqIo = iqIo
-  };
-  Config::Sdr::Fields sdr = {
-    .receiver = iqReceiver
-  };
-  config.sdr = sdr;
+  auto& saiAudio = iqIo.audioOutput.emplace<Config::SaiAudio::Fields>();
+  saiAudio.type = Config::SaiAudio::type;
+  // saiAudio.outputVolume = 70;
+  // saiAudio.inputVolume = 75;
 
   // Receiver configuration
   // TODO: Add receiver config initialization

@@ -19,6 +19,7 @@ set(SINGLE_RX_RADIO_LIBS
         radios-iq-single-rx-iq
         settings-control-radio
         radios-iq-single-rx-settings
+        settings-persist
 )
 
 if(IS_QT)

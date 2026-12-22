@@ -59,13 +59,13 @@
       "name": "CM4-single-iq-rx-debug",
       "displayName": "Single IQ Rx Debug (CM4)",
       "inherits": "stm32",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "EXAMPLE": "single-iq-rx", "CPU_CORE": "cm4" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "EXAMPLE": "single-iq-rx", "CPU_CORE": "cm4", "CONFIG_IS_CONSTEXPR": "ON" }
     },
     {
       "name": "CM4-single-iq-rx-release",
       "displayName": "Single IQ Rx Release (CM4)",
       "inherits": "stm32",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "single-iq-rx", "CPU_CORE": "cm4" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "single-iq-rx", "CPU_CORE": "cm4", "CONFIG_IS_CONSTEXPR": "ON" }
     },
 
     {

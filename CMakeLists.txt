@@ -100,6 +100,15 @@ if(USE_ETL)
     add_definitions(-DUSE_ETL)
 endif()
 
+# Config structs that a whole config can be a constexpr object of (in flash), instead of
+# being filled at runtime (e.g. from JSON). See src/config/struct/.../ConfigBase.h.
+if(CONFIG_IS_CONSTEXPR)
+    if(NOT USE_ETL)
+        message(FATAL_ERROR "CONFIG_IS_CONSTEXPR requires USE_ETL")
+    endif()
+    add_definitions(-DCONFIG_IS_CONSTEXPR)
+endif()
+
 if(USE_GPIO)
     add_definitions(-DUSE_GPIO)
 endif()
