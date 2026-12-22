@@ -34,7 +34,8 @@ using GpioLineTransitionHandlerVariantVector = std::vector<GpioLineTransitionHan
 #endif
 
 
-#define LINE_EVENT_QUEUE_SIZE 4
+// Encoder bursts share this with buttons; overflow from the ISR silently drops events
+#define LINE_EVENT_QUEUE_SIZE 16
 
 class GpioLineTransitionHandler;
 
@@ -65,7 +66,10 @@ protected:
   // static ResultCode readLine(GpioLineMask mask, GpioLineValue* result);
 
   void enqueueEvent(const GpioLineEvent& event);
+  bool noteDebouncedEdge(GpioLineMask mask, Timestamp timestamp, bool* pStartedBurst);
+  bool isAnyDebouncerSettling();
   void continueDebouncing();
+  void dispatch(GpioLineEvent* event);
 
 
 private:

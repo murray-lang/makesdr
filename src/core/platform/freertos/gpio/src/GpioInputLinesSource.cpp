@@ -73,6 +73,17 @@ GpioInputLinesSource::requestLines(const char* context, GpioInputLinesRequestVec
 void
 GpioInputLinesSource::handlePinTransition(GpioLineMask mask, Timestamp timestamp)
 {
+  // Debounced lines: just restart the settle timer. One wake-up per burst rather than an event per bounce;
+  // the task reads the settled level later (see continueDebouncing()).
+  bool startedBurst = false;
+  if (noteDebouncedEdge(mask, timestamp, &startedBurst)) {
+    if (startedBurst) {
+      GpioLineEvent wake{}; // mask 0: wakes the task, not dispatched
+      enqueueEvent(wake);
+    }
+    return;
+  }
+
   GpioLineEvent event{};
   GpioLineTransitionHandler* handler = m_transitionHandlers.getTransitionHandler(mask);
   if (handler != nullptr) {
@@ -87,6 +98,20 @@ GpioInputLinesSource::handlePinTransition(GpioLineMask mask, Timestamp timestamp
     enqueueEvent(event);
   }
 
+}
+
+// ISR
+bool
+GpioInputLinesSource::noteDebouncedEdge(GpioLineMask mask, Timestamp timestamp, bool* pStartedBurst)
+{
+  for (auto& handler : m_transitionHandlers.getHandlers()) {
+    GpioLineDebouncer* debouncer = etl::get_if<GpioLineDebouncer>(&handler);
+    if (debouncer != nullptr && debouncer->covers(mask)) {
+      *pStartedBurst = debouncer->noteEdge(timestamp);
+      return true;
+    }
+  }
+  return false;
 }
 
 void
@@ -104,24 +129,43 @@ GpioInputLinesSource::enqueueEvent(const GpioLineEvent& event)
 void
 GpioInputLinesSource::run()
 {
+  // While any debounced line is settling, poll at the tick rate (1 ms) so its level is reported promptly
+  // once it has been quiet for the debounce period; otherwise block until the ISR queues something.
+  constexpr uint32_t settlePollMs = 1;
   GpioLineEvent event{};
   while (m_running) {
-    // Wait for event from queue (blocks until event available)
-    if (m_eventQueue.receive(event)) {
-      if (!m_running) {
-        break;  // Dummy event sent by quit()
-      }
+    const uint32_t timeoutMs = isAnyDebouncerSettling() ? settlePollMs : portMAX_DELAY;
+    const bool received = m_eventQueue.receive(event, timeoutMs);
+    if (!m_running) {
+      break;  // Dummy event sent by stop()
+    }
+    if (received && event.mask != 0) {  // mask 0: wake-up or dummy event
+      dispatch(&event);
+    }
+    continueDebouncing();
+  }
+}
 
-      // Process the event
-      if (event.mask != 0) {  // Skip dummy events
-        for (auto& callbackItem : m_lineEventCallbacks) {
-          if (callbackItem.mask & event.mask) {
-            (*callbackItem.callback)(&event);
-          }
-        }
-      }
+void
+GpioInputLinesSource::dispatch(GpioLineEvent* event)
+{
+  for (auto& callbackItem : m_lineEventCallbacks) {
+    if (callbackItem.mask & event->mask) {
+      (*callbackItem.callback)(event);
     }
   }
+}
+
+bool
+GpioInputLinesSource::isAnyDebouncerSettling()
+{
+  for (auto& handler : m_transitionHandlers.getHandlers()) {
+    GpioLineDebouncer* debouncer = etl::get_if<GpioLineDebouncer>(&handler);
+    if (debouncer != nullptr && debouncer->isSettling()) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // void
@@ -157,16 +201,18 @@ GpioInputLinesSource::run()
 void
 GpioInputLinesSource::continueDebouncing()
 {
-  auto& handlers = m_transitionHandlers.getHandlers();
-  for (auto& handler : handlers) {
+  for (auto& handler : m_transitionHandlers.getHandlers()) {
     GpioLineDebouncer* debouncer = etl::get_if<GpioLineDebouncer>(&handler);
-    if (debouncer != nullptr) {
-      if (debouncer->isDebouncedNow()) {
-        debouncer->resetDebouncing();
-        GpioLineEvent event{};
-        debouncer->getEvent(&event);
-        m_eventQueue.send(event, 0);
-      }
+    if (debouncer == nullptr) continue;
+
+    // The ISR may restart the timer at any moment; check-and-clear must be atomic with respect to it
+    taskENTER_CRITICAL();
+    const bool settled = debouncer->checkSettled(now());
+    taskEXIT_CRITICAL();
+
+    GpioLineEvent event{};
+    if (settled && debouncer->takeChangedEvent(&event)) {
+      dispatch(&event);
     }
   }
 }
