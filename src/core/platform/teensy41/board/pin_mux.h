@@ -13,6 +13,8 @@ void BOARD_InitSai1Pins(void);
 void BOARD_InitSai2Pins(void);
 /* SGTL5000 control: LPI2C1. SCL 19, SDA 18. */
 void BOARD_InitCodecI2cPins(void);
+/* USB host port (the 5 pads by the Ethernet pads): 5 V switch enable. D+/D- are dedicated pins. */
+void BOARD_InitUsbHostPins(void);
 
 #if defined(__cplusplus)
 }

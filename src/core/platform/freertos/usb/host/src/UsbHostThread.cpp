@@ -1,4 +1,7 @@
 #include "usb/host/UsbHostThread.h"
+#include <FreeRTOS.h>
+#include <task.h>
+#include <tinyusb/host/tusb.h>
 #include <tinyusb/host/usbh.h>
 
 

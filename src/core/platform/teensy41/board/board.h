@@ -22,6 +22,10 @@
 #define BOARD_USER_LED_GPIO     GPIO2
 #define BOARD_USER_LED_GPIO_PIN 3U
 
+/* USB host port 5 V switch enable: GPIO_EMC_40 -> GPIO3_IO26, active high. */
+#define BOARD_USB_HOST_POWER_GPIO     GPIO3
+#define BOARD_USB_HOST_POWER_GPIO_PIN 26U
+
 /* W25Q64JV, 8 MB. Used by the SDK's IVT boot data (fsl_flexspi_nor_boot.h). */
 #define BOARD_FLASH_SIZE (0x800000U)
 
