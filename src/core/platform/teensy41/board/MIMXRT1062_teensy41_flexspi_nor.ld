@@ -246,7 +246,9 @@ SECTIONS
     __END_BSS = .;
   } > m_data
 
-  .heap :
+  /* newlib's heap, in OCRAM to leave the DTCM for stacks and DMA buffers. (OCRAM is
+     cached: don't malloc DMA buffers.) */
+  .heap (NOLOAD) :
   {
     . = ALIGN(8);
     __end__ = .;
@@ -255,7 +257,7 @@ SECTIONS
     . += HEAP_SIZE;
     __HeapLimit = .;
     __heap_limit = .; /* Add for _sbrk */
-  } > m_data
+  } > m_data2
 
   .stack :
   {
@@ -270,5 +272,5 @@ SECTIONS
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 
-  ASSERT(__StackLimit >= __HeapLimit, "region m_data overflowed with stack and heap")
+  ASSERT(__StackLimit >= __bss_end__, "region m_data overflowed with stack")
 }

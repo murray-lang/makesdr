@@ -296,7 +296,45 @@ void UsbHost::onUmount(uint8_t dev_addr)
 // TinyUSB Host Callbacks (extern "C" required by TinyUSB)
 //--------------------------------------------------------------------+
 
+#if CFG_TUH_AUDIO
+/**
+ * Marks "no sync" audio IN endpoints as asynchronous.
+ *
+ * The FunCube Pro+ describes its capture endpoint as having no synchronisation. TinyUSB's
+ * audio driver takes such an endpoint for a playback stream's feedback endpoint (3 or 4
+ * bytes), so ignores it and then the whole device. Anything bigger must carry audio.
+ */
+static void fixAudioEndpoints(uint8_t* pConfig, uint16_t length)
+{
+  bool inAudioStreaming = false;
+  for (uint8_t* p = pConfig; p + 2 <= pConfig + length && p[0] >= 2 && p + p[0] <= pConfig + length; p += p[0]) {
+    if (p[1] == TUSB_DESC_INTERFACE && p[0] >= sizeof(tusb_desc_interface_t)) {
+      const auto* pInterface = reinterpret_cast<const tusb_desc_interface_t*>(p);
+      inAudioStreaming = pInterface->bInterfaceClass == TUSB_CLASS_AUDIO
+        && pInterface->bInterfaceSubClass == AUDIO_SUBCLASS_STREAMING;
+    }
+    else if (inAudioStreaming && p[1] == TUSB_DESC_ENDPOINT && p[0] >= sizeof(tusb_desc_endpoint_t)) {
+      auto* pEndpoint = reinterpret_cast<tusb_desc_endpoint_t*>(p);
+      if (pEndpoint->bmAttributes.xfer == TUSB_XFER_ISOCHRONOUS && pEndpoint->bmAttributes.sync == 0
+          && tu_edpt_dir(pEndpoint->bEndpointAddress) == TUSB_DIR_IN && tu_edpt_packet_size(pEndpoint) > 4) {
+        pEndpoint->bmAttributes.sync = 1; // asynchronous
+      }
+    }
+  }
+}
+#endif
+
 extern "C" {
+#if CFG_TUH_AUDIO
+bool tuh_enum_descriptor_configuration_cb(uint8_t, uint8_t, const tusb_desc_configuration_t* pConfig)
+{
+  // Points into TinyUSB's own enumeration buffer, before it is parsed.
+  fixAudioEndpoints(reinterpret_cast<uint8_t*>(const_cast<tusb_desc_configuration_t*>(pConfig)),
+                    tu_le16toh(pConfig->wTotalLength));
+  return true;
+}
+#endif
+
 void tuh_mount_cb(uint8_t dev_addr)
 {
   UsbHost::onMount(dev_addr);

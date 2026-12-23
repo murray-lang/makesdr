@@ -7,6 +7,9 @@
  * default FlexRAM split. The SDRAM region (9) is only enabled under
  * SKIP_SYSCLK_INIT, which we don't define; Teensy 4.1 has no SDRAM.
  */
+#include <errno.h>
+#include <stddef.h>
+
 #include "fsl_common.h"
 #include "fsl_debug_console.h"
 #include "board.h"
@@ -231,4 +234,21 @@ int _write(int file, const char *ptr, int len)
         (void)DbgConsole_Putchar(ptr[i]);
     }
     return len;
+}
+
+/* newlib's heap: the .heap section of the linker script. nosys.specs' version has no upper limit. */
+void *_sbrk(ptrdiff_t increment)
+{
+    extern char __HeapBase[];
+    extern char __HeapLimit[];
+    static char *s_break = __HeapBase;
+
+    if ((increment > __HeapLimit - s_break) || (increment < __HeapBase - s_break))
+    {
+        errno = ENOMEM;
+        return (void *)-1;
+    }
+    char *previous = s_break;
+    s_break += increment;
+    return previous;
 }

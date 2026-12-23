@@ -1,10 +1,16 @@
 #include "usb/host/UsbHidHost.h"
 
 #include <cstring>
+
+#include <FreeRTOS.h>
+#include <task.h>
 #include <tinyusb/host/tusb_config.h>
 #include <tinyusb/host/tusb.h>
 #include <tinyusb/host/usbh.h>
 #include <tinyusb/host/hid_host.h>
+
+// How long read() waits for a report, and write() for the previous one to be sent
+static constexpr uint32_t HID_TIMEOUT_MS = 500;
 
 UsbHidHost::UsbHidHost(uint16_t vendorId, uint16_t productId)
   : UsbHost(vendorId, productId)
@@ -66,6 +72,14 @@ void UsbHidHost::exit()
   UsbHost::exit();
 }
 
+/** Asks the device for its next report, unless already waiting for one. */
+void UsbHidHost::requestReport()
+{
+  if (!m_reportPending && tuh_hid_receive_ready(m_devAddr, m_instance)) {
+    m_reportPending = tuh_hid_receive_report(m_devAddr, m_instance);
+  }
+}
+
 ResultCode UsbHidHost::read(unsigned char* data, size_t length, size_t* bytesRead)
 {
   if (!m_mounted) {
@@ -74,55 +88,62 @@ ResultCode UsbHidHost::read(unsigned char* data, size_t length, size_t* bytesRea
   if (data == nullptr || bytesRead == nullptr) {
     return ResultCode::ERR_USB_HOST_INVALID_PARAMETER;
   }
-
-  // If we have a pending report, return it
-  LockGuard lockGuard(m_reportMutex);
-  if (m_lastReportSize > 0) {
-    size_t copySize = (length < m_lastReportSize) ? length : m_lastReportSize;
-    memcpy(data, m_reportBuffer, copySize);
-    *bytesRead = copySize;
-    m_lastReportSize = 0; // Mark as consumed
-
-    // Request next report
-    if (!m_reportPending && tuh_hid_receive_ready(m_devAddr, m_instance)) {
-      tuh_hid_receive_report(m_devAddr, m_instance);
-      m_reportPending = true;
-    }
-    return ResultCode::OK;
-  }
-
-  // No data available yet
   *bytesRead = 0;
 
-  // Ensure we're listening for reports
-  if (!m_reportPending && tuh_hid_receive_ready(m_devAddr, m_instance)) {
-    tuh_hid_receive_report(m_devAddr, m_instance);
-    m_reportPending = true;
+  LockGuard lockGuard(m_reportMutex);
+  const TickType_t start = xTaskGetTickCount();
+  while (m_lastReportSize == 0) {
+    if (!m_mounted) {
+      return ResultCode::ERR_USB_NOT_MOUNTED;
+    }
+    const TickType_t elapsed = xTaskGetTickCount() - start;
+    if (elapsed >= pdMS_TO_TICKS(HID_TIMEOUT_MS)) {
+      return ResultCode::ERR_USB_HOST_IO;
+    }
+    requestReport();
+    m_reportArrived.waitFor(&m_reportMutex, HID_TIMEOUT_MS - pdTICKS_TO_MS(elapsed));
   }
 
+  const size_t copySize = (length < m_lastReportSize) ? length : m_lastReportSize;
+  memcpy(data, m_reportBuffer, copySize);
+  *bytesRead = copySize;
+  m_lastReportSize = 0; // Mark as consumed
+  requestReport();
   return ResultCode::OK;
 }
 
-ResultCode UsbHidHost::write(const unsigned char* data, size_t length, size_t* bytesWritten) const
+ResultCode UsbHidHost::write(const unsigned char* data, size_t length, size_t* bytesWritten)
 {
   if (!m_mounted) {
     return ResultCode::ERR_USB_NOT_MOUNTED;
   }
-
-  if (data == nullptr || bytesWritten == nullptr) {
+  if (data == nullptr || bytesWritten == nullptr || length == 0) {
     return ResultCode::ERR_USB_HOST_INVALID_PARAMETER;
   }
+  *bytesWritten = 0;
 
-  // Check if ready to send
-  if (!tuh_hid_send_ready(m_devAddr, m_instance)) {
-    return ResultCode::ERR_USB_BUSY;
+  // The previous report may still be on its way out
+  const TickType_t start = xTaskGetTickCount();
+  while (!tuh_hid_send_ready(m_devAddr, m_instance)) {
+    if (!m_mounted) {
+      return ResultCode::ERR_USB_NOT_MOUNTED;
+    }
+    if (xTaskGetTickCount() - start >= pdMS_TO_TICKS(HID_TIMEOUT_MS)) {
+      return ResultCode::ERR_USB_BUSY;
+    }
+    vTaskDelay(1);
   }
 
-  // Send report (report_id = 0 for simple devices)
-  if (!tuh_hid_send_report(m_devAddr, m_instance, 0, data, (uint16_t)length)) {
+  {
+    LockGuard lockGuard(m_reportMutex);
+    m_lastReportSize = 0;
+    requestReport();
+  }
+
+  // TinyUSB sends the report ID only if it isn't 0
+  if (!tuh_hid_send_report(m_devAddr, m_instance, data[0], data + 1, static_cast<uint16_t>(length - 1))) {
     return ResultCode::ERR_USB_WRITE;
   }
-
   *bytesWritten = length;
   return ResultCode::OK;
 }
@@ -140,9 +161,10 @@ void UsbHidHost::handleUmount(uint8_t dev_addr)
     m_reportMutex.lock();
     m_reportPending = false;
     m_lastReportSize = 0;
-    m_reportMutex.unlock();
     // Base class clears m_mounted
     UsbHost::handleUmount(dev_addr);
+    m_reportArrived.wakeAll(); // read() then finds the device gone
+    m_reportMutex.unlock();
   }
 }
 
@@ -159,12 +181,8 @@ void UsbHidHost::handleHidMount(uint8_t dev_addr, uint8_t instance)
   handleMount(dev_addr);
 
   // Start receiving reports
-  if (tuh_hid_receive_ready(m_devAddr, m_instance)) {
-    m_reportMutex.lock();
-    tuh_hid_receive_report(m_devAddr, m_instance);
-    m_reportPending = true;
-    m_reportMutex.unlock();
-  }
+  LockGuard lockGuard(m_reportMutex);
+  requestReport();
 }
 
 // HID-specific unmount handler
@@ -187,10 +205,18 @@ void UsbHidHost::handleReport(uint8_t dev_addr, uint8_t instance, uint8_t const*
     m_reportPending = false;
 
     // Continue receiving
-    if (tuh_hid_receive_ready(m_devAddr, m_instance)) {
-      tuh_hid_receive_report(m_devAddr, m_instance);
-      m_reportPending = true;
-    }
+    requestReport();
+    m_reportArrived.wakeAll();
+  }
+}
+
+/** The request for a report failed. The next read() or write() asks again. */
+void UsbHidHost::handleReportFailed(uint8_t dev_addr, uint8_t instance)
+{
+  if (m_devAddr == dev_addr && m_instance == instance) {
+    LockGuard lockGuard(m_reportMutex);
+    m_reportPending = false;
+    m_reportArrived.wakeAll();
   }
 }
 
@@ -226,6 +252,14 @@ void UsbHidHost::onHidReport(uint8_t dev_addr, uint8_t instance, uint8_t const* 
   }
 }
 
+void UsbHidHost::onHidReportFailed(uint8_t dev_addr, uint8_t instance)
+{
+  UsbHidHost* hidInstance = getHidInstance();
+  if (hidInstance) {
+    hidInstance->handleReportFailed(dev_addr, instance);
+  }
+}
+
 //--------------------------------------------------------------------+
 // TinyUSB Host HID Callbacks (extern "C" required by TinyUSB)
 //--------------------------------------------------------------------+
@@ -244,6 +278,11 @@ void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance)
 void tuh_hid_report_received_cb(uint8_t dev_addr, uint8_t instance, uint8_t const* report, uint16_t len)
 {
   UsbHidHost::onHidReport(dev_addr, instance, report, len);
+}
+
+void tuh_hid_report_failed_cb(uint8_t dev_addr, uint8_t instance, xfer_result_t)
+{
+  UsbHidHost::onHidReportFailed(dev_addr, instance);
 }
 } // extern "C"
 

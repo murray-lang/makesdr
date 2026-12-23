@@ -98,7 +98,7 @@ public:
       setIfGain(0.0f);   // Mute IF when transmitting
     } else {
       setLnaGain(m_lastRfGain);
-      setIfGain(m_lastRfGain);
+      setIfGain(m_lastIfGain);
     }
     return ResultCode::OK;
   }

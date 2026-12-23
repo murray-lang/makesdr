@@ -21,9 +21,10 @@
 #endif
 #define CFG_TUSB_DEBUG_PRINTF         DbgConsole_Printf
 
-// The controller's DMA structures and transfer buffers live in .bss, i.e. DTCM,
-// which is not cached. Buffers anywhere else (OCRAM) must be 32-byte aligned:
-// TinyUSB does the cache maintenance but asserts on alignment.
+// The controller's own DMA structures must not be cached: NonCacheable is DTCM
+// (see the linker script). Transfer buffers elsewhere (OCRAM) must be 32-byte
+// aligned: TinyUSB does their cache maintenance but asserts on alignment.
+#define CFG_TUH_UNCACHED_MEM_SECTION  __attribute__((section("NonCacheable,\"aw\",%nobits @")))
 
 // Must hold a device's whole configuration descriptor: large on audio devices.
 #define CFG_TUH_ENUMERATION_BUFSIZE   512
@@ -35,6 +36,13 @@
 #define CFG_TUH_HID                   4
 #define CFG_TUH_HID_EPIN_BUFSIZE      64
 #define CFG_TUH_HID_EPOUT_BUFSIZE     64
+
+// USB Audio 1.0 capture: sized for the FunCube Pro+ (192 kHz, 16-bit stereo, 792-byte
+// endpoint). It must be plugged in directly: behind a high speed hub TinyUSB limits
+// full speed isochronous IN packets to 564 bytes.
+#define CFG_TUH_AUDIO                 1
+#define CFG_TUH_AUDIO_EPIN_BUFSIZE    1024
+#define CFG_TUH_AUDIO_STREAM_BUFSIZE  8192    // 10.7 ms at that rate
 
 #define CFG_TUH_CDC                   0
 #define CFG_TUH_MSC                   0

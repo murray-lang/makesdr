@@ -5,6 +5,7 @@
 #include <ResultCode.h>
 #include <usb/host/UsbHost.h>
 #include <thread/Mutex.h>
+#include <thread/WaitCondition.h>
 #include <cstdint>
 
 // Forward declaration of TinyUSB types
@@ -36,18 +37,31 @@ public:
   void close() override;
   void exit() override;
 
-  // HID read/write operations (from UsbHidBase)
+  // HID read/write, with hidapi's conventions so that callers work on Linux too.
+  // Not to be called from the USB host thread (i.e. from TinyUSB callbacks).
+
+  /**
+   * Waits for a report to arrive (up to a timeout). If the device uses report IDs,
+   * data[0] is the report ID; otherwise the report starts at data[0].
+   */
   ResultCode read(unsigned char* data, size_t length, size_t* bytesRead);
-  ResultCode write(const unsigned char* data, size_t length, size_t* bytesWritten) const;
+  /**
+   * Sends a report. data[0] is always the report ID and is counted in length; 0
+   * means the device doesn't use them, and isn't sent. Discards any unread report,
+   * so that the next read() returns the reply to this one.
+   */
+  ResultCode write(const unsigned char* data, size_t length, size_t* bytesWritten);
 
   // HID-specific callbacks for TinyUSB
   static void onHidMount(uint8_t dev_addr, uint8_t instance, uint8_t const* desc_report, uint16_t desc_len);
   static void onHidUmount(uint8_t dev_addr, uint8_t instance);
+  static void onHidReportFailed(uint8_t dev_addr, uint8_t instance);
   static void onHidReport(uint8_t dev_addr, uint8_t instance, uint8_t const* report, uint16_t len);
 
 protected:
   // HID-specific device tracking
   Mutex m_reportMutex;
+  WaitCondition m_reportArrived;
   uint8_t m_instance;
 
   bool m_reportPending;
@@ -62,6 +76,8 @@ protected:
   // HID-specific helper methods
   void handleHidMount(uint8_t dev_addr, uint8_t instance);
   void handleHidUmount(uint8_t dev_addr, uint8_t instance);
+  void handleReportFailed(uint8_t dev_addr, uint8_t instance);
+  void requestReport(); // with m_reportMutex held
   void handleReport(uint8_t dev_addr, uint8_t instance, uint8_t const* report, uint16_t len);
 
 private:
