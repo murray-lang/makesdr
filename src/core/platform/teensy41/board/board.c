@@ -218,3 +218,17 @@ void BOARD_InitHardware(void)
     gpio_pin_config_t led = {kGPIO_DigitalOutput, 0, kGPIO_NoIntmode};
     GPIO_PinInit(BOARD_USER_LED_GPIO, BOARD_USER_LED_GPIO_PIN, &led);
 }
+
+/*
+ * newlib's printf() goes to the debug console too: the shared FreeRTOS layer uses
+ * it, and nosys.specs' stub would silently discard the output.
+ */
+int _write(int file, const char *ptr, int len)
+{
+    (void)file;
+    for (int i = 0; i < len; i++)
+    {
+        (void)DbgConsole_Putchar(ptr[i]);
+    }
+    return len;
+}

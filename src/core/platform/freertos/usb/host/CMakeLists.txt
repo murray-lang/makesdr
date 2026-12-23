@@ -25,19 +25,9 @@ target_compile_definitions(core-freertos-usb-host PRIVATE
         USB_HOST_THREAD_PRIORITY=7
 )
 
-if(CPU_CORE STREQUAL "cm7")
-    target_link_libraries(core-freertos-usb-host PUBLIC
-            core-usb-base
-            core-stm32h745i-cm7-tinyusb-host
-            core-freertos-thread
-            etl::etl
-    )
-elseif(CPU_CORE STREQUAL "cm4")
-    target_link_libraries(core-freertos-usb-host PUBLIC
-            core-usb-base
-            core-stm32h745i-cm4-tinyusb-host
-            core-freertos-thread
-            etl::etl
-            core-stm32h745i-drivers-bsp-disco-cm4
-    )
-endif()
+target_link_libraries(core-freertos-usb-host PUBLIC
+        core-usb-base
+        core-platform-tinyusb-host   # alias defined by the board's third-party/tinyusb/host
+        core-freertos-thread
+        etl::etl
+)

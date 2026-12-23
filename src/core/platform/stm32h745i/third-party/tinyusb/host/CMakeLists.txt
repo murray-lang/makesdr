@@ -72,3 +72,6 @@ if(CPU_CORE STREQUAL "cm7")
             core-stm32h745i-drivers-hal-cm7
     )
 endif()
+
+# Board-neutral name used by the shared src/core/platform/freertos layer.
+add_library(core-platform-tinyusb-host ALIAS core-stm32h745i-${CPU_CORE}-tinyusb-host)

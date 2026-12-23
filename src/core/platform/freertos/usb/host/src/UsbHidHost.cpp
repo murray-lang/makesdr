@@ -5,8 +5,6 @@
 #include <tinyusb/host/tusb.h>
 #include <tinyusb/host/usbh.h>
 #include <tinyusb/host/hid_host.h>
-#include <stm32h745xx.h>
-#include <stm32h745i/drivers/hal/stm32h7xx_hal.h>
 
 UsbHidHost::UsbHidHost(uint16_t vendorId, uint16_t productId)
   : UsbHost(vendorId, productId)

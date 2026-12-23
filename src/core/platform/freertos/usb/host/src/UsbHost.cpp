@@ -1,7 +1,10 @@
 #include <CrossPlatformTypes.h>
 #include "usb/host/UsbHost.h"
 
-#include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
+#include <cstdio>
+
+#include <FreeRTOS.h>
+#include <task.h>
 #include <tinyusb/host/tusb_config.h>
 #include <tinyusb/host/tusb.h>
 #include <tinyusb/host/usbh.h>

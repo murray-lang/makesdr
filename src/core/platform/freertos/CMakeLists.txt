@@ -9,7 +9,4 @@ add_subdirectory(gpio)
 add_subdirectory(third-party)
 add_subdirectory(thread)
 add_subdirectory(transport)
-# usb/host sources include the STM32H745I-DISCO BSP and H7 HAL directly.
-if(FRAMEWORK STREQUAL "stm32h745i")
-    add_subdirectory(usb)
-endif()
+add_subdirectory(usb)

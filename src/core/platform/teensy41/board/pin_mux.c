@@ -77,3 +77,13 @@ void BOARD_InitCodecI2cPins(void)
     IOMUXC_SetPinConfig(IOMUXC_GPIO_AD_B1_00_LPI2C1_SCL, 0xD8B0U);
     IOMUXC_SetPinConfig(IOMUXC_GPIO_AD_B1_01_LPI2C1_SDA, 0xD8B0U);
 }
+
+void BOARD_InitUsbHostPins(void)
+{
+    CLOCK_EnableClock(kCLOCK_Iomuxc);
+
+    /* Enable of the host port's 5 V switch, GPIO3_IO26 (not a Teensy pin). Slow and
+     * weak drive (DSE=1, SPEED=0), as in PJRC's USBHost_t36. */
+    IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_40_GPIO3_IO26, 0U);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_40_GPIO3_IO26, 0x0008U);
+}
