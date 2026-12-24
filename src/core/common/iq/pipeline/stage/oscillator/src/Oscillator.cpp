@@ -1,25 +1,21 @@
 #include "iq/oscillator/Oscillator.h"
 #include <dsp/constants/constants.h>
+#include <algorithm>
 #include <cmath>
 
-Oscillator::Oscillator() :
-  m_sampleRate(192000),
-  m_frequency(2700)
-  , m_theta(0.0)
-  , m_thetaDelta(0.0)
-  , m_sign(1.0)
+Oscillator::Oscillator()
+  : Oscillator(192000, 2700)
 {
-    initialise();
 }
 
-Oscillator::Oscillator(uint32_t sampleRate, int32_t frequency) :
-    m_sampleRate(sampleRate)
-    , m_frequency(frequency)
-    , m_theta(0.0)
-    , m_thetaDelta(0.0)
-    , m_sign(1.0)
+Oscillator::Oscillator(uint32_t sampleRate, int32_t frequency)
+  : m_sampleRate(sampleRate)
+  , m_frequency(frequency)
+  , m_state(1.0f, 0.0f)
+  , m_step(1.0f, 0.0f)
+  , m_untilNormalised(NORMALISE_INTERVAL)
 {
-    initialise();
+  updateStep();
 }
 
 Oscillator&
@@ -27,19 +23,7 @@ Oscillator::initialise(uint32_t sampleRate, int32_t frequency)
 {
   m_sampleRate = sampleRate;
   m_frequency = frequency;
-  return initialise();
-}
-
-Oscillator&
-Oscillator::initialise()
-{
-  if (m_frequency != 0) {
-    m_sign = m_frequency >= 0 ? 1.0 : -1.0;
-    m_thetaDelta = K_2PI*static_cast<sdrreal>(std::fabs(m_frequency))/static_cast<sdrreal>(m_sampleRate);
-  } else {
-    m_sign = 1.0;
-    m_thetaDelta = 0.0;
-  }
+  updateStep();
   return reset();
 }
 
@@ -47,39 +31,71 @@ Oscillator&
 Oscillator::setSampleRate(int32_t sampleRate)
 {
   m_sampleRate = sampleRate;
-  return initialise();
+  updateStep();
+  return *this;
 }
 
 Oscillator&
 Oscillator::setFrequency(int32_t frequency)
 {
-    m_frequency = frequency;
-    return initialise();
-}
-
-Oscillator&
-Oscillator::increment()
-{
-    m_theta += m_thetaDelta;
-    m_theta = fmod(m_theta, K_2PI);
-    m_state.real(cos(m_theta * m_sign));
-    m_state.imag(sin(m_theta * m_sign));
-    // Transform 0 to 1 to be -1 to +1
-    //m_state *= 2.0;
-    //m_state -= 1.0;
-    return *this;
+  // The phase carries on from where it is, so retuning doesn't click.
+  m_frequency = frequency;
+  updateStep();
+  return *this;
 }
 
 Oscillator&
 Oscillator::reset()
 {
-  m_theta = 0.0;
-  if (m_frequency != 0) {
-    m_state.real(2.0 * cos(m_theta) - 1.0);
-    m_state.imag(2.0 * sin(m_theta) - 1.0);
-  } else {
-    m_state.real(1.0);
-    m_state.imag(0.0);
-  }
+  m_state = sdrcomplex(1.0f, 0.0f);
+  m_untilNormalised = NORMALISE_INTERVAL;
   return *this;
+}
+
+void
+Oscillator::updateStep()
+{
+  const double angle = K_2PI * static_cast<double>(m_frequency) / static_cast<double>(m_sampleRate);
+  m_step = sdrcomplex(static_cast<sdrreal>(std::cos(angle)), static_cast<sdrreal>(std::sin(angle)));
+}
+
+void
+Oscillator::normalise()
+{
+  // One step of Newton's method for 1/|state|: exact enough this close to 1.
+  const sdrreal re = m_state.real();
+  const sdrreal im = m_state.imag();
+  const sdrreal scale = 1.5f - 0.5f * (re * re + im * im);
+  m_state = sdrcomplex(re * scale, im * scale);
+  m_untilNormalised = NORMALISE_INTERVAL;
+}
+
+void
+Oscillator::mix(const sdrcomplex* pIn, sdrcomplex* pOut, uint32_t length)
+{
+  // Real arithmetic on local copies: std::complex multiplication checks for NaNs, by way of a
+  // function call, and the compiler can't keep members in registers.
+  const sdrreal stepRe = m_step.real();
+  const sdrreal stepIm = m_step.imag();
+  while (length > 0) {
+    const uint32_t count = std::min(length, m_untilNormalised);
+    sdrreal re = m_state.real();
+    sdrreal im = m_state.imag();
+    for (uint32_t i = 0; i < count; ++i) {
+      const sdrreal inRe = pIn[i].real();
+      const sdrreal inIm = pIn[i].imag();
+      pOut[i] = sdrcomplex(inRe * re - inIm * im, inRe * im + inIm * re);
+      const sdrreal nextRe = re * stepRe - im * stepIm;
+      im = re * stepIm + im * stepRe;
+      re = nextRe;
+    }
+    m_state = sdrcomplex(re, im);
+    m_untilNormalised -= count;
+    if (m_untilNormalised == 0) {
+      normalise();
+    }
+    pIn += count;
+    pOut += count;
+    length -= count;
+  }
 }

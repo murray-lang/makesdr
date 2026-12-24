@@ -53,9 +53,14 @@ public:
 
     arm_cfft_f32(fftInstance, interleavedBuffer, ifftFlag, 1);
 
-    if (normalise) {
-      for (uint32_t i = 0; i < inputLength; ++i) {
-        output[i] /= static_cast<sdrreal>(inputLength);
+    // CMSIS divides an inverse transform by its length, but not a forward one. The other
+    // Fft implementations divide only if asked to, whichever the direction.
+    const bool isNormalised = !forward;
+    if (normalise != isNormalised) {
+      const auto length = static_cast<sdrreal>(inputLength);
+      const sdrreal scale = normalise ? static_cast<sdrreal>(1.0) / length : length;
+      for (uint32_t i = 0; i < 2 * inputLength; ++i) {
+        interleavedBuffer[i] *= scale;
       }
     }
 

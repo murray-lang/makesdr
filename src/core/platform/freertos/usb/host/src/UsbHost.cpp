@@ -67,16 +67,25 @@ bool UsbHost::discover()
   return true;
 }
 
+ResultCode UsbHost::startThread()
+{
+  if (s_thread.isRunning()) {
+    return ResultCode::OK;
+  }
+  ResultCode rc = s_thread.start(configMINIMAL_STACK_SIZE*4, USB_HOST_THREAD_PRIORITY, "USB Host");
+  if (rc != ResultCode::OK) {
+    printf("Failed to start USB host thread\r\n");
+  }
+  return rc;
+}
+
 ResultCode UsbHost::open()
 {
   s_instance = this; // Set instance for callbacks
 
-  if (!s_thread.isRunning()) {
-    ResultCode rc = s_thread.start(configMINIMAL_STACK_SIZE*4, USB_HOST_THREAD_PRIORITY, "USB Host");
-    if (rc != ResultCode::OK) {
-      printf("Failed to start USB host thread\r\n");
-      return rc;
-    }
+  ResultCode rc = startThread();
+  if (rc != ResultCode::OK) {
+    return rc;
   }
 
   if (!m_mounted) {

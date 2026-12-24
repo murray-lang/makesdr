@@ -196,6 +196,12 @@ SECTIONS
     *(.data*)                /* .data* sections */
     *(DataQuickAccess)       /* quick access data section */
     KEEP(*(.jcr*))
+    /* Address tables of code built with -fPIC (liquid-dsp). They must be inside
+       __data_start__..__data_end__, or the startup code doesn't initialise them. */
+    *(.got.plt)
+    *(.igot.plt)
+    *(.got)
+    *(.igot)
     . = ALIGN(4);
     __data_end__ = .;        /* define a global symbol at data end */
   } > m_data
@@ -230,6 +236,19 @@ SECTIONS
   __DATA_END = __NDATA_ROM + (__noncachedata_init_end__ - __noncachedata_start__);
   text_end = ORIGIN(m_text) + LENGTH(m_text);
   ASSERT(__DATA_END <= text_end, "region m_text overflowed with text and data")
+
+  /* Big zero-initialised objects that don't need the DTCM's speed or DMA access (OCRAM is
+     cached): those declared BOARD_OCRAM_BSS, and the IF filter's work buffers. The startup
+     code only knows about .bss, so SystemInitHook() in board.c clears this. */
+  .ocram_bss (NOLOAD) :
+  {
+    . = ALIGN(32);
+    __ocram_bss_start__ = .;
+    *(.bss.ocram)
+    *libcore-common-dsp-filters-fir-custom.a:*(.bss .bss.*)
+    . = ALIGN(32);
+    __ocram_bss_end__ = .;
+  } > m_data2
 
   /* Uninitialized data section */
   .bss :

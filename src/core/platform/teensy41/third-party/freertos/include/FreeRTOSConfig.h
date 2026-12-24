@@ -68,6 +68,7 @@ extern uint32_t SystemCoreClock;
 #define INCLUDE_uxTaskGetStackHighWaterMark     1
 #define INCLUDE_xTaskGetCurrentTaskHandle       1
 #define INCLUDE_eTaskGetState                   1
+#define INCLUDE_xTaskGetHandle                  1
 
 /* Interrupt priorities. RT1062 implements 4 priority bits. */
 #ifdef __NVIC_PRIO_BITS

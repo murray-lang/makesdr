@@ -13,7 +13,11 @@ target_include_directories(core-common-dsp-transforms-power-spectrum INTERFACE
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-if (CPU_CORE STREQUAL "cm4")
+if (FRAMEWORK STREQUAL "teensy41")
+    target_link_libraries(core-common-dsp-transforms-power-spectrum INTERFACE
+            core-teensy41-dsp-transforms-fft
+    )
+elseif (CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-common-dsp-transforms-power-spectrum INTERFACE
             core-stm32h745i-cm4-dsp-transforms-fft
     )

@@ -70,6 +70,9 @@ target_compile_definitions(core-teensy41-nxp PUBLIC
         XIP_BOOT_HEADER_ENABLE=1        # emit IVT + boot data
         MCUXPRESSO_SDK
         SDK_DEBUGCONSOLE=1              # PRINTF -> SDK debug console (not newlib printf)
+        # Give up on a stuck I2C bus (or missing codec) after tens of ms: by default
+        # LPI2C waits for ever.
+        I2C_RETRY_TIMES=1000000U
         PRINTF_FLOAT_ENABLE=0
         PRINTF_ADVANCED_ENABLE=1        # SDK PRINTF: length modifiers (%lu), width/padding
 )

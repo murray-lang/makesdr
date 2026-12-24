@@ -15,6 +15,18 @@
 #include "board.h"
 #include "pin_mux.h"
 
+/* Called by SystemInit(), before .data and .bss are set up. */
+void SystemInitHook(void)
+{
+    extern uint32_t __ocram_bss_start__[];
+    extern uint32_t __ocram_bss_end__[];
+
+    for (volatile uint32_t *p = __ocram_bss_start__; p < __ocram_bss_end__; ++p)
+    {
+        *p = 0;
+    }
+}
+
 uint32_t BOARD_DebugConsoleSrcFreq(void)
 {
     uint32_t freq;

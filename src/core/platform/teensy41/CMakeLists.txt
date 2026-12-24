@@ -7,4 +7,7 @@ project(core-teensy41)
 add_subdirectory(NXP)           # vendored MCUXpresso SDK subset (see NXP/import.sh)
 add_subdirectory(board)         # boot header, linker script, clocks, pins, MPU, console
 add_subdirectory(audio)         # SGTL5000 + SAI/eDMA drivers
+add_subdirectory(audio/output)  # AudioOutput for the radio, on those
+add_subdirectory(dsp)           # FFT
+add_subdirectory(iq)            # IqSource for the radio: USB audio
 add_subdirectory(third-party)

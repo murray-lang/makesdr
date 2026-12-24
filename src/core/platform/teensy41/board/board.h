@@ -29,6 +29,10 @@
 /* W25Q64JV, 8 MB. Used by the SDK's IVT boot data (fsl_flexspi_nor_boot.h). */
 #define BOARD_FLASH_SIZE (0x800000U)
 
+/* Puts a big zero-initialised variable in OCRAM rather than the (small) DTCM. Not for DMA
+   buffers: OCRAM is cached. */
+#define BOARD_OCRAM_BSS __attribute__((section(".bss.ocram")))
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

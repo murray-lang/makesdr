@@ -23,3 +23,7 @@ target_link_libraries(core-common-iq-pipeline-stage-oscillator PUBLIC
         core-common-dsp-constants
         core-common-iq-pipeline-stage-base
 )
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

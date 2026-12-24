@@ -32,6 +32,9 @@ public:
     void exit() override;
 
     // Generic USB host callbacks
+    /** Starts the thread that runs the USB host stack, if it isn't running yet. */
+    static ResultCode startThread();
+
     static void onMount(uint8_t dev_addr);
     static void onUmount(uint8_t dev_addr);
 

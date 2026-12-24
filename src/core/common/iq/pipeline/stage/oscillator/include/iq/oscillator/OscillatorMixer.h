@@ -17,10 +17,7 @@ public:
       } else {
           const ComplexSamplesBuffer& input = buffers.input();
           ComplexSamplesBuffer& output = buffers.output();
-          for (uint32_t i = 0; i < inputLength; i++) {
-              output[i] = m_oscillator * input[i];
-              ++m_oscillator;
-          }
+          m_oscillator.mix(input.data(), output.data(), inputLength);
       }
     return inputLength;
   }

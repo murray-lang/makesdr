@@ -9,7 +9,6 @@
 #include <config/struct/SdrConfig.h>
 
 #include "settings/model/radio/ReceiverSettings.h"
-#include "stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h"
 
 
 template<typename RadioSettingsT>

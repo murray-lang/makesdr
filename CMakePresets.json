@@ -117,6 +117,18 @@
       "inherits": "teensy41",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "usb-audio-test" }
     },
+    {
+      "name": "teensy41-iq-rx-test-debug",
+      "displayName": "Teensy 4.1 IQ Receiver Test Debug",
+      "inherits": "teensy41",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "EXAMPLE": "iq-rx-test" }
+    },
+    {
+      "name": "teensy41-iq-rx-test-release",
+      "displayName": "Teensy 4.1 IQ Receiver Test Release",
+      "inherits": "teensy41",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "iq-rx-test" }
+    },
 
     {
       "name": "qt-dual-iq-split-radio-debug",
@@ -156,6 +168,8 @@
     { "name": "teensy41-usb-host-test-release", "displayName": "Teensy 4.1 USB Host Test Release", "configurePreset": "teensy41-usb-host-test-release", "targets": ["example-cm7-teensy41-usb-host-test"] },
     { "name": "teensy41-usb-audio-test-debug", "displayName": "Teensy 4.1 USB Audio Test Debug", "configurePreset": "teensy41-usb-audio-test-debug", "targets": ["example-cm7-teensy41-usb-audio-test"] },
     { "name": "teensy41-usb-audio-test-release", "displayName": "Teensy 4.1 USB Audio Test Release", "configurePreset": "teensy41-usb-audio-test-release", "targets": ["example-cm7-teensy41-usb-audio-test"] },
+    { "name": "teensy41-iq-rx-test-debug", "displayName": "Teensy 4.1 IQ Receiver Test Debug", "configurePreset": "teensy41-iq-rx-test-debug", "targets": ["example-cm7-teensy41-iq-rx-test"] },
+    { "name": "teensy41-iq-rx-test-release", "displayName": "Teensy 4.1 IQ Receiver Test Release", "configurePreset": "teensy41-iq-rx-test-release", "targets": ["example-cm7-teensy41-iq-rx-test"] },
     { "name": "qt-dual-iq-split-radio-debug", "displayName": "qt-dual-iq-split-radio Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["example-qt-dual-iq-split-radio"] },
     { "name": "qt-dual-iq-split-radio-release", "displayName": "qt-dual-iq-split-radio Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["example-qt-dual-iq-split-radio"] },
     { "name": "rpi-dual-iq-split-radio-debug", "displayName": "rpi-dual-iq-split-radio Debug (RPi)", "configurePreset": "rpi-dual-iq-split-radio-debug", "targets": ["example-rpi-dual-iq-split-radio"] },
@@ -172,8 +186,10 @@
     { "name": "teensy41-usb-host-test-release-flash", "displayName": "Flash Teensy 4.1 USB Host Test Release", "configurePreset": "teensy41-usb-host-test-release", "targets": ["FLASH_example-cm7-teensy41-usb-host-test"] },
     { "name": "teensy41-usb-audio-test-debug-flash", "displayName": "Flash Teensy 4.1 USB Audio Test Debug", "configurePreset": "teensy41-usb-audio-test-debug", "targets": ["FLASH_example-cm7-teensy41-usb-audio-test"] },
     { "name": "teensy41-usb-audio-test-release-flash", "displayName": "Flash Teensy 4.1 USB Audio Test Release", "configurePreset": "teensy41-usb-audio-test-release", "targets": ["FLASH_example-cm7-teensy41-usb-audio-test"] },
-    { "name": "qt-dual-iq-split-radio-debug-tests", "displayName": "Known-good tests Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests"] },
-    { "name": "qt-dual-iq-split-radio-release-tests", "displayName": "Known-good tests Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests"] }
+    { "name": "teensy41-iq-rx-test-debug-flash", "displayName": "Flash Teensy 4.1 IQ Receiver Test Debug", "configurePreset": "teensy41-iq-rx-test-debug", "targets": ["FLASH_example-cm7-teensy41-iq-rx-test"] },
+    { "name": "teensy41-iq-rx-test-release-flash", "displayName": "Flash Teensy 4.1 IQ Receiver Test Release", "configurePreset": "teensy41-iq-rx-test-release", "targets": ["FLASH_example-cm7-teensy41-iq-rx-test"] },
+    { "name": "qt-dual-iq-split-radio-debug-tests", "displayName": "Known-good tests Debug (linux)", "configurePreset": "qt-dual-iq-split-radio-debug", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests", "core-common-iq-oscillator-tests", "core-common-iq-resample-tests"] },
+    { "name": "qt-dual-iq-split-radio-release-tests", "displayName": "Known-good tests Release (linux)", "configurePreset": "qt-dual-iq-split-radio-release", "targets": ["ui-common-waterfall-tests", "core-common-transport-base-tests", "core-common-iq-oscillator-tests", "core-common-iq-resample-tests"] }
   ],
   "testPresets": [
     {
