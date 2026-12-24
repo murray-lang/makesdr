@@ -93,7 +93,7 @@ ResultCode
 DualIqRxTxUpdater::setCentreFrequency(int64_t frequency, bool final)
 {
   return notifyFieldUpdate(
-    FieldUpdate(active_bands_focus_band_rf_frequency, frequency, FieldUpdateMeaning::VALUE, final)
+    FieldUpdate(active_bands_focus_band_rf_frequency_value, frequency, FieldUpdateMeaning::VALUE, final)
   );
 }
 

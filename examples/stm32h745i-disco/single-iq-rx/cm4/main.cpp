@@ -13,6 +13,8 @@
 #include <test/settings/testRadioSettings.h>
 
 #include "IqSink/MyIqSink.h"
+#include <audio/SaiAudio.h>
+#include <iq/source/AdcIqSource.h>
 // #include <stm32h745i/setup/AdcConfig.h>
 
 #include "config/radioConfig.h"
@@ -185,6 +187,33 @@ extern "C" int main()
 
 }
 
+// Prints how well the CM4 is keeping up. The load is of all tasks but the idle one. Interrupts that
+// arrive while idle aren't in it: the ADC's and SAI's take perhaps 2%.
+static void reportLoad()
+{
+  static uint32_t s_lastTotal = 0;
+  static uint32_t s_lastIdle = 0;
+  const uint32_t total = portGET_RUN_TIME_COUNTER_VALUE();
+  const auto idle = static_cast<uint32_t>(ulTaskGetIdleRunTimeCounter());
+  const uint32_t elapsed = total - s_lastTotal;
+  const uint32_t idled = idle - s_lastIdle;
+  s_lastTotal = total;
+  s_lastIdle = idle;
+  const uint32_t load = (elapsed == 0 || idled > elapsed) ? 0 : 100U - static_cast<uint32_t>(100ULL * idled / elapsed);
+
+  const AdcIqSource* pIq = AdcIqSource::active();
+  const SaiAudio* pAudio = SaiAudio::active();
+  const TaskHandle_t iqTask = xTaskGetHandle("ADCIQ");
+  SAFE_PRINTF("[CM4]\t cpu %lu%%; I/Q dropped %lu, ADC errors %lu; audio dropped %lu, underruns %lu; "
+              "unused I/Q stack %lu words\r\n",
+              load,
+              pIq != nullptr ? pIq->droppedSamples() : 0UL,
+              pIq != nullptr ? pIq->adcErrors() : 0UL,
+              pAudio != nullptr ? pAudio->droppedOutputFrames() : 0UL,
+              pAudio != nullptr ? pAudio->outputUnderruns() : 0UL,
+              iqTask != nullptr ? static_cast<unsigned long>(uxTaskGetStackHighWaterMark(iqTask)) : 0UL);
+}
+
 static void prvRadioTask( void *pvParameters )
 {
   static SingleIqRxRadio radio(bandsByCategory, modeList, bandSettingsCache);
@@ -214,7 +243,7 @@ static void prvRadioTask( void *pvParameters )
   }
 
   TickType_t xLastWakeTime = xTaskGetTickCount();
-  const TickType_t xFrequency = pdMS_TO_TICKS(10);
+  const TickType_t xFrequency = pdMS_TO_TICKS(5000);
   while (1) {
     // vTaskDelay(pdMS_TO_TICKS(1000)); // Sleep to avoid wasting CPU
     // if (rc == ResultCode::OK) {
@@ -230,6 +259,7 @@ static void prvRadioTask( void *pvParameters )
 
     // Wait for next cycle
     vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    reportLoad();
   }
 }
 

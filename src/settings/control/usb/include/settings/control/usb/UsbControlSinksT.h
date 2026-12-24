@@ -52,6 +52,9 @@ public:
     for (auto& device : m_devices) {
       const ResultCode rc = visit([&settings] (auto&& dev) -> ResultCode
       {
+        if (!dev.isPresent()) {
+          return ResultCode::OK; // needsRefresh() says when it has been plugged in
+        }
         return dev.applySettings(settings);
       }, device);
       if (rc != ResultCode::OK) {
@@ -72,6 +75,23 @@ public:
       }
     }
     return ResultCode::OK;
+  }
+
+  /**
+   * True once each time a device has been plugged in (including before starting): it then needs
+   * all the settings. To be polled; a device must be there twice running, as its interfaces may
+   * not all be ready at first.
+   */
+  bool needsRefresh()
+  {
+    bool refresh = false;
+    for (size_t i = 0; i < m_devices.size() && i < MAX_USB_CONTROL_SINKS; ++i) {
+      const bool present = visit([](auto&& dev) { return dev.isPresent(); }, m_devices[i]);
+      m_presentPolls[i] = !present ? 0 : (m_presentPolls[i] < POLLS_TO_REFRESH + 1U) ? m_presentPolls[i] + 1U
+                                                                                       : m_presentPolls[i];
+      refresh = refresh || (m_presentPolls[i] == POLLS_TO_REFRESH);
+    }
+    return refresh;
   }
 
   ResultCode ptt(bool on) override
@@ -102,6 +122,9 @@ protected:
     return rc;
   }
 
+  static constexpr uint32_t POLLS_TO_REFRESH = 3;
+
   UsbControlSinkTypesT<RadioSettingsT>::VariantVector m_devices;
+  uint32_t m_presentPolls[MAX_USB_CONTROL_SINKS] = {};
 };
 

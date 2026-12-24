@@ -159,8 +159,8 @@ SingleIqRxRadio::ptt(bool on)
     m_control.ptt(true);
     m_receiver.ptt(true);
   } else {
-    m_receiver.ptt(true);
-    m_control.ptt(true);
+    m_receiver.ptt(false);
+    m_control.ptt(false);
   }
   return ResultCode::OK;
 }

@@ -32,12 +32,7 @@
  *   S        signal in the IF filter, dBFS, and the AGC's gain
  *   peak     strongest signal in the receiver's passband, dBFS, and its frequency
  *
- * The LED toggles while running. If something goes wrong the console says what and where:
- *   TRAP / FAULT  a failed assertion, stack overflow, fault etc.; the LED then flickers fast
- *   STUCK         the console task hasn't run for a while; prints where each task is.
- *   BLOCKED       as STUCK, but not even the watchdog task can run: an interrupt that never
- *                 stops, or a loop with FreeRTOS's interrupts masked.
- *                 Look the addresses up with arm-none-eabi-addr2line -Cfe <elf>.
+ * The LED toggles while running. If something goes wrong, see teensy41/diagnostics.
  */
 #include <algorithm>
 #include <cmath>
@@ -51,6 +46,7 @@
 #include "fsl_debug_console.h"
 #include "fsl_lpuart.h"
 #include "pin_mux.h"
+#include "teensy41/diagnostics/Diagnostics.h"
 
 #include <tinyusb/host/usb_host.h>
 #include <tinyusb/host/usbh.h>
@@ -319,8 +315,6 @@ uint8_t g_lineInLevel = 0;
 float g_ifGainDb = 20.0f;
 float g_volume = 0.6f;
 bool g_receiverStarted = false;
-volatile TickType_t g_consoleAlive = 0;   // when the console task last came round
-volatile TickType_t g_watchdogAlive = 0;  // likewise the watchdog task
 
 // ---- Settings ----
 
@@ -466,7 +460,7 @@ sendSamples(const char* pName, uint32_t rateHz, const int16_t* pSamples, uint32_
     }
     line[n] = 0;
     PRINTF("%s\r\n", line);
-    g_consoleAlive = xTaskGetTickCount(); // this takes a while
+    teensy41::diagnostics::alive(); // this takes a while
   }
   PRINTF("END %s\r\n", pName);
 }
@@ -479,7 +473,7 @@ recordAndSend()
   g_recording.on = true;
   for (uint32_t i = 0; i < 40 && g_recording.audioCount < Recording::AUDIO_FRAMES; ++i) {
     vTaskDelay(pdMS_TO_TICKS(100));
-    g_consoleAlive = xTaskGetTickCount();
+    teensy41::diagnostics::alive();
   }
   g_recording.on = false;
   sendSamples("iq", g_pRig->rateHz, g_recording.iq, 2 * g_recording.iqCount);
@@ -594,17 +588,6 @@ report()
          (int)std::lround(g_meters.agcGainDb()), (int)std::lround(g_meters.peakDb()), (unsigned)(peakHz / 1000));
 }
 
-void
-printMemory()
-{
-  const TaskHandle_t iqTask = xTaskGetHandle(g_pRig == &SOFTROCK ? "SHIELDIQ" : "USBIQ");
-  const TaskHandle_t usbTask = xTaskGetHandle("USB Host");
-  PRINTF("unused stack (words): console %u, I/Q %u, USB %u; free heap %u bytes\r\n",
-         (unsigned)uxTaskGetStackHighWaterMark(nullptr),
-         iqTask != nullptr ? (unsigned)uxTaskGetStackHighWaterMark(iqTask) : 0U,
-         usbTask != nullptr ? (unsigned)uxTaskGetStackHighWaterMark(usbTask) : 0U, (unsigned)xPortGetFreeHeapSize());
-}
-
 /** 1, 2 or 3: see the top. */
 char
 chooseSetup()
@@ -613,7 +596,7 @@ chooseSetup()
   PRINTF("press 1 for FunCube, 2 for FunCube + wired shield, 3 for SoftRock\r\n");
   for (uint32_t i = 0; i < 50; ++i) {
     vTaskDelay(pdMS_TO_TICKS(100));
-    g_consoleAlive = xTaskGetTickCount();
+    teensy41::diagnostics::alive();
     if ((LPUART_GetStatusFlags(LPUART6) & kLPUART_RxDataRegFullFlag) != 0U) {
       const char key = static_cast<char>(LPUART_ReadByte(LPUART6));
       if (key >= '1' && key <= '3') {
@@ -683,7 +666,7 @@ consoleTask(void*)
   uint32_t reports = 0;
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(10));
-    g_consoleAlive = xTaskGetTickCount();
+    teensy41::diagnostics::alive();
     // The device forgets its settings when unplugged, so send them each time it appears.
     // Its HID interface may be ready slightly after the device itself.
     const bool present = tuh_mounted(1);
@@ -703,79 +686,13 @@ consoleTask(void*)
         report();
       }
       if (++reports % 15 == 5) {
-        printMemory();
+        teensy41::diagnostics::printMemory();
       }
     }
     if ((LPUART_GetStatusFlags(LPUART6) & kLPUART_RxDataRegFullFlag) != 0U) {
       handleKey(static_cast<char>(LPUART_ReadByte(LPUART6)));
     }
   }
-}
-
-// ---- Finding out where it's stuck (no debugger on Teensy) ----
-
-/** Prints what look like return addresses in a stack, innermost first. */
-void
-printCallers(const uint32_t* pStack)
-{
-  extern const uint32_t textEnd __asm__("__etext");
-  constexpr uint32_t TEXT_START = 0x60002400U;
-  constexpr uint32_t DTCM_END = 0x20020000U;
-  const auto end = reinterpret_cast<uint32_t>(&textEnd);
-  for (uint32_t i = 0, found = 0; i < 400 && found < 16 && reinterpret_cast<uint32_t>(pStack + i) < DTCM_END; ++i) {
-    if ((pStack[i] & 1U) != 0 && pStack[i] > TEXT_START && pStack[i] < end) {
-      PRINTF(" %x", (unsigned)(pStack[i] - 1U));
-      ++found;
-    }
-  }
-  PRINTF("\r\n");
-}
-
-/** Where a task that isn't running left off, from the registers FreeRTOS saved on its stack. */
-void
-printTask(const char* pName)
-{
-  const TaskHandle_t task = xTaskGetHandle(pName);
-  if (task == nullptr) {
-    return;
-  }
-  const uint32_t* pSaved = *reinterpret_cast<const uint32_t* const*>(task); // the TCB starts with its stack pointer
-  const bool hasFp = (pSaved[8] & 0x10U) == 0;                              // r4-r11, then EXC_RETURN
-  const uint32_t* pFrame = pSaved + 9 + (hasFp ? 16 : 0);                   // r0-r3, r12, lr, pc, xpsr
-  PRINTF("  %s: state %u, pc %x lr %x, callers", pName, (unsigned)eTaskGetState(task), (unsigned)pFrame[6],
-         (unsigned)pFrame[5]);
-  printCallers(pFrame + 8);
-}
-
-/** Outranks everything else, to report when the console task gets nowhere. */
-void
-watchdogTask(void*)
-{
-  for (uint32_t seconds = 1;; ++seconds) {
-    vTaskDelay(pdMS_TO_TICKS(1000));
-    g_watchdogAlive = xTaskGetTickCount();
-    if (seconds % 3 == 0 && xTaskGetTickCount() - g_consoleAlive >= pdMS_TO_TICKS(3000)) {
-      PRINTF("STUCK\r\n");
-      printTask("console");
-      printTask("USBIQ");
-      printTask("SHIELDIQ");
-      printTask("USB Host");
-    }
-  }
-}
-
-/** A timer interrupt every second that nothing but a fault or cpsid can hold off. */
-void
-startBlockedMonitor()
-{
-  CLOCK_EnableClock(kCLOCK_Pit);
-  PIT->MCR = 0;
-  PIT->CHANNEL[0].TCTRL = 0; // the boot ROM leaves it running, and LDVAL only loads on a restart
-  PIT->CHANNEL[0].LDVAL = CLOCK_GetFreq(kCLOCK_PerClk) - 1U;
-  PIT->CHANNEL[0].TFLG = PIT_TFLG_TIF_MASK;
-  PIT->CHANNEL[0].TCTRL = PIT_TCTRL_TIE_MASK | PIT_TCTRL_TEN_MASK;
-  NVIC_SetPriority(PIT_IRQn, 0); // so it mustn't call FreeRTOS
-  NVIC_EnableIRQ(PIT_IRQn);
 }
 
 } // namespace
@@ -797,128 +714,9 @@ main()
   printHelp();
 
   xTaskCreate(consoleTask, "console", 4096, nullptr, 1, nullptr);
-  startBlockedMonitor();
-  xTaskCreate(watchdogTask, "watchdog", 512, nullptr, 8, nullptr);
+  static const char* const TASKS[] = { "console", "USBIQ", "SHIELDIQ", "USB Host", nullptr };
+  teensy41::diagnostics::start(TASKS);
   vTaskStartScheduler();
   for (;;) {
   }
 }
-
-// ---- Traps ----
-
-namespace {
-[[noreturn]] void
-flicker()
-{
-  __disable_irq();
-  for (;;) {
-    BOARD_LedToggle();
-    for (uint32_t i = 0; i < 2000000U; ++i) {
-      __NOP(); // not optimised away
-    }
-  }
-}
-} // namespace
-
-extern "C" {
-
-/** configASSERT */
-void
-vAssertCalled(const char* pFile, int line)
-{
-  __disable_irq();
-  PRINTF("\r\nTRAP: FreeRTOS assertion, %s:%d, callers", pFile, line);
-  printCallers(static_cast<const uint32_t*>(__builtin_frame_address(0)));
-  flicker();
-}
-
-/** assert(), e.g. in the NXP drivers. newlib's would hang silently. */
-void
-__assert_func(const char* pFile, int line, const char*, const char* pExpression)
-{
-  __disable_irq();
-  PRINTF("\r\nTRAP: assert(%s), %s:%d, callers", pExpression, pFile, line);
-  printCallers(static_cast<const uint32_t*>(__builtin_frame_address(0)));
-  flicker();
-}
-
-/** Where abort() ends up. */
-void
-_exit(int code)
-{
-  __disable_irq();
-  PRINTF("\r\nTRAP: exit(%d), callers", code);
-  printCallers(static_cast<const uint32_t*>(__builtin_frame_address(0)));
-  flicker();
-}
-
-void
-vApplicationMallocFailedHook(void)
-{
-  __disable_irq();
-  PRINTF("\r\nTRAP: FreeRTOS heap exhausted, %u bytes free, callers", (unsigned)xPortGetFreeHeapSize());
-  printCallers(static_cast<const uint32_t*>(__builtin_frame_address(0)));
-  flicker();
-}
-
-void
-vApplicationStackOverflowHook(TaskHandle_t, char* pName)
-{
-  __disable_irq();
-  PRINTF("\r\nTRAP: stack overflow in task %s\r\n", pName);
-  flicker();
-}
-
-__attribute__((used)) void
-reportFault(const uint32_t* pFrame)
-{
-  PRINTF("\r\nFAULT: pc %x lr %x CFSR %x HFSR %x BFAR %x MMFAR %x, callers", (unsigned)pFrame[6], (unsigned)pFrame[5],
-         (unsigned)SCB->CFSR, (unsigned)SCB->HFSR, (unsigned)SCB->BFAR, (unsigned)SCB->MMFAR);
-  printCallers(pFrame + 8);
-  flicker();
-}
-
-/** pFrame: what the timer interrupted. */
-__attribute__((used)) void
-reportBlocked(const uint32_t* pFrame)
-{
-  static TickType_t s_lastAlive = 0;
-  static uint32_t s_blockedSeconds = 0;
-  PIT->CHANNEL[0].TFLG = PIT_TFLG_TIF_MASK;
-
-  s_blockedSeconds = (g_watchdogAlive == s_lastAlive) ? s_blockedSeconds + 1U : 0U;
-  s_lastAlive = g_watchdogAlive;
-  if (s_blockedSeconds >= 3U) {
-    const uint32_t exception = pFrame[7] & 0x1FFU; // 0 = a task, 16 + n = IRQ n
-    PRINTF("\r\nBLOCKED: in exception %u, pc %x lr %x, basepri %x, USBSTS %x USBINTR %x PORTSC %x USBCMD %x, callers",
-           (unsigned)exception, (unsigned)pFrame[6], (unsigned)pFrame[5], (unsigned)__get_BASEPRI(),
-           (unsigned)USB2->USBSTS, (unsigned)USB2->USBINTR, (unsigned)USB2->PORTSC1, (unsigned)USB2->USBCMD);
-    printCallers(pFrame + 8);
-    PRINTF("  interrupts active %x %x %x %x %x, pending %x %x %x %x %x\r\n", (unsigned)NVIC->IABR[0],
-           (unsigned)NVIC->IABR[1], (unsigned)NVIC->IABR[2], (unsigned)NVIC->IABR[3], (unsigned)NVIC->IABR[4],
-           (unsigned)(NVIC->ISPR[0] & NVIC->ISER[0]), (unsigned)(NVIC->ISPR[1] & NVIC->ISER[1]),
-           (unsigned)(NVIC->ISPR[2] & NVIC->ISER[2]), (unsigned)(NVIC->ISPR[3] & NVIC->ISER[3]),
-           (unsigned)(NVIC->ISPR[4] & NVIC->ISER[4]));
-    if (exception == 16U + USB_OTG2_IRQn) {
-      NVIC_DisableIRQ(USB_OTG2_IRQn); // see what happens without it
-      PRINTF("  USB interrupt turned off\r\n");
-    }
-    s_blockedSeconds = 0;
-  }
-  __DSB(); // or the cleared flag might not be seen before returning
-}
-
-__attribute__((naked)) void
-PIT_IRQHandler(void)
-{
-  __asm volatile("tst lr, #4 \n ite eq \n mrseq r0, msp \n mrsne r0, psp \n b reportBlocked");
-}
-
-__attribute__((naked)) void
-HardFault_Handler(void)
-{
-  // The stack in use when it happened: the task's or the interrupts'
-  __asm volatile("tst lr, #4 \n ite eq \n mrseq r0, msp \n mrsne r0, psp \n b reportFault");
-}
-
-} // extern "C"

@@ -60,6 +60,11 @@ set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -x assembler-with-cpp -MMD -MP")
 # Build type specific flags
 set(CMAKE_C_FLAGS_DEBUG "-g3 -O0 -g")
 set(CMAKE_CXX_FLAGS_DEBUG "-g3 -O0 -g")
+if (BOARD STREQUAL "teensy41")
+    # Unoptimised, the code that runs from the ITCM doesn't fit in it
+    set(CMAKE_C_FLAGS_DEBUG "-g3 -Og -g")
+    set(CMAKE_CXX_FLAGS_DEBUG "-g3 -Og -g")
+endif()
 #set(CMAKE_C_FLAGS_RELEASE "-Os -flto")
 #set(CMAKE_CXX_FLAGS_RELEASE "-Os  -flto")
 set(CMAKE_C_FLAGS_RELEASE "-Os")

@@ -17,8 +17,8 @@ add_library(core-stm32h745i-audio STATIC ${STM32_AUDIO_FILES})
 #   SAIAUDIO_DMA_HALF_FRAMES / 48000 s). The buffer is 2 * SAIAUDIO_DMA_HALF_FRAMES * 4 bytes in the
 #   linker's .dma_buffer section (DMA_RAM, 4K on the CM4, shared with AdcIqSource's buffer).
 # SAIAUDIO_OUT_QUEUE_FRAMES
-#   Stereo frames (4 bytes each) queued between the RX pipeline and the output DMA IRQ. It must
-#   hold more than one pipeline output packet plus one DMA half. The extra absorbs the slow drift
+#   Stereo frames (4 bytes each, at 24 kHz) queued between the RX pipeline and the output DMA IRQ.
+#   The pipeline delivers 1024 at a time, and it must hold three times that. The extra absorbs the slow drift
 #   between the ADC's sample clock (TIM6) and the SAI's (PLL2P).
 set(SAIAUDIO_DMA_HALF_FRAMES 256 CACHE STRING "Frames per half of the SAI audio circular DMA buffer")
 set(SAIAUDIO_OUT_QUEUE_FRAMES 3072 CACHE STRING "Stereo frames queued for SAI audio output")
@@ -41,6 +41,7 @@ target_include_directories(core-stm32h745i-audio PUBLIC
 target_link_libraries(core-stm32h745i-audio PUBLIC
         config-struct
         core-common-audio-base
+        core-common-iq-pipeline-stage-resample
         core-common-samples
         core-freertos-thread
         etl::etl

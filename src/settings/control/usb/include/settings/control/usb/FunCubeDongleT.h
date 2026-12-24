@@ -110,6 +110,17 @@ public:
   void close() override { m_hid.close(); }
   void exit() override { m_hid.exit(); }
 
+  /** Plugged in? Always true where the platform's USB code can't tell. */
+  [[nodiscard]] bool isPresent() const
+  {
+    return [](const auto& host) {
+      if constexpr (requires { host.isMounted(); }) {
+        return host.isMounted();
+      }
+      return true;
+    }(m_hid);
+  }
+
 protected:
   ResultCode transactReport(uint8_t buf[65])
   {

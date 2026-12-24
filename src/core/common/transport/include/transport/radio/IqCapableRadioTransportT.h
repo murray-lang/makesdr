@@ -116,6 +116,9 @@ public:
     m_updateTransport.connectFieldUpdateSink(updateSink);
   }
 
+  // Connect before start(). See IDispatchThreadHost::dispatchThreadPolled().
+  void connectPoll(IDispatchThreadPoll* pPoll) { m_pPoll = pPoll; }
+
   RxMeteringPublisher* getRxMeteringPublisher() override { return m_rxMeteringTransport.getRxMeteringPublisher(); }
   IqPublisher* getIqPublisher() override { return nullptr; }
   SpectrumPublisher* getSpectrumPublisher() override { return m_spectrumTransport.getSpectrumPublisher(); }
@@ -141,7 +144,15 @@ private:
 
   // Declaration order matters: the dispatch thread is constructed before the
   // recipients that register with it, and destroyed after them.
+  void dispatchThreadPolled() override
+  {
+    if (m_pPoll != nullptr) {
+      m_pPoll->dispatchThreadPolled();
+    }
+  }
+
   DispatchThreadT m_dispatchThread;
+  IDispatchThreadPoll* m_pPoll = nullptr;
 
   RecipientSideT<SettingsRadioSideRingsT<SettingsRingsT>, RecipientT> m_settingsTransport;
   RecipientSideT<UpdateRadioSideRingsT<UpdateRingsT>, RecipientT>     m_updateTransport;

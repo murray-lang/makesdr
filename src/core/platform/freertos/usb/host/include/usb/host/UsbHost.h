@@ -35,6 +35,9 @@ public:
     /** Starts the thread that runs the USB host stack, if it isn't running yet. */
     static ResultCode startThread();
 
+    /** Is the device plugged in and enumerated? */
+    [[nodiscard]] bool isMounted() const { return m_mounted; }
+
     static void onMount(uint8_t dev_addr);
     static void onUmount(uint8_t dev_addr);
 
@@ -66,7 +69,7 @@ protected:
 
   // Device tracking
   uint8_t m_devAddr;
-  bool m_mounted;
+  volatile bool m_mounted;
 
   // Singleton access for callbacks
   static UsbHost* s_instance;

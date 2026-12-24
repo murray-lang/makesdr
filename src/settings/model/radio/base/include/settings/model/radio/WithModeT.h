@@ -17,6 +17,8 @@ public:
   {
   }
 
+  // Which kind of value is held, not whether it has changed: unlike has_*,
+  // which_* isn't cleared once a change has been processed.
   [[nodiscard]] bool isModeRequest() const { return m_rawModeSettings.which_mode_or_request == requestTag; }
   [[nodiscard]] bool isMode() const { return m_rawModeSettings.which_mode_or_request == modeTag; }
   [[nodiscard]] Mode::Type modeRequest() const { return m_modeRequest; }

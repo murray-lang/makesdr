@@ -7,6 +7,7 @@
 
 #include <radios/base/RadioBase.h>
 #include <settings/control/radio/RadioControlT.h>
+#include <transport/IDispatchThreadHost.h>
 
 #include <thread/Mutex.h>
 
@@ -17,13 +18,29 @@
 #include <transport/qt/globalQtDualIqSplitRings.h>
 
 using SplitBandDualIqTransport = QtIqCapableRadioTransportT<QtSplitBandDualIqSettingsRings>;
+#elif defined(IS_TEENSY41)
+#include <transport/radio/IqCapableRadioTransportT.h>
+#include <transport/freertos/TaskDispatchThread.h>
+#include <transport/freertos/TaskRecipientT.h>
+#include <transport/teensy41/globalTeensy41DualIqSplitRings.h>
+
+using SplitBandDualIqTransport = IqCapableRadioTransportT<
+  TaskRecipientT,
+  TaskDispatchThread,
+  Teensy41SplitBandDualIqSettingsRings,
+  TaskUpdateMessageRings,
+  TaskMetaMessageRings,
+  TaskRxMeteringMessageRings,
+  TaskSpectrumMessageRings
+>;
 #endif
 
 class SplitBandDualIqRxTxRadio :
   public RadioBase,
   public RadioSettingsSinkT<SplitBandDualIqRxTxSettings>,
   public MessageSinkT<SplitBandDualIqRxTxSettings>,
-  public MessageSinkT<FieldUpdateMessage>
+  public MessageSinkT<FieldUpdateMessage>,
+  private IDispatchThreadPoll
 {
 
 public:
@@ -58,6 +75,8 @@ public:
 protected:
   // ResultCode applyFieldUpdate(const FieldUpdate& update, PayloadSource source);
   ResultCode processCurrentSettings();
+  // On the transport's thread, as all settings changes are once started
+  void dispatchThreadPolled() override;
   ResultCode handleRequest(RadioCommander::Requests cmd);
   ResultCode sendCapabilities();
   ResultCode sendSettings();

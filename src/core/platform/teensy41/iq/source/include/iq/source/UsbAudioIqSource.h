@@ -64,7 +64,10 @@ public:
 
 private:
   static constexpr uint32_t NO_DEVICE = UINT32_MAX;
-  static constexpr uint32_t READ_FRAMES = 256;
+  // All that TinyUSB can have waiting (its FIFO's size), not just what we'd like at a time.
+  // tuh_audio_read() can return more than it is asked for: its TU_MIN() macro counts what is
+  // waiting twice, and a packet may arrive in between.
+  static constexpr uint32_t READ_FRAMES = 2048;
 
   void startStream();
   void readStream();

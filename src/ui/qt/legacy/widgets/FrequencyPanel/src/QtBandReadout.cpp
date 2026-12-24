@@ -252,7 +252,7 @@ void QtBandReadout::applyBandSettings(
   if (m_vfoB != nullptr) {
     m_vfoB->applyBandSettings(bandSettings, false, isFocusBand, isTxBand);
   }
-  applyPipelineChanges(bandSettings, /*onlyIfChanged*/ false);
+  applyPipelineChanges(bandSettings);
 }
 
 void QtBandReadout::applyFrequencyChanges(QtVfoReadout* readout,
@@ -267,11 +267,11 @@ void QtBandReadout::applyFrequencyChanges(QtVfoReadout* readout,
   }
 }
 
-void QtBandReadout::applyPipelineChanges(const IBandSettingsView* bandSettings, bool onlyIfChanged)
+void QtBandReadout::applyPipelineChanges(const IBandSettingsView* bandSettings)
 {
   if (!bandSettings) return;
 
-  const auto applyMode = [onlyIfChanged](QtVfoReadout* readout, const RxPipelineSettings* pipeline) {
+  const auto applyMode = [](QtVfoReadout* readout, const RxPipelineSettings* pipeline) {
     if (!readout) return;
 
     if (!pipeline) {
@@ -279,8 +279,9 @@ void QtBandReadout::applyPipelineChanges(const IBandSettingsView* bandSettings, 
       return;
     }
 
-    // Only update on changes, if requested.
-    if (onlyIfChanged && !pipeline->base().isMode()) {
+    // No mode to show until a mode request has been resolved. Setting the same
+    // text again costs nothing: the button ignores it.
+    if (!pipeline->base().isMode()) {
       return;
     }
 

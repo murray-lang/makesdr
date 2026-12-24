@@ -51,6 +51,7 @@ public:
     m_rawSettings.has_max_negative_offset = true;
   }
 
+  /** maxNegative and maxPositive: how far below and above the centre this may be tuned. */
   bool clampToNyquistLimits(const BandRfSettings& bandRfSettings, int32_t maxNegative, int32_t maxPositive)
   {
     m_rawSettings.has_max_negative_offset = true;
@@ -60,7 +61,7 @@ public:
 
     int64_t centreFreq = bandRfSettings.frequency();
     int64_t vfo = frequency();
-    auto offset = static_cast<int32_t>(centreFreq - vfo);
+    const int64_t offset = vfo - centreFreq;
     if (offset > maxPositive) {
       setFrequency(centreFreq + maxPositive);
       m_rawSettings.has_frequency = true;

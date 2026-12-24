@@ -45,13 +45,7 @@ public:
     // Perform FFT (0 = forward, 1 = inverse)
     uint32_t ifftFlag = forward ? 0 : 1;
 
-    const arm_cfft_instance_f32* fftInstance =
-      inputLength == 1024 ? &arm_cfft_sR_f32_len1024 :
-      inputLength == 2048 ? &arm_cfft_sR_f32_len2048 :
-      inputLength == 4096 ? &arm_cfft_sR_f32_len4096 :
-      nullptr;
-
-    arm_cfft_f32(fftInstance, interleavedBuffer, ifftFlag, 1);
+    arm_cfft_f32(instanceFor(inputLength), interleavedBuffer, ifftFlag, 1);
 
     // CMSIS divides an inverse transform by its length, but not a forward one. The other
     // Fft implementations divide only if asked to, whichever the direction.
@@ -68,6 +62,25 @@ public:
   }
 
 protected:
+  static_assert(MAX_SIZE >= 1024 && MAX_SIZE <= 4096);
+
+  // Mentions only the lengths up to MAX_SIZE: each has tables of up to 40KB, which would be
+  // linked in even if not needed, unless the optimiser happened to see that
+  static const arm_cfft_instance_f32* instanceFor(uint32_t length)
+  {
+    if constexpr (MAX_SIZE >= 4096) {
+      if (length == 4096) {
+        return &arm_cfft_sR_f32_len4096;
+      }
+    }
+    if constexpr (MAX_SIZE >= 2048) {
+      if (length == 2048) {
+        return &arm_cfft_sR_f32_len2048;
+      }
+    }
+    return length == 1024 ? &arm_cfft_sR_f32_len1024 : nullptr;
+  }
+
   WindowType m_windowType;
   WindowFunction m_window;
 

@@ -4,6 +4,7 @@
 #include <ResultCode.h>
 #include <audio/AudioOutputBase.h>
 #include <audio/AudioSink.h>
+#include <iq/resample/Interpolator.h>
 #include <samples/SampleTypes.h>
 #include <config/struct/SaiAudioConfig.h>
 
@@ -17,7 +18,8 @@
 #include <cstdint>
 
 // Half-duplex audio through the STM32H745I-DISCO's WM8994 codec, using the BSP audio driver:
-//  - Receive: 16-bit stereo to the headphone/line-out jack (SAI2 Block A, slots 0 and 2).
+//  - Receive: 16-bit stereo to the headphone/line-out jack (SAI2 Block A, slots 0 and 2). The
+//    pipeline delivers it at pipelineRateHz, and the DMA IRQ interpolates it to the codec's rate.
 //  - Transmit: line-in (SAI2 Block B, slot 0, mono) to the mic sink. The mic goes through an
 //    external amplifier into the line-in jack.
 // Only one direction runs at a time. setTransmit() switches by stopping the codec and
@@ -33,9 +35,14 @@ public:
   // PLL2P (see MX_SAI2_ClockConfig() in setup3).
   static constexpr uint32_t sampleRateHz = 48000;
 
+  // The rate of the audio given to addAudioData(). Low, because the pipeline's IF filter (its
+  // biggest cost), AGC and demodulator run at this rate.
+  static constexpr uint32_t pipelineRateHz = 24000;
+  static constexpr uint32_t interpolation = sampleRateHz / pipelineRateHz;
+
   // Frames per half of the circular DMA buffer. The DMA IRQ fires once per half.
   static constexpr uint32_t dmaHalfFrames = SAIAUDIO_DMA_HALF_FRAMES;
-  // Stereo frames queued between the pipeline thread and the output DMA IRQ.
+  // Stereo frames, at pipelineRateHz, queued between the pipeline thread and the output DMA IRQ.
   static constexpr uint32_t outQueueFrames = SAIAUDIO_OUT_QUEUE_FRAMES;
   // Mono samples queued between the input DMA IRQ and the mic thread.
   static constexpr uint32_t inQueueSamples = 4 * dmaHalfFrames;
@@ -54,8 +61,8 @@ public:
   ResultCode applyAfSettings(const AfSettings& afSettings) override;
 
   // Starts the codec in the current direction: receive (speaker) unless setTransmit(true) was
-  // called. maxPacketFrames is the largest packet addAudioData() will be given. It sets how much
-  // output is buffered before playback begins.
+  // called. maxPacketFrames is the most frames the pipeline outputs per input packet, not counting
+  // what its IF filter saves up. It sets how much output is buffered before playback begins.
   ResultCode start(uint32_t maxPacketFrames) override;
   void stop() override;
 
@@ -70,6 +77,9 @@ public:
 
   // Receives mic audio (mono, sampleRateHz) on SaiAudio's own thread while transmitting.
   void setMicSink(AudioSink* pSink) { m_pMicSink = pSink; }
+
+  // The started instance, or nullptr. For diagnostics.
+  static const SaiAudio* active() { return s_active; }
 
   // Diagnostics
   [[nodiscard]] uint32_t outputUnderruns() const { return m_outputUnderruns; }      // DMA half short of data
@@ -95,6 +105,7 @@ private:
   void stopCurrentDirection();
 
   void fillOutputHalf(uint32_t* half);         // IRQ context
+  void takeFrames(sdrcomplex* pFrames, uint32_t frameCount); // IRQ context
   void drainInputHalf(const int16_t* half);    // IRQ context
 
   static SaiAudio* s_active;
@@ -103,6 +114,12 @@ private:
   std::atomic<Direction> m_direction;
   bool m_isStarted;
   bool m_transmit;
+
+  // IRQ only: here rather than on its stack
+  static constexpr uint32_t chunkFrames = 32;
+  Interpolator m_interpolator;
+  sdrcomplex m_chunk[chunkFrames];                  // left + j right
+  sdrcomplex m_raisedChunk[chunkFrames * interpolation];
 
   // Output: L in bits [15:0], R in bits [31:16], i.e. the halfword order the DMA sends.
   etl::queue_spsc_atomic<uint32_t, outQueueFrames> m_outQueue;

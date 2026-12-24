@@ -53,7 +53,7 @@ public:
     );
 
   void applyFrequencyChanges(const IBandSettingsView* bandSettings, bool onlyIfChanged = true);
-  void applyPipelineChanges(const IBandSettingsView* bandSettings, bool onlyIfChanged = true);
+  void applyPipelineChanges(const IBandSettingsView* bandSettings);
 
   void setWidgetProperties(bool repolish = true);
 

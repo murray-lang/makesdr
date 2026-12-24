@@ -33,6 +33,9 @@ public:
 
   uint32_t getSampleRate() const override { return m_pConfig->sampleRate; };
 
+  // The running source, or nullptr. For diagnostics.
+  static const AdcIqSource* active() { return s_active; }
+
   // Diagnostics: samples dropped because the queue was full, and ADC/DMA error callbacks seen.
   [[nodiscard]] uint32_t droppedSamples() const { return m_droppedSamples; }
   [[nodiscard]] uint32_t adcErrors() const { return m_adcErrors; }

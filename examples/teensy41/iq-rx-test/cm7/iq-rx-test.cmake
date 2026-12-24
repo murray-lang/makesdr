@@ -16,6 +16,7 @@ target_link_libraries(example-cm7-teensy41-iq-rx-test PRIVATE
         settings-model-meta-band
         settings-model-meta-mode
         core-teensy41-board
+        core-teensy41-diagnostics
         core-platform-freertos
 )
 target_link_options(example-cm7-teensy41-iq-rx-test PRIVATE

@@ -162,8 +162,8 @@ DualIqRxTxRadio::ptt(bool on)
     m_control.ptt(true);
     m_transceiver.ptt(true);
   } else {
-    m_transceiver.ptt(true);
-    m_control.ptt(true);
+    m_transceiver.ptt(false);
+    m_control.ptt(false);
   }
   return ResultCode::OK;
 }

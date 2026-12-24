@@ -56,6 +56,7 @@ UsbAudioIqSource::configure(const Config::AudioSignalIqSource::Fields& config)
 ResultCode
 UsbAudioIqSource::start(uint32_t maxPacketFrames)
 {
+  static_assert(READ_FRAMES * BYTES_PER_FRAME >= CFG_TUH_AUDIO_STREAM_BUFSIZE, "See READ_FRAMES");
   if (m_running || s_pActive != nullptr) {
     return ResultCode::ERR_AUDIO_INPUT_DRIVER_ALREADY_STARTED;
   }

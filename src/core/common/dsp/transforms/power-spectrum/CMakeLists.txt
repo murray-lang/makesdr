@@ -30,3 +30,11 @@ else()
             core-common-dsp-transforms-fft-pocket
     )
 endif()
+
+target_link_libraries(core-common-dsp-transforms-power-spectrum INTERFACE
+        core-common-dsp-constants
+)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

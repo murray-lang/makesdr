@@ -55,23 +55,34 @@ void Error_Handler(void)
 // rising edge starts one conversion, so the RATIO conversions averaged into each output sample are
 // spread evenly over the output sample period. That makes the oversampler a boxcar low-pass at the
 // output rate, which rejects wideband noise that would otherwise alias, as well as averaging the
-// ADC's own noise (10*log10(16) = 12 dB less for white noise). AdcIqSource reads Ratio and
+// ADC's own noise (10*log10(RATIO) less for white noise). AdcIqSource reads Ratio and
 // RightBitShift back to set LPTIM1 and to scale samples.
 //  - LPTIM1 is clocked from PLL2P (49.152 MHz), which is also the SAI2 kernel clock. The SAI frame
-//    clock is PLL2P / 1024 at 48 kHz (1536 at 32 kHz), so RATIO must divide that for the ADC to be
-//    locked to the SAI (no drift): 1024 / 16 = 64 LPTIM counts per conversion at 48 kHz.
-//  - Conversion rate: 48 kHz * 16 = 768 kHz per ADC. The ADC clock is PLL2P / 2 (ASYNC_DIV2) / 2
+//    clock is PLL2P / 1024 at 48 kHz (1536 at 32 kHz), so there must be a whole number of LPTIM
+//    counts per conversion for the ADC to be locked to the SAI (no drift): 64 at 768 kHz.
+//  - Conversion rate: at most 768 kHz per ADC. The ADC clock is PLL2P / 2 (ASYNC_DIV2) / 2
 //    (Rev.V internal divider) = 12.288 MHz, giving 16 cycles per conversion, enough for 1.5 cycle
-//    sampling plus 8.5 cycle conversion at 16 bits. RATIO 32 (8 cycles) would be too fast at 48 kHz.
-//  - The shifted sum must fit 16 bits for DAMDF = 32_10: 16 * 65535 >> 4 = 65535, gain 1.
-#define ADC_OVERSAMPLING_RATIO 16U
-#define ADC_OVERSAMPLING_SHIFT ADC_RIGHTBITSHIFT_4
+//    sampling plus 8.5 cycle conversion at 16 bits. Twice that rate (8 cycles) would be too fast.
+//    So RATIO is 16 at a sample rate of 48 kHz, 8 at 96 kHz and 4 at 192 kHz.
+//  - The shifted sum must fit 16 bits for DAMDF = 32_10: RATIO * 65535 / RATIO = 65535, gain 1.
+#define ADC_MAX_CONVERSION_RATE 768000U
 
 static void configureOversampling(ADC_InitTypeDef* init)
 {
+  static const struct { uint32_t ratio; uint32_t shift; } options[] = {
+    { 16U, ADC_RIGHTBITSHIFT_4 },
+    {  8U, ADC_RIGHTBITSHIFT_3 },
+    {  4U, ADC_RIGHTBITSHIFT_2 },
+    {  2U, ADC_RIGHTBITSHIFT_1 },
+  };
+  const uint32_t sampleRate = getAdcConfig()->sampleRate;
+  uint32_t i = 0;
+  while (i < 3U && sampleRate * options[i].ratio > ADC_MAX_CONVERSION_RATE) {
+    ++i;
+  }
   init->OversamplingMode = ENABLE;
-  init->Oversampling.Ratio = ADC_OVERSAMPLING_RATIO;
-  init->Oversampling.RightBitShift = ADC_OVERSAMPLING_SHIFT;
+  init->Oversampling.Ratio = options[i].ratio;
+  init->Oversampling.RightBitShift = options[i].shift;
   init->Oversampling.TriggeredMode = ADC_TRIGGEREDMODE_MULTI_TRIGGER;
   init->Oversampling.OversamplingStopReset = ADC_REGOVERSAMPLING_CONTINUED_MODE;
 }
