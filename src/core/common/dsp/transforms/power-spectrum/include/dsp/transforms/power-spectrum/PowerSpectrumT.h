@@ -1,7 +1,9 @@
 #pragma once
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
+#include <dsp/constants/constants.h>
 #include <dsp/transforms/fft/Fft.h>
 
 template<typename T, uint32_t FFT_SIZE>
@@ -12,7 +14,6 @@ public:
   PowerSpectrumT(float floor, float ceiling)
     : m_floor(floor)
     , m_ceiling(ceiling)
-    , m_fft(WindowType::HANNING)
   {
     m_spectrum.resize(FFT_SIZE);
     m_power.resize(FFT_SIZE);
@@ -54,7 +55,13 @@ public:
   {
     const uint32_t repeats = inputLength / FFT_SIZE;
     for (uint32_t chunk = 0; chunk < repeats; ++chunk) {
-      m_fft.transform(input + (chunk * FFT_SIZE), m_spectrum.data(), FFT_SIZE, true, true);
+      const sdrcomplex* samples = input + (chunk * FFT_SIZE);
+      for (uint32_t i = 0; i < FFT_SIZE / 2; ++i) {
+        const uint32_t mirror = FFT_SIZE - 1 - i;
+        m_spectrum[i] = samples[i] * HANN[i];
+        m_spectrum[mirror] = samples[mirror] * HANN[i];
+      }
+      m_fft.transform(m_spectrum.data(), m_spectrum.data(), FFT_SIZE, true, true);
       for (uint32_t i = 0; i < FFT_SIZE; ++i) {
         m_power[i] += std::norm(m_spectrum[i]);   // |X|^2
       }
@@ -106,9 +113,24 @@ public:
   }
 
 protected:
+  static_assert(FFT_SIZE % 2 == 0);
+
+  // First half of a Hann window; the second half is its mirror image. Worked out by the
+  // compiler, so it's in flash and takes no RAM. Having Fft apply the window would cost a
+  // cosine per sample, which was a quarter of a 600MHz Cortex-M7 at 192kHz.
+  static consteval std::array<sdrreal, FFT_SIZE / 2> hann()
+  {
+    std::array<sdrreal, FFT_SIZE / 2> window{};
+    for (uint32_t i = 0; i < FFT_SIZE / 2; ++i) {
+      window[i] = static_cast<sdrreal>(0.5 * (1.0 - __builtin_cos(K_2PI * i / (FFT_SIZE - 1))));
+    }
+    return window;
+  }
+  static constexpr std::array<sdrreal, FFT_SIZE / 2> HANN = hann();
+
   float m_floor;
   float m_ceiling;
-  Fft<FFT_SIZE> m_fft;
+  Fft<FFT_SIZE> m_fft;   // unwindowed: see HANN
   etl::vector<sdrcomplex, FFT_SIZE> m_spectrum;
   etl::vector<sdrreal, FFT_SIZE> m_power;
   uint32_t m_chunks = 0;   // FFT_SIZE chunks summed into m_power since reset()

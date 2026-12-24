@@ -11,6 +11,10 @@ endif()
 # FreeRTOS looks for this specific target to find FreeRTOSConfig.h
 add_library(freertos_config INTERFACE)
 target_include_directories(freertos_config INTERFACE include)
+if (CPU_CORE STREQUAL "cm4")
+    # For the CPU load. Here, so that the kernel and its users all see the same configuration.
+    target_compile_definitions(freertos_config INTERFACE FREERTOS_RUN_TIME_STATS)
+endif()
 
 #set(FREERTOS_HEAP "4" CACHE STRING "" FORCE)
 # liquid-dsp probably needs heap_3.c because it might call realloc

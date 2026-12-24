@@ -2,6 +2,10 @@
 
 #include <samples/SampleTypes.h>
 
+/**
+ * A complex sinusoid, e^(j 2 pi f t). Each sample is the previous one rotated by a fixed
+ * angle, which is far cheaper than a sine and a cosine per sample.
+ */
 class Oscillator
 {
 public:
@@ -12,7 +16,20 @@ public:
   Oscillator& setSampleRate(int32_t sampleRate);
   Oscillator& setFrequency(int32_t frequency);
   [[nodiscard]] int32_t     getFrequency() const { return m_frequency; }
-  Oscillator& increment();
+  Oscillator& increment()
+  {
+    const sdrreal re = m_state.real();
+    const sdrreal im = m_state.imag();
+    m_state = sdrcomplex(re * m_step.real() - im * m_step.imag(), re * m_step.imag() + im * m_step.real());
+    if (--m_untilNormalised == 0) {
+      normalise();
+    }
+    return *this;
+  }
+
+  /** out[i] = in[i] x the oscillator, advancing it by length samples. */
+  void mix(const sdrcomplex* pIn, sdrcomplex* pOut, uint32_t length);
+
   Oscillator& reset();
 
   [[nodiscard]] const sdrcomplex& getState() const { return m_state; }
@@ -43,13 +60,16 @@ public:
 
 
 protected:
-    Oscillator& initialise();
+  // Rounding errors in the rotation slowly change the amplitude, so correct it now and then
+  static constexpr uint32_t NORMALISE_INTERVAL = 256;
+
+  void updateStep();
+  void normalise();
 
 protected:
   uint32_t m_sampleRate;
   int32_t m_frequency;
   sdrcomplex m_state;
-  sdrreal m_theta;
-  sdrreal m_thetaDelta;
-  sdrreal m_sign;
+  sdrcomplex m_step;           // rotation per sample
+  uint32_t m_untilNormalised;  // samples
 };

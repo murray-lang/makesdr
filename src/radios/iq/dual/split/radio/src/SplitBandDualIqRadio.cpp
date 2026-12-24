@@ -22,6 +22,15 @@ SplitBandDualIqRxTxRadio::SplitBandDualIqRxTxRadio(
     globalQtSpectrumRings()
     )
   , m_bands(bands)
+#elif defined(IS_TEENSY41)
+  : m_transport(
+    globalTeensy41DualIqSplitRings(),
+    globalTeensy41UpdateRings(),
+    globalTeensy41MetaRings(),
+    globalTeensy41RxMeteringRings(),
+    globalTeensy41SpectrumRings()
+    )
+  , m_bands(bands)
 #else
   : m_bands(bands)
 #endif
@@ -66,6 +75,9 @@ SplitBandDualIqRxTxRadio::start()
   if (rc != ResultCode::OK) return rc;
   m_transport.connectRadioSettingsSink(this);
   m_transport.connectFieldUpdateSink(this);
+  if constexpr (requires { m_transport.connectPoll(this); }) {
+    m_transport.connectPoll(this);
+  }
   rc = m_transport.start();
   if (rc != ResultCode::OK) return rc;
   m_settings.setPurpose(PayloadPurpose::PURPOSE_REPLACE);
@@ -162,10 +174,26 @@ SplitBandDualIqRxTxRadio::processCurrentSettings()
   rc = m_control.applySettings(m_settings);
   if (rc != ResultCode::OK) return rc;
   rc = m_transport.send(&m_settings);
+  if (rc == ResultCode::ERR_CHANNEL_FULL) {
+    // The client hasn't read the last settings yet, or isn't there. It can ask for them all.
+    rc = ResultCode::OK;
+  }
 
   // Clear all has_* flags so that only subsequent updates are seen as changes.
   m_settings.setAllFieldsPresence(false);
   return rc;
+}
+
+void
+SplitBandDualIqRxTxRadio::dispatchThreadPolled()
+{
+  if (!m_control.needsRefresh()) {
+    return;
+  }
+  // A device has been plugged in: it needs all the settings, not just what changes next.
+  m_settings.setAllFieldsPresence(true);
+  (void)m_control.applySettings(m_settings);
+  m_settings.setAllFieldsPresence(false);
 }
 
 ResultCode
@@ -175,8 +203,8 @@ SplitBandDualIqRxTxRadio::ptt(bool on)
     m_control.ptt(true);
     m_transceiver.ptt(true);
   } else {
-    m_transceiver.ptt(true);
-    m_control.ptt(true);
+    m_transceiver.ptt(false);
+    m_control.ptt(false);
   }
   return ResultCode::OK;
 }

@@ -37,7 +37,8 @@ public:
     } else {
       return ResultCode::ERR_CONFIG_RXTX_NO_RX;
     }
-    return m_tx.configure(sdrConfig);
+    m_hasTransmitter = static_cast<bool>(sdrConfig.transmitter);
+    return m_hasTransmitter ? m_tx.configure(sdrConfig) : ResultCode::OK;
   }
 
   ResultCode start() override
@@ -49,12 +50,17 @@ public:
 
   void stop() override
   {
-    m_tx.stop();
+    if (m_hasTransmitter) {
+      m_tx.stop();
+    }
     m_rx.stop();
   }
 
   ResultCode ptt(bool on) override
   {
+    if (!m_hasTransmitter) {
+      return m_rx.ptt(on); // the transmitter may be a separate one: it's for the receiver to mute
+    }
     if (on) {
       m_rx.stop();
       m_tx.start();
@@ -69,6 +75,10 @@ public:
   ResultCode apply(RadioSettings& settings) override
   {
     ResultCode rc = ResultCode::OK;
+    if (settings.hasReceiver() && settings.receiver()->hasAf()) {
+      rc = m_rx.apply(settings.receiver()->af());
+      if (rc != ResultCode::OK) return rc;
+    }
     if (settings.hasActiveBands()) {
       ActiveBandSettings* activeBandSettings = settings.activeBands();
 
@@ -78,7 +88,7 @@ public:
         if (rc != ResultCode::OK) return rc;
 
         BandRfSettings* bandRfSettings = bandSettings->hasRfSettings() ? bandSettings->rfSettings() : nullptr;
-        if (bandSettings->hasTxPipeline()) {
+        if (m_hasTransmitter && bandSettings->hasTxPipeline()) {
           TxPipelineSettings* txPipelineSettings = bandSettings->txPipeline();
           rc = m_tx.apply(bandRfSettings, &txPipelineSettings->base());
         }
@@ -92,4 +102,5 @@ protected:
   ComplexPingPongBuffers m_pingPongBuffers;
   DualIqRxT<RadioSettings> m_rx;
   IqTransmitter m_tx;
+  bool m_hasTransmitter = false; // optional
 };

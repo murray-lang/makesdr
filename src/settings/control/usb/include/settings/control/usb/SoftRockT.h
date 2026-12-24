@@ -91,6 +91,17 @@ public:
   void close() override { m_usbHost.close(); }
   void exit() override { m_usbHost.exit(); }
 
+  /** Plugged in? Always true where the platform's USB code can't tell. */
+  [[nodiscard]] bool isPresent() const
+  {
+    return [](const auto& host) {
+      if constexpr (requires { host.isMounted(); }) {
+        return host.isMounted();
+      }
+      return true;
+    }(m_usbHost);
+  }
+
 protected:
   ResultCode setFrequency(uint32_t freqHz)
   {

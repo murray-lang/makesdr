@@ -122,8 +122,9 @@ void
 IqRxPipeline::calcNyquistOffsetsLimits(int32_t* maxNegative, int32_t* maxPositive) const
 {
   int32_t nyquist = static_cast<int32_t>(m_inputSampleRate) / 2;
-  *maxNegative = -nyquist - m_mode.hi_cut;
-  *maxPositive = nyquist - m_mode.lo_cut;
+  // Keep the whole of the mode's passband within the input's bandwidth
+  *maxNegative = -nyquist - m_mode.lo_cut;
+  *maxPositive = nyquist - m_mode.hi_cut;
 }
 
 void

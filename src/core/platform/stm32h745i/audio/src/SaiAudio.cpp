@@ -18,6 +18,12 @@
 
 // static_assert(SaiAudio::sampleRateHz == AUDIO_FREQUENCY_32K, "SaiAudio initialises the BSP at 32 kHz");
 static_assert(SaiAudio::sampleRateHz == AUDIO_FREQUENCY_48K, "SaiAudio initialises the BSP at 48 kHz");
+static_assert(SaiAudio::sampleRateHz % SaiAudio::pipelineRateHz == 0 && SaiAudio::interpolation >= 2,
+  "Interpolator needs a whole ratio of at least 2");
+// The IF filter outputs FIR_SIZE - 1 frames at a time. Playing starts at the second burst (see
+// start()), so the queue swings between one burst and two. The third is for one arriving early.
+static_assert(SaiAudio::outQueueFrames >= 3 * (FIR_SIZE - 1),
+  "SAIAUDIO_OUT_QUEUE_FRAMES must hold three bursts from the pipeline");
 static_assert(SaiAudio::outQueueFrames >= 4 * SaiAudio::dmaHalfFrames,
   "SAIAUDIO_OUT_QUEUE_FRAMES must hold several DMA halves (4 * SAIAUDIO_DMA_HALF_FRAMES at least)");
 static_assert(2 * SaiAudio::dmaHalfFrames * sizeof(uint32_t) / sizeof(uint16_t) <= 0xFFFFu,
@@ -53,11 +59,14 @@ static uint32_t s_saiDmaBuffer[2 * SaiAudio::dmaHalfFrames] __attribute__((secti
 SaiAudio* SaiAudio::s_active = nullptr;
 
 SaiAudio::SaiAudio()
-  : AudioOutputBase(Format{sampleRateHz, 2, 2 * sizeof(int16_t), AudioFormat::SINT16})
+  : AudioOutputBase(Format{pipelineRateHz, 2, 2 * sizeof(int16_t), AudioFormat::SINT16})
   , m_config()
   , m_direction(Direction::NONE)
   , m_isStarted(false)
   , m_transmit(false)
+  , m_interpolator(interpolation)
+  , m_chunk{}
+  , m_raisedChunk{}
   , m_outQueue()
   , m_primeFrames(0)
   , m_priming(true)
@@ -139,10 +148,12 @@ SaiAudio::start(uint32_t maxPacketFrames)
   if (s_active != nullptr) {
     return ResultCode::ERR_AUDIO_OUTPUT_DRIVER_ALREADY_STARTED; // Another instance owns the codec.
   }
-  // Packets arrive in bursts of up to maxPacketFrames, while the DMA drains dmaHalfFrames at a time.
-  // Wait for one packet plus one half before playing, so that the queue doesn't run dry just before
+  // Audio arrives in bursts, while the DMA IRQ drains a little at a time. A burst can be much
+  // bigger than maxPacketFrames, because the IF filter saves samples up until it has FIR_SIZE - 1.
+  // Wait for one burst plus one half before playing, so that the queue doesn't run dry just before
   // the next burst. Leave at least one half of headroom.
-  m_primeFrames = std::min(maxPacketFrames + dmaHalfFrames, outQueueFrames - dmaHalfFrames);
+  const uint32_t burst = std::max<uint32_t>(maxPacketFrames, FIR_SIZE - 1);
+  m_primeFrames = std::min(burst + dmaHalfFrames / interpolation, outQueueFrames - dmaHalfFrames);
 
   const ResultCode rc = m_transmit ? startMicrophone() : startSpeaker();
   m_isStarted = (rc == ResultCode::OK);
@@ -332,23 +343,37 @@ SaiAudio::fillOutputHalf(uint32_t* half)
   m_outQueue.clear(); // Not strictly SPSC-safe, but fine for a test
   return;
 #endif
-  if (m_priming) {
-    if (m_outQueue.size() < m_primeFrames) {
-      std::memset(half, 0, dmaHalfFrames * sizeof(uint32_t));
-      return;
+  static_assert(dmaHalfFrames % (chunkFrames * interpolation) == 0);
+  for (uint32_t n = 0; n < dmaHalfFrames;) {
+    takeFrames(m_chunk, chunkFrames);
+    const uint32_t raised = m_interpolator.process(m_chunk, m_raisedChunk, chunkFrames);
+    for (uint32_t f = 0; f < raised; ++f) {
+      half[n++] = packFrame(toInt16(m_raisedChunk[f].real()), toInt16(m_raisedChunk[f].imag()));
     }
+  }
+}
+
+// IRQ context. From the queue; silence while it fills up, at the start or after running dry.
+void
+SaiAudio::takeFrames(sdrcomplex* pFrames, uint32_t frameCount)
+{
+  if (m_priming && m_outQueue.size() >= m_primeFrames) {
     m_priming = false;
   }
-  for (uint32_t n = 0; n < dmaHalfFrames; ++n) {
-    if (!m_outQueue.pop(half[n])) {
-      // Underrun: finish this half with silence and wait for the queue to refill.
-      std::memset(&half[n], 0, (dmaHalfFrames - n) * sizeof(uint32_t));
+  uint32_t taken = 0;
+  if (!m_priming) {
+    uint32_t frame;
+    while (taken < frameCount && m_outQueue.pop(frame)) {
+      pFrames[taken++] = sdrcomplex(static_cast<int16_t>(frame & 0xFFFFu) * INT16_TO_FLOAT,
+                                    static_cast<int16_t>(frame >> 16) * INT16_TO_FLOAT);
+    }
+    if (taken < frameCount) {
       m_outputUnderruns++;
       BSP_LED_Toggle(LED_RED);
       m_priming = true;
-      return;
     }
   }
+  std::fill(pFrames + taken, pFrames + frameCount, sdrcomplex(0.0f, 0.0f));
 }
 
 // IRQ context. Must finish within dmaHalfFrames sample periods, which it does easily.

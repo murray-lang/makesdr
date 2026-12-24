@@ -30,8 +30,8 @@ endif()
 target_compile_definitions(core-stm32h745i-iq-source PUBLIC
         ADC_DMA_HALF_FRAMES=${ADC_DMA_HALF_FRAMES}
         SAMPLE_RATE=48000
-        ADC_BUFFER_SIZE=512
-        STACK_SIZE=1024
+        ADC_BUFFER_SIZE=1024 # 10 ms at 96 kHz: longer than the pipeline takes over a packet
+        STACK_SIZE=2048
         THREAD_PRIORITY=6
 )
 

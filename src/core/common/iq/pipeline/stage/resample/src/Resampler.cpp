@@ -1,107 +1,115 @@
 #include "iq/resample/Resampler.h"
 
+#include <algorithm>
 #include <cmath>
-// #include <QDebug>
 
-Resampler::Resampler() :
-  m_inputSampleRate(0),
-  m_outputSampleRate(0),
-  m_pResampleStateReal(nullptr),
-  m_pResampleStateComplex(nullptr),
-  m_ratio(0.0)
+Resampler::Resampler()
+  : m_interpolation(1)
+#ifdef IS_LINUX
+  , m_rational(nullptr)
+  , m_maxBurst(0)
+#endif
 {
 }
 
 Resampler::~Resampler()
 {
-  clearState();
+  clear();
+}
+
+void
+Resampler::clear()
+{
+  m_pDecimator.reset();
+  m_pInterpolator.reset();
+  m_interpolation = 1;
+#ifdef IS_LINUX
+  if (m_rational != nullptr) {
+    resamp_crcf_destroy(m_rational);
+    m_rational = nullptr;
+  }
+#endif
 }
 
 uint32_t
 Resampler::configure(uint32_t inputSampleRate, uint32_t outputSampleRate)
 {
-  m_inputSampleRate = inputSampleRate;
-  m_outputSampleRate = outputSampleRate;
-  initialise();
-  return m_outputSampleRate;
-}
-
-void
-Resampler::initialise()
-{
-  clearState();
-  float ratio = static_cast<float>(m_outputSampleRate) / static_cast<float>(m_inputSampleRate);
-
-  // Liquid-dsp resampler parameters
-  unsigned int m = 12; // filter semi-length (delay)
-  // float bw = 0.45f; // resampling bandwidth
-  float bw = 10000 / static_cast<float>(m_inputSampleRate); // resampling bandwidth
-  float as = 100.0f; // stop-band attenuation [dB]
-
-  m_pResampleStateReal = resamp_rrrf_create(ratio, m, bw, as, 32);
-  m_pResampleStateComplex = resamp_crcf_create(ratio, m, bw, as, 32);
-
-  m_ratio = ratio;
-}
-
-uint32_t
-Resampler::processSamples(
-  const RealSamplesBuffer& in,
-  RealSamplesBuffer& out,
-  uint32_t inputLength
-) const
-{
-  unsigned int numWritten = 0;
-
-  for (uint32_t i = 0; i < inputLength; ++i) {
-    unsigned int n;
-    resamp_rrrf_execute(m_pResampleStateReal, in[i], &out[numWritten], &n);
-    numWritten += n;
+  clear();
+  if (inputSampleRate == 0 || outputSampleRate == 0 || inputSampleRate == outputSampleRate) {
+    return inputSampleRate;
   }
+  const bool down = outputSampleRate < inputSampleRate;
+  const uint32_t higher = std::max(inputSampleRate, outputSampleRate);
+  const uint32_t lower = std::min(inputSampleRate, outputSampleRate);
+  const uint32_t ratio = std::min((higher + lower / 2U) / lower, RateFilter::MAX_RATIO);
 
-  return numWritten;
+#ifdef IS_LINUX
+  if (ratio * lower != higher) {
+    createRational(inputSampleRate, outputSampleRate);
+    return outputSampleRate;
+  }
+#endif
+  if (ratio == 1) {
+    return inputSampleRate; // nearest
+  }
+  if (down) {
+    m_pDecimator.reset(new Decimator(ratio));
+    return inputSampleRate / ratio;
+  }
+  m_pInterpolator.reset(new Interpolator(ratio));
+  m_interpolation = ratio;
+  return inputSampleRate * ratio;
 }
 
 uint32_t
-Resampler::processSamples(
-  ComplexPingPongBuffers& buffers,
-  uint32_t inputLength
-)
+Resampler::processSamples(ComplexPingPongBuffers& buffers, uint32_t inputLength)
 {
-  ComplexSamplesBuffer& in = buffers.input();
+  const ComplexSamplesBuffer& in = buffers.input();
   ComplexSamplesBuffer& out = buffers.output();
-  // resamp_crcf_execute writes a burst of up to ceil(ratio)+1 samples per input,
-  // so the write cursor has to leave room for a whole burst. At ratio 1.0 the
-  // output is as long as the input, which fills out completely.
-  const unsigned int maxBurst = static_cast<unsigned int>(std::ceil(m_ratio)) + 1;
-  const unsigned int capacity = out.size();
-  unsigned int numWritten = 0;
-  // sdrreal sum = 0.0;
-  for (uint32_t i = 0; i < inputLength; ++i) {
-    if (numWritten + maxBurst > capacity) {
-      break; // Buffer too small for this ratio - see PIPELINE_BUFFER_LENGTH.
-    }
-    // sdrreal mag = std::abs(in[i]);
-    // sum += mag;
-    unsigned int n;
-    // liquid-dsp uses float complex which is usually binary compatible with std::complex<float>
-    resamp_crcf_execute(m_pResampleStateComplex, in[i], &out[numWritten], &n);
-    numWritten += n;
+  if (m_pDecimator) {
+    return m_pDecimator->process(in.data(), out.data(), inputLength);
   }
-  // sdrreal avg = sum / static_cast<sdrreal>(numWritten);
-  // qDebug() << "Resampler: avg in = " << avg;
-  return numWritten;
+  if (m_pInterpolator) {
+    return m_pInterpolator->process(in.data(), out.data(),
+                                    std::min<uint32_t>(inputLength, out.size() / m_interpolation));
+  }
+#ifdef IS_LINUX
+  if (m_rational != nullptr) {
+    return processRational(in, out, inputLength);
+  }
+#endif
+  buffers.flip(); // The pipeline flips again, leaving the input in place.
+  return inputLength;
 }
 
+#ifdef IS_LINUX
 void
-Resampler::clearState()
+Resampler::createRational(uint32_t inputSampleRate, uint32_t outputSampleRate)
 {
-  if (m_pResampleStateReal) {
-    resamp_rrrf_destroy(m_pResampleStateReal);
-    m_pResampleStateReal = nullptr;
-  }
-  if (m_pResampleStateComplex) {
-    resamp_crcf_destroy(m_pResampleStateComplex);
-    m_pResampleStateComplex = nullptr;
-  }
+  const float ratio = static_cast<float>(outputSampleRate) / static_cast<float>(inputSampleRate);
+  const float narrowing = std::min(1.0f, ratio); // of the band, relative to the input's
+
+  // The length is in input samples, so has to grow with the decimation to be as sharp, while
+  // the filters in the bank (fractional delays) can be as much fewer.
+  const auto decimation = static_cast<unsigned int>(std::max(1L, std::lround(1.0f / ratio)));
+  const unsigned int semiLength = RateFilter::TAPS_PER_RATIO / 2U * decimation;
+  const unsigned int filters = std::max(4U, 32U / decimation);
+  m_rational = resamp_crcf_create(ratio, semiLength, 5.0f / 12.0f * narrowing, 100.0f, filters);
+  // The most samples that one input can produce
+  m_maxBurst = static_cast<uint32_t>(std::ceil(ratio)) + 1U;
 }
+
+uint32_t
+Resampler::processRational(const ComplexSamplesBuffer& in, ComplexSamplesBuffer& out, uint32_t inputLength)
+{
+  const uint32_t capacity = out.size();
+  uint32_t outputLength = 0;
+  for (uint32_t i = 0; i < inputLength && outputLength + m_maxBurst <= capacity; ++i) {
+    unsigned int count = 0;
+    // liquid's float complex is binary compatible with std::complex<float>
+    resamp_crcf_execute(m_rational, in[i], &out[outputLength], &count);
+    outputLength += count;
+  }
+  return outputLength;
+}
+#endif

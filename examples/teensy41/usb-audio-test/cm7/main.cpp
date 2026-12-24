@@ -52,7 +52,7 @@ constexpr UBaseType_t READER_PRIORITY = 5;
 constexpr UBaseType_t CONSOLE_PRIORITY = 1;
 
 constexpr uint32_t SETTLE_PACKETS = 1000;   // not counted: the device sends extra samples at first
-constexpr uint32_t READ_FRAMES = 512;
+constexpr uint32_t READ_FRAMES = CFG_TUH_AUDIO_STREAM_BUFSIZE / 4U; // see UsbAudioIqSource.h
 
 // The FunCube's control interface, used the way FunCubeDongleT does. Also runs the
 // USB thread. The audio class driver looks after the stream.

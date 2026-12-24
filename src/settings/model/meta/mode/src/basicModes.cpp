@@ -55,7 +55,7 @@ makesdr_ModeListPb basicModes {
       {
         makesdr_ModeType_MODE_CWL,
         "CWL",
-        "CWU",
+        "CWL",
         -1000,
         -50,
         -700
@@ -63,7 +63,7 @@ makesdr_ModeListPb basicModes {
       {
         makesdr_ModeType_MODE_CWU,
         "CWU",
-        "CWL",
+        "CWU",
         50,
         1000,
         700

@@ -58,11 +58,12 @@ private:
     m_pHost->dispatchThreadStarted();
     while (!m_thread.shouldStop()) {
       waitAndDispatch(WaitTimeoutMs);
+      m_pHost->dispatchThreadPolled();
     }
     m_pHost->dispatchThreadStopping();
   }
 
-  // A backstop only: stop() wakes the task directly.
+  // For dispatchThreadPolled(), and a backstop: stop() wakes the task directly.
   static constexpr uint32_t WaitTimeoutMs = 100;
 
   Thread               m_thread;

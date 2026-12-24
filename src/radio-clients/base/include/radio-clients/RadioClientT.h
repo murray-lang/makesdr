@@ -14,6 +14,7 @@
 #include <settings/model/radio/RadioSettingsMirrorT.h>
 #include <settings/model/radio/RadioSettingsUpdater.h>
 #include <settings/model/radio/RxMeteringMessage.h>
+#include <settings/model/radio/iq/SpectrumMessage.h>
 
 //*****************************************************************************
 // A client of a radio, independent of platform: the settings type and the

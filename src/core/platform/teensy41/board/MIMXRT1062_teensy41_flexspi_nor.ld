@@ -84,10 +84,40 @@ SECTIONS
     . = ALIGN(4);
   } > m_interrupts
 
+  /* Code that has to be fast, with its constants, runs from the ITCM. In flash, whatever
+     isn't in the cache costs hundreds of cycles, and the cache is too small for all of the
+     signal processing. It has to come before .text, or that would claim it.
+     SystemInitHook() in board.c copies it there. */
+  .itcm :
+  {
+    . = ALIGN(32);
+    __itcm_start__ = .;
+    . += 32;                 /* no function may have address 0 */
+    *libarm_cortexM7lfdp_math.a:*(.text .text.* .rodata .rodata.*)
+    *libcore-common-iq-*.a:*(.text .text.* .rodata .rodata.*)
+    *libcore-common-dsp-*.a:*(.text .text.* .rodata .rodata.*)
+    *libcore-common-audio*.a:*(.text .text.* .rodata .rodata.*)
+    *libcore-teensy41-audio*.a:*(.text .text.* .rodata .rodata.*)
+    *libcore-teensy41-iq-source.a:*(.text .text.* .rodata .rodata.*)
+    *libfreertos_kernel.a:*(.text .text.* .rodata .rodata.*)
+    *libm.a:*(.text .text.* .rodata .rodata.*)
+    *libc_nano.a:*memcpy*.o(.text .text.*)
+    *libc_nano.a:*memmove*.o(.text .text.*)
+    *libc_nano.a:*memset*.o(.text .text.*)
+    *libgcc.a:_mulsc3.o(.text .text.*)
+    *fsl_sai.c.obj(.text .text.*)
+    *fsl_edma.c.obj(.text .text.*)
+    *(CodeQuickAccess)       /* the SDK's own marker for such code */
+    . = ALIGN(4);
+    __itcm_end__ = .;
+  } > m_qacode AT> m_text
+  __itcm_load__ = LOADADDR(.itcm);
+
   /* The program code and other data goes into internal RAM */
   .text :
   {
     . = ALIGN(4);
+    __text_start__ = .;
     *(.text)                 /* .text sections (code) */
     *(.text*)                /* .text* sections (code) */
     *(.rodata)               /* .rodata sections (constants, strings, etc.) */
@@ -196,22 +226,17 @@ SECTIONS
     *(.data*)                /* .data* sections */
     *(DataQuickAccess)       /* quick access data section */
     KEEP(*(.jcr*))
+    /* Address tables of code built with -fPIC (liquid-dsp). They must be inside
+       __data_start__..__data_end__, or the startup code doesn't initialise them. */
+    *(.got.plt)
+    *(.igot.plt)
+    *(.got)
+    *(.igot)
     . = ALIGN(4);
     __data_end__ = .;        /* define a global symbol at data end */
   } > m_data
 
-  __ram_function_flash_start = __DATA_ROM + (__data_end__ - __data_start__); /* Symbol is used by startup for TCM data initialization */
-
-  .ram_function : AT(__ram_function_flash_start)
-  {
-    . = ALIGN(32);
-    __ram_function_start__ = .;
-    *(CodeQuickAccess)
-    . = ALIGN(128);
-    __ram_function_end__ = .;
-  } > m_qacode
-
-  __NDATA_ROM = __ram_function_flash_start + (__ram_function_end__ - __ram_function_start__);
+  __NDATA_ROM = __DATA_ROM + (__data_end__ - __data_start__);
   .ncache.init : AT(__NDATA_ROM)
   {
     __noncachedata_start__ = .;   /* create a global symbol at ncache data start */
@@ -230,6 +255,19 @@ SECTIONS
   __DATA_END = __NDATA_ROM + (__noncachedata_init_end__ - __noncachedata_start__);
   text_end = ORIGIN(m_text) + LENGTH(m_text);
   ASSERT(__DATA_END <= text_end, "region m_text overflowed with text and data")
+
+  /* Big zero-initialised objects that don't need the DTCM's speed or DMA access (OCRAM is
+     cached): those declared BOARD_OCRAM_BSS, and the IF filter's work buffers. The startup
+     code only knows about .bss, so SystemInitHook() in board.c clears this. */
+  .ocram_bss (NOLOAD) :
+  {
+    . = ALIGN(32);
+    __ocram_bss_start__ = .;
+    *(.bss.ocram)
+    *libcore-common-dsp-filters-fir-custom.a:*(.bss .bss.*)
+    . = ALIGN(32);
+    __ocram_bss_end__ = .;
+  } > m_data2
 
   /* Uninitialized data section */
   .bss :

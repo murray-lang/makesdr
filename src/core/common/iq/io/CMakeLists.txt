@@ -28,6 +28,12 @@ elseif(FRAMEWORK STREQUAL "stm32h745i")
             core-stm32h745i-iq-source
 #            core-stm32h745i-drivers-bsp-disco-cm4 # for BSP_LED_*
     )
+elseif(FRAMEWORK STREQUAL "teensy41")
+    set(IQ_IO_LIBS
+            ${IQ_IO_LIBS}
+            core-teensy41-audio-output
+            core-teensy41-iq-source
+    )
 endif()
 
 add_library(core-common-iq-io STATIC ${IQ_IO_SOURCES})

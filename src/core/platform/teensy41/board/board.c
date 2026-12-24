@@ -1,8 +1,9 @@
 /*
  * Teensy 4.1 board support for the MCUXpresso SDK.
  *
- * BOARD_DebugConsoleSrcFreq() and BOARD_ConfigMPU() are copied unchanged from
- * the SDK's evkbmimxrt1060/board.c (Copyright 2021,2026 NXP, BSD-3-Clause).
+ * BOARD_DebugConsoleSrcFreq() and BOARD_ConfigMPU() are copied from the SDK's
+ * evkbmimxrt1060/board.c (Copyright 2021,2026 NXP, BSD-3-Clause), unchanged but
+ * for the ITCM (region 5) being read-only.
  * The MPU map fits Teensy as-is: same SoC, same 8 MB flash at 0x60000000 and
  * default FlexRAM split. The SDRAM region (9) is only enabled under
  * SKIP_SYSCLK_INIT, which we don't define; Teensy 4.1 has no SDRAM.
@@ -14,6 +15,31 @@
 #include "fsl_debug_console.h"
 #include "board.h"
 #include "pin_mux.h"
+
+/* Called by SystemInit(), before .data and .bss are set up. */
+void SystemInitHook(void)
+{
+    extern uint32_t __ocram_bss_start__[];
+    extern uint32_t __ocram_bss_end__[];
+
+    for (volatile uint32_t *p = __ocram_bss_start__; p < __ocram_bss_end__; ++p)
+    {
+        *p = 0;
+    }
+
+    /* The code that runs from the ITCM. Volatile, because memcpy() is part of it. */
+    extern uint32_t __itcm_start__[];
+    extern uint32_t __itcm_end__[];
+    extern const uint32_t __itcm_load__[];
+
+    const volatile uint32_t *from = __itcm_load__;
+    for (volatile uint32_t *to = __itcm_start__; to < __itcm_end__; ++to)
+    {
+        *to = *from++;
+    }
+    __DSB();
+    __ISB();
+}
 
 uint32_t BOARD_DebugConsoleSrcFreq(void)
 {
@@ -144,9 +170,10 @@ void BOARD_ConfigMPU(void)
     MPU->RBAR = ARM_MPU_RBAR(4, 0x00000000U);
     MPU->RASR = ARM_MPU_RASR(1, ARM_MPU_AP_FULL, 2, 0, 0, 0, 0, ARM_MPU_REGION_SIZE_1GB);
 
-    /* Region 5 setting: Memory with Normal type, not shareable, outer/inner write back */
+    /* Region 5 setting: Memory with Normal type, not shareable, outer/inner write back.
+       Read-only, as it holds code: writing through a null pointer faults. */
     MPU->RBAR = ARM_MPU_RBAR(5, 0x00000000U);
-    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_FULL, 0, 0, 1, 1, 0, ARM_MPU_REGION_SIZE_128KB);
+    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_RO, 0, 0, 1, 1, 0, ARM_MPU_REGION_SIZE_128KB);
 
     /* Region 6 setting: Memory with Normal type, not shareable, outer/inner write back */
     MPU->RBAR = ARM_MPU_RBAR(6, 0x20000000U);

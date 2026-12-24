@@ -158,6 +158,22 @@ public:
     return result;
   }
 
+  /** Does a control sink need all the settings again, e.g. a USB device just plugged in? */
+  bool needsRefresh()
+  {
+    bool refresh = false;
+    for (auto& sinkVar : m_controlSinks) {
+      refresh = visit([](auto&& sink) -> bool
+      {
+        if constexpr (requires { sink.needsRefresh(); }) {
+          return sink.needsRefresh();
+        }
+        return false;
+      }, sinkVar) || refresh;
+    }
+    return refresh;
+  }
+
   ResultCode applySettings(RadioSettingsT& settings) override
   {
     for (auto& sinkVar : m_controlSinks) {

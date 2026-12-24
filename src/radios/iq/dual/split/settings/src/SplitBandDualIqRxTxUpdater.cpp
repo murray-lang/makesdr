@@ -158,7 +158,7 @@ ResultCode
 SplitBandDualIqRxTxUpdater::setCentreFrequency(int64_t frequency, bool final)
 {
   return notifyFieldUpdate(
-    FieldUpdate(active_bands_focus_band_rf_frequency, frequency, FieldUpdateMeaning::VALUE, final)
+    FieldUpdate(active_bands_focus_band_rf_frequency_value, frequency, FieldUpdateMeaning::VALUE, final)
   );
 }
 
@@ -183,4 +183,16 @@ SplitBandDualIqRxTxUpdater::stepFocusPipelineFrequency(int32_t steps, bool final
 {
   FieldUpdate update (active_bands_focus_band_focus_pipeline_base_rf_frequency, steps, FieldUpdateMeaning::DELTA, final);
   return notifyFieldUpdate(update);
+}
+
+ResultCode
+SplitBandDualIqRxTxUpdater::setRxVolume(float volume, bool final)
+{
+  return notifyFieldUpdate(FieldUpdate(receiver_af_volume_value, volume, FieldUpdateMeaning::VALUE, final));
+}
+
+ResultCode
+SplitBandDualIqRxTxUpdater::muteRxVolume(bool mute, bool final)
+{
+  return notifyFieldUpdate(FieldUpdate(receiver_af_mute, mute, FieldUpdateMeaning::VALUE, final));
 }

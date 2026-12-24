@@ -94,7 +94,7 @@ namespace
       .receiver = IqReceiver::Fields{
         .iqIo = {
           // IQ from the ADCs
-          .iqSource = AdcIqSource::Fields{ Alternative{ AdcIqSource::type }, 48000 },
+          .iqSource = AdcIqSource::Fields{ Alternative{ AdcIqSource::type }, 96000 },
           // Speaker on receive, line-in on transmit (half duplex): the WM8994 on SAI2.
           .audioOutput = SaiAudio::Fields{ Alternative{ SaiAudio::type } }
         }

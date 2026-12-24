@@ -46,7 +46,14 @@ extern uint32_t SystemCoreClock;
 #define configUSE_MALLOC_FAILED_HOOK            1
 #define configUSE_APPLICATION_TASK_TAG          0
 #define configTASK_NOTIFICATION_ARRAY_ENTRIES   2
-#define configGENERATE_RUN_TIME_STATS           0
+#define configGENERATE_RUN_TIME_STATS           1
+/* In CPU cycles, from the DWT's 32-bit counter. It wraps every 7 s, so only use differences. */
+#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS()              \
+    do {                                                      \
+        *(volatile uint32_t *)0xE000EDFCU |= 1U << 24; /* DEMCR.TRCENA */ \
+        *(volatile uint32_t *)0xE0001000U |= 1U;       /* DWT_CTRL.CYCCNTENA */ \
+    } while (0)
+#define portGET_RUN_TIME_COUNTER_VALUE()        (*(volatile uint32_t *)0xE0001004U)
 #define configUSE_STATS_FORMATTING_FUNCTIONS    1
 #define configMESSAGE_BUFFER_LENGTH_TYPE        size_t
 #define configUSE_CO_ROUTINES                   0
@@ -68,6 +75,8 @@ extern uint32_t SystemCoreClock;
 #define INCLUDE_uxTaskGetStackHighWaterMark     1
 #define INCLUDE_xTaskGetCurrentTaskHandle       1
 #define INCLUDE_eTaskGetState                   1
+#define INCLUDE_xTaskGetIdleTaskHandle          1
+#define INCLUDE_xTaskGetHandle                  1
 
 /* Interrupt priorities. RT1062 implements 4 priority bits. */
 #ifdef __NVIC_PRIO_BITS

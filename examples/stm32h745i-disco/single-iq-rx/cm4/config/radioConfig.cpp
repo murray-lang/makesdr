@@ -142,7 +142,7 @@ static void createRadioConfig(Config::Radio::Fields& config)
   // IQ from the ADCs
   auto& adcIqSource = iqIo.iqSource.emplace<Config::AdcIqSource::Fields>();
   adcIqSource.type = Config::AdcIqSource::type;
-  adcIqSource.sampleRate = 48000;
+  adcIqSource.sampleRate = 96000;
 
   // Speaker on receive, line-in on transmit (half duplex): the WM8994 on SAI2.
   auto& saiAudio = iqIo.audioOutput.emplace<Config::SaiAudio::Fields>();

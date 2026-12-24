@@ -135,7 +135,7 @@ QtFrequencyPanel::applyFrequencyAndPipelineChanges(const IActiveBandSettingsView
     const IBandSettingsView* band1 = activeBandSettings->band(SplitBandId::One);
     if (band1 != nullptr) {
       m_band1Readout->applyFrequencyChanges(band1, onlyIfChanged);
-      m_band1Readout->applyPipelineChanges(band1, onlyIfChanged);
+      m_band1Readout->applyPipelineChanges(band1);
     }
   }
 
@@ -144,7 +144,7 @@ QtFrequencyPanel::applyFrequencyAndPipelineChanges(const IActiveBandSettingsView
     const IBandSettingsView* band2 = activeBandSettings->band(SplitBandId::Two);
     if (band2 != nullptr) {
       m_band2Readout->applyFrequencyChanges(band2, onlyIfChanged);
-      m_band2Readout->applyPipelineChanges(band2, onlyIfChanged);
+      m_band2Readout->applyPipelineChanges(band2);
     }
   }
 }

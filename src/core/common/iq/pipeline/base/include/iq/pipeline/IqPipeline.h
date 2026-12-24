@@ -48,6 +48,8 @@ public:
   virtual void setMode(const Mode& mode)
   {
     m_mode = mode.raw();
+    m_modeInputSampleRate = m_inputSampleRate;
+    m_modeOutputSampleRate = m_outputSampleRate;
   }
 
   void applyNyquistLimits(const BandRfSettings* bandRfSettings, PipelineRfSettings* rfSettings) const
@@ -80,6 +82,9 @@ protected:
     m_stages.clear();
   }
 
+  // Whether setMode() would do anything it hasn't already done.
+  [[nodiscard]] bool needsMode(const Mode& mode) const;
+
   void setOscillatorMixerFrequency(const BandRfSettings* bandRfSettings, const PipelineRfSettings* rfSettings);
 
 protected:
@@ -87,7 +92,10 @@ protected:
   const ModeList& m_modes;
   // MeteringSource m_meteringSource;
   // MonitorSource m_monitorSource;
+  // The mode last applied, and the sample rates at the time.
   Mode::Proto m_mode;
+  uint32_t m_modeInputSampleRate = 0;
+  uint32_t m_modeOutputSampleRate = 0;
   // Platform mutex (FreeRTOS: priority inheritance). Not etl::mutex, which is a
   // spinlock: a high-priority DSP task spinning on it starves a low-priority
   // settings task that holds it, deadlocking.

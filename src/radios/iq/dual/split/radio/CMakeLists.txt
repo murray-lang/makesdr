@@ -33,6 +33,13 @@ if(IS_QT)
     )
 endif()
 
+if(FRAMEWORK STREQUAL "teensy41")
+    list(APPEND DUAL_SPLIT_RADIO_LIBS
+            core-freertos-transport
+            radios-iq-dual-split-transport-teensy41
+    )
+endif()
+
 if(IS_LINUX)
     list(APPEND DUAL_SPLIT_RADIO_LIBS
             core-linux-thread
@@ -46,3 +53,12 @@ endif()
 target_link_libraries(radios-iq-dual-split PUBLIC
         ${DUAL_SPLIT_RADIO_LIBS}
 )
+
+if(FRAMEWORK STREQUAL "teensy41")
+    # Settings are applied on this thread, including designing filters and talking to USB
+    # devices. Below the I/Q thread (6), which then gets the filters' mutex when it needs it.
+    target_compile_definitions(radios-iq-dual-split PUBLIC
+            RADIO_TRANSPORT_STACK_SIZE=8192
+            RADIO_TRANSPORT_PRIORITY=4
+    )
+endif()

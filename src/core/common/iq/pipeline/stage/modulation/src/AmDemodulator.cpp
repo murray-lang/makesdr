@@ -1,6 +1,6 @@
 #include "iq/modulation/AmDemodulator.h"
 
-#include <algorithm>
+#include <dsp/constants/constants.h>
 // #include <QDebug>
 
 uint32_t
@@ -21,19 +21,18 @@ AmDemodulator::processSamples(
   // {
   //   ampmodem_demodulate(m_demodulator, in[i], &out[i]);
   // }
-  sdrreal sum = 0.0;
-  for(uint32_t i=0; i<inputLength; i++)
-  {
-    //calculate instantaneous power magnitude of pInData which is I*I + Q*Q
-    sdrcomplex iq = in.at(i);
-    sdrreal mag = std::abs(iq);
-    sum += mag;
-    out.at(i) = mag;
+  // Remove the carrier's DC with a high-pass filter that runs on from one block to the next.
+  // Subtracting each block's own mean instead makes a step at every block boundary: a buzz at
+  // the block rate, which is loud when the AGC is changing the gain.
+  if (!m_carrierPrimed) {
+    m_carrier = std::abs(in.at(0));
+    m_carrierPrimed = true;
   }
-  sdrreal avg = sum / static_cast<sdrreal>(inputLength);
-  // qDebug() << "AM avg: " << avg;
-  std::for_each(out.begin(), out.begin() + inputLength, [avg](sdrreal& v) {
-      v -= avg;
-  });
+  const sdrreal coefficient = static_cast<sdrreal>(K_2PI) * CARRIER_CUTOFF_HZ / static_cast<sdrreal>(m_sampleRate);
+  for (uint32_t i = 0; i < inputLength; i++) {
+    const sdrreal magnitude = std::abs(in.at(i));
+    m_carrier += coefficient * (magnitude - m_carrier);
+    out.at(i) = magnitude - m_carrier;
+  }
   return inputLength;
 }

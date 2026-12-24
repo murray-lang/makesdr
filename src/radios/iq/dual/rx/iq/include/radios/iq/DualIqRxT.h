@@ -93,6 +93,8 @@ public:
   }
 
 
+  ResultCode apply(const AfSettings& afSettings) { return m_iqIo.applyAfSettings(afSettings); }
+
   ResultCode apply(BandSettings* bandSettings)
   {
     bool dualPipelineChanged = false;
@@ -105,10 +107,17 @@ public:
       }
     }
     const BandRfSettings* bandRfSettings = bandSettings->rfSettings(); // Always get these for RF offset calcs.
+    if (bandSettings->hasRfSettings() && bandRfSettings->hasFrequency()) {
+      bandSettings->setPipelineRfPresent(PipelineId::A);
+      bandSettings->setPipelineRfPresent(PipelineId::B);
+    }
     // if (dualPipelineChanged) {
     if (bandSettings->hasPipeline(PipelineId::A)) {
       RxPipelineSettings* rxPipelineASettings = bandSettings->pipeline(PipelineId::A);
       m_rxPipelineA.apply(bandRfSettings, rxPipelineASettings);
+    }
+    if (dualPipelineChanged && m_pipelineBEnabled) {
+      bandSettings->setPipelineRfPresent(PipelineId::B); // it has had none of the changes until now
     }
     if (m_pipelineBEnabled) {
       if (bandSettings->hasPipeline(PipelineId::B)) {

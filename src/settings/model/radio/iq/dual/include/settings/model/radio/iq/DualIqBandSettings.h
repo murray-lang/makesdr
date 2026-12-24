@@ -54,6 +54,19 @@ public:
   }
 
   [[nodiscard]] bool hasPipeline(PipelineId pipelineId) const;
+  /**
+   * Marks a pipeline's RF settings as changed. They are when the band's (centre) frequency is:
+   * the pipeline's offset from it is different, and its frequency may have to be limited.
+   */
+  void setPipelineRfPresent(PipelineId pipelineId)
+  {
+    const bool isA = pipelineId == PipelineId::A;
+    (isA ? m_rawSettings.has_pipeline_a : m_rawSettings.has_pipeline_b) = true;
+    auto& pipeline = isA ? m_rawSettings.pipeline_a : m_rawSettings.pipeline_b;
+    pipeline.has_base = true;
+    pipeline.base.has_rf = true;
+    pipeline.base.rf.has_frequency = true;
+  }
   RxPipelineSettings* pipeline(PipelineId pipelineId);
   [[nodiscard]] const RxPipelineSettings* pipeline(PipelineId pipelineId) const
   {

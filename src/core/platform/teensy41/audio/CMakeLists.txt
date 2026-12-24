@@ -6,9 +6,11 @@ project(core-teensy41-audio)
 
 add_library(core-teensy41-audio STATIC
         ${CMAKE_CURRENT_LIST_DIR}/include/teensy41/audio/AudioClocks.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/teensy41/audio/AudioShield.h
         ${CMAKE_CURRENT_LIST_DIR}/include/teensy41/audio/SaiDuplex.h
         ${CMAKE_CURRENT_LIST_DIR}/include/teensy41/audio/Sgtl5000.h
         ${CMAKE_CURRENT_LIST_DIR}/src/AudioClocks.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/AudioShield.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/SaiDuplex.cpp
         ${CMAKE_CURRENT_LIST_DIR}/src/Sgtl5000.cpp
 )

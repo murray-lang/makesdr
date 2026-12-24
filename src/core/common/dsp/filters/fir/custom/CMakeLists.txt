@@ -23,7 +23,13 @@ target_include_directories(core-common-dsp-filters-fir-custom PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
-if(CPU_CORE STREQUAL "cm4")
+if(FRAMEWORK STREQUAL "teensy41")
+    target_link_libraries(core-common-dsp-filters-fir-custom PUBLIC
+            core-common-dsp-constants
+            core-common-dsp-window
+            core-teensy41-dsp-transforms-fft
+    )
+elseif(CPU_CORE STREQUAL "cm4")
     target_link_libraries(core-common-dsp-filters-fir-custom PUBLIC
             core-common-dsp-constants
             core-common-dsp-window

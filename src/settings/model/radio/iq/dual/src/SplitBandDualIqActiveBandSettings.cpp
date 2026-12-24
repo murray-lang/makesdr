@@ -99,7 +99,7 @@ SplitBandDualIqActiveBandSettings::updateIndirectField(const FieldUpdate &settin
     if (bandId == SplitBandId::Two) {
       ResultCode rc = m_band_2.updateIndirectField(settingUpdate, startingAtIndex + 1);
       if (rc == ResultCode::OK) {
-        m_rawSettings.has_band_1 = true;
+        m_rawSettings.has_band_2 = true;
       }
       return rc;
     }

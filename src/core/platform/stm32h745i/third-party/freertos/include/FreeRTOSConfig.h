@@ -103,7 +103,21 @@ void vGenerateCore2Interrupt( void * xUpdatedMessageBuffer );
 /* Index 0 is used by LVGL's FreeRTOS layer; index 1 wakes transport consumers
    (see transport/freertos/TaskNotify.h). */
 #define configTASK_NOTIFICATION_ARRAY_ENTRIES   2
+#ifdef FREERTOS_RUN_TIME_STATS
+/* For the CPU load, in cycles from the DWT's 32-bit counter. It wraps every 21 s at 200 MHz,
+ * so only use differences. */
+#define configGENERATE_RUN_TIME_STATS           1
+#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS()                                      \
+    do {                                                                              \
+        *( volatile uint32_t * ) 0xE000EDFCU |= 1U << 24; /* DEMCR.TRCENA */          \
+        *( volatile uint32_t * ) 0xE0001000U |= 1U;       /* DWT_CTRL.CYCCNTENA */    \
+    } while( 0 )
+#define portGET_RUN_TIME_COUNTER_VALUE()        ( *( volatile uint32_t * ) 0xE0001004U )
+#define INCLUDE_xTaskGetIdleTaskHandle          1
+#define INCLUDE_xTaskGetHandle                  1
+#else
 #define configGENERATE_RUN_TIME_STATS           0
+#endif
 #define configUSE_STATS_FORMATTING_FUNCTIONS    1
 
 #define configHEAP_CLEAR_MEMORY_ON_FREE         0
