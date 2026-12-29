@@ -221,18 +221,17 @@ void StandardFace::handleSpectrum(const IRadioSettingsView* pRadioSettings, cons
   m_reportedIqSampleRate = spectrumMessage->sampleRate();
   const BandRfSettings* rfSettings = pRadioSettings->focusBandRf();
   if (rfSettings != nullptr) {
-    if (rfSettings->hasFrequency()) {
-      int64_t centreFrequency = rfSettings->frequency();
-      uint32_t xMin = centreFrequency - (m_reportedIqSampleRate / 2);
-      uint32_t xMax = centreFrequency + (m_reportedIqSampleRate / 2);
-      m_pPanadapter->setSeriesXMinMax(xMin, xMax);
+    // Not gated on hasFrequency(): these are the accumulated settings, not changes
+    int64_t centreFrequency = rfSettings->frequency();
+    uint32_t xMin = centreFrequency - (m_reportedIqSampleRate / 2);
+    uint32_t xMax = centreFrequency + (m_reportedIqSampleRate / 2);
+    m_pPanadapter->setSeriesXMinMax(xMin, xMax);
 
-      // One FFT, streamed to every spectrum view
-      m_pPanadapter->plot(spectrumMessage, centreFrequency);
-      if (m_pWaterfall != nullptr) {
-        m_pWaterfall->addSpectrum(spectrumMessage, centreFrequency);
-        // m_pWaterfall->addSpectrum(bins.bytes, bins.size, m_reportedIqSampleRate, centreFrequency, true);
-      }
+    // One FFT, streamed to every spectrum view
+    m_pPanadapter->plot(spectrumMessage, centreFrequency);
+    if (m_pWaterfall != nullptr) {
+      m_pWaterfall->addSpectrum(spectrumMessage, centreFrequency);
+      // m_pWaterfall->addSpectrum(bins.bytes, bins.size, m_reportedIqSampleRate, centreFrequency, true);
     }
   }
 }

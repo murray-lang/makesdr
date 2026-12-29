@@ -85,10 +85,8 @@ public:
   [[nodiscard]] const TxPipelineSettings* txPipeline() const { return &m_tx_pipeline; }
 
   [[nodiscard]] bool hasIsMultiPipeline() const { return m_rawSettings.has_is_multi_pipeline; }
-  [[nodiscard]] bool isMultiPipeline() const
-  {
-    return m_rawSettings.has_is_multi_pipeline ? m_rawSettings.is_multi_pipeline : false;
-  }
+  // The value whether or not it has changed: see hasIsMultiPipeline() for that
+  [[nodiscard]] bool isMultiPipeline() const { return m_rawSettings.is_multi_pipeline; }
 
   ResultCode updateIndirectField(const FieldUpdate &settingUpdate, uint32_t startingAtIndex);
 

@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Qt Split Radio (app)" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="example-qt-dual-iq-split-radio" TARGET_NAME="example-qt-dual-iq-split-radio" CONFIG_NAME="qt-dual-iq-split-radio-debug - qt-dual-iq-split-radio-debug" RUN_TARGET_PROJECT_NAME="example-qt-dual-iq-split-radio" RUN_TARGET_NAME="example-qt-dual-iq-split-radio">
+    <method v="2">
+      <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -8,6 +8,11 @@
 // Intended for the front end only: the back end keeps using the concrete templated types,
 // so no vtables are introduced on embedded targets.
 // Use traits() to decide what to display; the views below answer for every flavour.
+//
+// On a view of changes, has*() says what changed. On a view of the state it says what the
+// radio has: the has_* flags beneath are cleared once each change has been notified, so they
+// say nothing about the state. That includes the flags of the settings classes that the views
+// hand out (e.g. BandRfSettings::hasFrequency()): only use those on changes.
 class IRadioSettingsView
 {
 public:

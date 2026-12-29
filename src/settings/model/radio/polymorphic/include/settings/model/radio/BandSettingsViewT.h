@@ -8,7 +8,8 @@ class BandSettingsViewT final : public IBandSettingsView
 {
 public:
   // pBand may be nullptr when the radio doesn't have the band: the view is then not handed out.
-  explicit BandSettingsViewT(const BandSettingsT* pBand) : m_pBand(pBand) {}
+  // isState: whether this is a band of the accumulated state, rather than of changes to it.
+  BandSettingsViewT(const BandSettingsT* pBand, bool isState) : m_pBand(pBand), m_isState(isState) {}
   BandSettingsViewT(const BandSettingsViewT&) = delete;
   BandSettingsViewT& operator=(const BandSettingsViewT&) = delete;
 
@@ -17,10 +18,10 @@ public:
   [[nodiscard]] const Band* getBand() const override { return m_pBand->getBand(); }
   [[nodiscard]] const Mode* getFocusMode() const override { return m_pBand->getFocusMode(); }
 
-  [[nodiscard]] bool hasRfSettings() const override { return m_pBand->hasRfSettings(); }
+  [[nodiscard]] bool hasRfSettings() const override { return m_isState || m_pBand->hasRfSettings(); }
   [[nodiscard]] const BandRfSettings* rfSettings() const override { return m_pBand->rfSettings(); }
 
-  [[nodiscard]] bool hasFocusPipelineId() const override { return m_pBand->hasFocusPipelineId(); }
+  [[nodiscard]] bool hasFocusPipelineId() const override { return m_isState || m_pBand->hasFocusPipelineId(); }
 
   // A single-pipeline band's only pipeline is A.
   [[nodiscard]] PipelineId focusPipelineId() const override
@@ -29,7 +30,10 @@ public:
     return pipelineId == PipelineId::NONE && m_pBand->focusPipeline() != nullptr ? PipelineId::A : pipelineId;
   }
 
-  [[nodiscard]] bool hasFocusPipeline() const override { return m_pBand->hasFocusPipeline(); }
+  [[nodiscard]] bool hasFocusPipeline() const override
+  {
+    return m_isState ? m_pBand->focusPipeline() != nullptr : m_pBand->hasFocusPipeline();
+  }
   [[nodiscard]] const RxPipelineSettings* focusPipeline() const override { return m_pBand->focusPipeline(); }
 
   [[nodiscard]] const RxPipelineSettings* pipeline(PipelineId pipelineId) const override
@@ -41,13 +45,13 @@ public:
     return pipeline;
   }
 
-  [[nodiscard]] bool hasIsMultiPipeline() const override { return m_pBand->hasIsMultiPipeline(); }
+  [[nodiscard]] bool hasIsMultiPipeline() const override { return m_isState || m_pBand->hasIsMultiPipeline(); }
   [[nodiscard]] bool isMultiPipeline() const override { return m_pBand->isMultiPipeline(); }
 
   [[nodiscard]] bool hasTxPipeline() const override
   {
     if constexpr (requires { m_pBand->hasTxPipeline(); }) {
-      return m_pBand->hasTxPipeline();
+      return m_isState || m_pBand->hasTxPipeline();
     } else {
       return false;
     }
@@ -56,7 +60,7 @@ public:
   [[nodiscard]] bool hasTxPipelineId() const override
   {
     if constexpr (requires { m_pBand->hasTxPipelineId(); }) {
-      return m_pBand->hasTxPipelineId();
+      return m_isState || m_pBand->hasTxPipelineId();
     } else {
       return false;
     }
@@ -73,4 +77,5 @@ public:
 
 private:
   const BandSettingsT* m_pBand;
+  bool m_isState;
 };

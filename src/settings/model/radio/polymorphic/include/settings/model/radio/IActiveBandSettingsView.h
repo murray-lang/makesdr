@@ -6,7 +6,7 @@
 // Mirrors the split-shaped API that ActiveBandSettingsDefaultsT gives every active band
 // settings class: a radio without split has only band One, which always has focus.
 //
-// has*() reports presence, so on a view of changes it says what changed. The band selector
+// has*() says what changed, or on a view of the state, what the radio has. The band selector
 // values (focus/tx/rx band id, is split) are always effective: a change set only carries them
 // when they changed, so otherwise they come from the state the changes were merged into.
 class IActiveBandSettingsView
