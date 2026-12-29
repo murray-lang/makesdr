@@ -20,5 +20,4 @@ target_link_libraries(ui-lvgl-radio-display PUBLIC
         settings-model-radio-iq-common
         settings-model-meta-band
         settings-model-meta-mode
-        core-stm32h745i-drivers-bsp-disco-cm7 # For debugging with the LEDs
 )

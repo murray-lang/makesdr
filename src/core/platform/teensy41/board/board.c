@@ -10,9 +10,13 @@
  */
 #include <errno.h>
 #include <stddef.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 
 #include "fsl_common.h"
 #include "fsl_debug_console.h"
+#include "fsl_dmamux.h"
+#include "fsl_edma.h"
 #include "board.h"
 #include "pin_mux.h"
 
@@ -249,6 +253,22 @@ void BOARD_InitHardware(void)
     GPIO_PinInit(BOARD_USER_LED_GPIO, BOARD_USER_LED_GPIO_PIN, &led);
 }
 
+void BOARD_InitDma(void)
+{
+    static bool initialised = false;
+
+    const uint32_t primask = DisableGlobalIRQ();
+    if (!initialised)
+    {
+        edma_config_t config;
+        EDMA_GetDefaultConfig(&config);
+        EDMA_Init(DMA0, &config);
+        DMAMUX_Init(DMAMUX);
+        initialised = true;
+    }
+    EnableGlobalIRQ(primask);
+}
+
 /*
  * newlib's printf() goes to the debug console too: the shared FreeRTOS layer uses
  * it, and nosys.specs' stub would silently discard the output.
@@ -261,6 +281,72 @@ int _write(int file, const char *ptr, int len)
         (void)DbgConsole_Putchar(ptr[i]);
     }
     return len;
+}
+
+/*
+ * newlib's file and process functions, which have nothing behind them here. The same as
+ * nosys.specs' stubs, but those give a linker warning each.
+ */
+static int notSupported(void)
+{
+    errno = ENOSYS;
+    return -1;
+}
+
+int _open(const char *path, int flags, int mode)
+{
+    (void)path;
+    (void)flags;
+    (void)mode;
+    return notSupported();
+}
+
+int _close(int file)
+{
+    (void)file;
+    return notSupported();
+}
+
+int _read(int file, char *ptr, int len)
+{
+    (void)file;
+    (void)ptr;
+    (void)len;
+    return notSupported();
+}
+
+off_t _lseek(int file, off_t offset, int whence)
+{
+    (void)file;
+    (void)offset;
+    (void)whence;
+    return notSupported();
+}
+
+int _fstat(int file, struct stat *status)
+{
+    (void)file;
+    (void)status;
+    return notSupported();
+}
+
+int _isatty(int file)
+{
+    (void)file;
+    errno = ENOSYS;
+    return 0;
+}
+
+int _kill(pid_t pid, int signal)
+{
+    (void)pid;
+    (void)signal;
+    return notSupported();
+}
+
+pid_t _getpid(void)
+{
+    return notSupported();
 }
 
 /* newlib's heap: the .heap section of the linker script. nosys.specs' version has no upper limit. */

@@ -177,14 +177,16 @@ SECTIONS
     __DTOR_END__ = .;
   } > m_text
 
-  .preinit_array :
+  /* READONLY: these tables stay in flash. The compiler marks them writable, which would make
+     the whole code segment writable too, and the linker warns about that. */
+  .preinit_array (READONLY) :
   {
     PROVIDE_HIDDEN (__preinit_array_start = .);
     KEEP (*(.preinit_array*))
     PROVIDE_HIDDEN (__preinit_array_end = .);
   } > m_text
 
-  .init_array :
+  .init_array (READONLY) :
   {
     PROVIDE_HIDDEN (__init_array_start = .);
     KEEP (*(SORT(.init_array.*)))
@@ -192,7 +194,7 @@ SECTIONS
     PROVIDE_HIDDEN (__init_array_end = .);
   } > m_text
 
-  .fini_array :
+  .fini_array (READONLY) :
   {
     PROVIDE_HIDDEN (__fini_array_start = .);
     KEEP (*(SORT(.fini_array.*)))

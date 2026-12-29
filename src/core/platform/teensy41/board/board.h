@@ -18,7 +18,8 @@
 #define BOARD_DEBUG_UART_CLK_FREQ BOARD_DebugConsoleSrcFreq()
 #define BOARD_DEBUG_UART_BAUDRATE (115200U)
 
-/* Orange LED on Teensy pin 13: GPIO_B0_03 -> GPIO2_IO03, active high. */
+/* Orange LED on Teensy pin 13: GPIO_B0_03 -> GPIO2_IO03, active high. Pin 13 is also the
+   display's SPI clock: after BOARD_InitDisplayPins() the LED only follows that. */
 #define BOARD_USER_LED_GPIO     GPIO2
 #define BOARD_USER_LED_GPIO_PIN 3U
 
@@ -41,6 +42,9 @@ uint32_t BOARD_DebugConsoleSrcFreq(void);
 void BOARD_InitDebugConsole(void);
 void BOARD_ConfigMPU(void);
 void BOARD_InitHardware(void);
+/* Sets up the eDMA controller and its request mux the first time it's called. Every user of DMA
+   calls it, as repeating the SDK's EDMA_Init() would stop the others' transfers. */
+void BOARD_InitDma(void);
 
 static inline void BOARD_LedWrite(uint8_t on)
 {

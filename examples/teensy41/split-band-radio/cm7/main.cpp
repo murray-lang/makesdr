@@ -4,8 +4,9 @@
  *   FunCube Pro+ on the USB host port, plugged in directly (not through a hub), before or
  *     after starting: 192 kHz I/Q.
  *   Audio shield plugged onto the Teensy: headphones.
- *   Console on LPUART6, pins 0/1, 115200: the radio's client, in place of a display. See
- *     ConsoleClient.
+ *   Display: ILI9341, SPI, 320x240, with a bare resistive touch panel. See the display-test
+ *     example for its wiring and for calibrating it. The radio runs without it too.
+ *   Console on LPUART6, pins 0/1, 115200: does more than the display does. See ConsoleClient.
  *
  * Every five seconds it prints:
  *   cpu      all CPU time used, including USB and interrupts
@@ -17,6 +18,9 @@
  *
  * The LED toggles while running. If something goes wrong, see teensy41/diagnostics.
  */
+#include <algorithm>
+#include <cstring>
+
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -32,6 +36,8 @@
 #include <radios/iq/SplitBandDualIqRadio.h>
 #include <settings/model/meta/band/mostBandCategories.h>
 #include <settings/model/meta/mode/basicModes.h>
+#include <teensy41/lvgl/LvglPort.h>
+#include <ui/lvgl/RadioDisplay.h>
 
 #include "ConsoleClient.h"
 #include "radioConfig.h"
@@ -39,6 +45,8 @@
 namespace {
 
 constexpr uint32_t REPORT_MS = 5000;
+constexpr uint32_t MAX_WAIT_MS = 10;      // for messages, so that keys are noticed
+constexpr int32_t SLIDER_MARGIN = 12;     // pixels
 
 BOARD_OCRAM_BSS SplitBandDualIqRxTxSettings::Cache g_bandSettingsCache;
 
@@ -134,14 +142,32 @@ report(const ConsoleClient& client)
   PRINTF("\r\n");
 }
 
-/** Starts the radio, which has tasks of its own, then becomes its client. */
+/** The radio's screen, empty until the radio's client gets the settings. */
+void
+startDisplay(RadioDisplay& display)
+{
+  if (!teensy41::lvgl::start({})) {
+    PRINTF("touch ADC calibration FAILED\r\n");
+  }
+  display.start();
+  lv_obj_tree_walk(lv_screen_active(), [](lv_obj_t* pObject, void*) {
+    if (lv_obj_check_type(pObject, &lv_slider_class)) {
+      teensy41::lvgl::makeFingerFriendly(pObject, SLIDER_MARGIN);
+    }
+    return LV_OBJ_TREE_WALK_NEXT;
+  }, nullptr);
+}
+
+/** Starts the radio, which has tasks of its own, then becomes its client and runs the display. */
 void
 clientTask(void*)
 {
   const bool started = startRadio();
   PRINTF("radio %s\r\n", started ? "started" : "NOT started");
 
-  BOARD_OCRAM_BSS static ConsoleClient s_client;
+  static RadioDisplay s_display;
+  BOARD_OCRAM_BSS static ConsoleClient s_client(s_display);
+  startDisplay(s_display);
   if (started) {
     const ResultCode rc = s_client.start();
     if (rc != ResultCode::OK) {
@@ -152,11 +178,12 @@ clientTask(void*)
   uint32_t reports = 0;
   for (;;) {
     teensy41::diagnostics::alive();
+    const uint32_t waitMs = std::clamp<uint32_t>(lv_timer_handler(), 1U, MAX_WAIT_MS);
     if (started) {
-      s_client.run();
+      s_client.run(waitMs);
     }
     else {
-      vTaskDelay(pdMS_TO_TICKS(10));
+      vTaskDelay(pdMS_TO_TICKS(waitMs));
     }
     if (xTaskGetTickCount() - lastReport >= pdMS_TO_TICKS(REPORT_MS)) {
       lastReport = xTaskGetTickCount();

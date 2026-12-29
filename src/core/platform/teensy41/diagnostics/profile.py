@@ -26,8 +26,9 @@ if not header:
 samples, interrupts, elsewhere = map(int, header.groups())
 times = collections.Counter()
 for address, count in re.findall(r"\b([0-9a-f]+):(\d+)", text[header.end():]):
-    # A bucket is 8 bytes, so may straddle functions: go by its middle
-    index = bisect.bisect_right(starts, int(address, 16) + 4) - 1
+    # A bucket is 64 bytes, so may straddle functions: go by its middle. Small ones get confused
+    # with their neighbours.
+    index = bisect.bisect_right(starts, int(address, 16) + 32) - 1
     times[symbols[index][1]] += int(count)
 print(f"{samples} samples, {100 * interrupts / samples:.1f}% in interrupts, {100 * elsewhere / samples:.1f}% in unknown code")
 for name, count in times.most_common(40):

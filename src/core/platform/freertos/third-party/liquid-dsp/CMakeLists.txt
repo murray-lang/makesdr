@@ -24,7 +24,11 @@ add_compile_definitions(
         posix_memalign=liquid_freertos_posix_memalign  # not in newlib for arm-none-eabi
 )
 
+# Not our code, so its compiler warnings are only noise here. Restored afterwards: for liquid only.
+get_directory_property(OPTIONS_BEFORE_LIQUID COMPILE_OPTIONS)
+add_compile_options(-w)
 add_subdirectory(${LIQUID_DSP_DIR} ${CMAKE_BINARY_DIR}/freertos-liquid-dsp-${BOARD}-${CPU_CORE})
+set_directory_properties(PROPERTIES COMPILE_OPTIONS "${OPTIONS_BEFORE_LIQUID}")
 
 set(LIQUID_OVERRIDE_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/src/liquid_freertos_calloc.c

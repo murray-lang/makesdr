@@ -66,6 +66,10 @@ FILES=(
     drivers/lpi2c/fsl_lpi2c.h
     drivers/lpi2c/fsl_lpi2c_edma.c
     drivers/lpi2c/fsl_lpi2c_edma.h
+    drivers/lpspi/fsl_lpspi.c
+    drivers/lpspi/fsl_lpspi.h
+    drivers/adc_12b1msps_sar/fsl_adc.c
+    drivers/adc_12b1msps_sar/fsl_adc.h
 
     # Debug console (lite) over LPUART
     components/debug_console_lite/fsl_debug_console.c

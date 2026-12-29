@@ -47,7 +47,7 @@ SemaphoreHandle_t WaitCondition::getSemaphoreHandle(Mutex* mutex)
 void WaitCondition::wait(Mutex* mutex)
 {
     // Increment waiter count
-    m_waiters++;
+    m_waiters = m_waiters + 1;
 
     // Unlock the mutex
     mutex->unlock();
@@ -56,7 +56,7 @@ void WaitCondition::wait(Mutex* mutex)
     xSemaphoreTake(m_semaphore, portMAX_DELAY);
 
     // Decrement waiter count
-    m_waiters--;
+    m_waiters = m_waiters - 1;
 
     // Re-lock the mutex before returning
     mutex->lock();
@@ -65,7 +65,7 @@ void WaitCondition::wait(Mutex* mutex)
 bool WaitCondition::waitFor(Mutex* mutex, uint32_t timeoutMs)
 {
     // Increment waiter count
-    m_waiters++;
+    m_waiters = m_waiters + 1;
 
     // Unlock the mutex
     mutex->unlock();
@@ -74,7 +74,7 @@ bool WaitCondition::waitFor(Mutex* mutex, uint32_t timeoutMs)
     BaseType_t result = xSemaphoreTake(m_semaphore, pdMS_TO_TICKS(timeoutMs));
 
     // Decrement waiter count
-    m_waiters--;
+    m_waiters = m_waiters - 1;
 
     // Re-lock the mutex before returning
     mutex->lock();

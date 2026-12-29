@@ -15,6 +15,11 @@ void BOARD_InitSai2Pins(void);
 void BOARD_InitCodecI2cPins(void);
 /* USB host port (the 5 pads by the Ethernet pads): 5 V switch enable. D+/D- are dedicated pins. */
 void BOARD_InitUsbHostPins(void);
+/* SPI display: LPSPI4. SCK 13 (so no more LED), MOSI 11, MISO 12; as GPIO: CS 10, D/C 9, RST 2. */
+void BOARD_InitDisplayPins(void);
+/* Bare 4-wire resistive touch panel: Y+ 16 (A2), X- 17 (A3), X+ 4, Y- 5. All GPIO; A2 and A3
+   are also ADC inputs. */
+void BOARD_InitTouchPins(void);
 
 #if defined(__cplusplus)
 }

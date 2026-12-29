@@ -17,5 +17,5 @@ add_library(core-teensy41-audio STATIC
 target_include_directories(core-teensy41-audio PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
 target_link_libraries(core-teensy41-audio PUBLIC
         core-teensy41-nxp
-        core-teensy41-board-headers   # clock_config.h (LPI2C clock)
+        core-teensy41-board   # clock_config.h (LPI2C clock), BOARD_InitDma()
 )
