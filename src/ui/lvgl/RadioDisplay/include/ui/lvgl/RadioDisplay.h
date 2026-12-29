@@ -10,8 +10,6 @@
 
 #include "lvgl/lv_types.h"
 
-#include <stm32h745i/drivers/bsp/disco/stm32h745i_discovery.h>
-
 #include "settings/model/radio/ReceiverSettings.h"
 
 //*****************************************************************************
@@ -95,7 +93,7 @@ RadioDisplay::handleRadioSettingsChanged(const RadioSettingsT& state, const Radi
 {
   (void)changes;
   if (state.hasReceiver()) {
-    ReceiverSettings* receiver = state.receiver();
+    const ReceiverSettings* receiver = state.receiver();
     if (receiver->hasAf()) {
       const AfSettings& afSettings = receiver->af();
       applyAfSettings(afSettings);

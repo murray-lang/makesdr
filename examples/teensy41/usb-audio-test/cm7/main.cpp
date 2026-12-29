@@ -220,8 +220,8 @@ report()
   const long centiHz = std::lround(rate * 100.0);
   const long tenthsPpm = std::lround((rate / 192000.0 - 1.0) * 1e7);
 
-  char peak[2][12];
-  char rms[2][12];
+  char peak[2][16];
+  char rms[2][16];
   for (uint32_t ch = 0; ch < 2; ++ch) {
     formatDb(peak[ch], sizeof(peak[ch]), level.peak[ch] / 32768.0);
     formatDb(rms[ch], sizeof(rms[ch]),

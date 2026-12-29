@@ -40,6 +40,9 @@ add_library(core-teensy41-nxp STATIC
         ${NXP_DIR}/components/i2c/fsl_adapter_lpi2c.c
         ${NXP_DIR}/components/codec/i2c/fsl_codec_i2c.c
         ${NXP_DIR}/components/codec/sgtl5000/fsl_sgtl5000.c   # register access + defines only
+        # Display: SPI, and the ADC for its resistive touch panel
+        ${NXP_DIR}/drivers/lpspi/fsl_lpspi.c
+        ${NXP_DIR}/drivers/adc_12b1msps_sar/fsl_adc.c
 )
 
 target_include_directories(core-teensy41-nxp SYSTEM PUBLIC
@@ -59,6 +62,8 @@ target_include_directories(core-teensy41-nxp SYSTEM PUBLIC
         ${NXP_DIR}/drivers/edma
         ${NXP_DIR}/drivers/dmamux
         ${NXP_DIR}/drivers/lpi2c
+        ${NXP_DIR}/drivers/lpspi
+        ${NXP_DIR}/drivers/adc_12b1msps_sar
         ${NXP_DIR}/components/i2c
         ${NXP_DIR}/components/codec/i2c
         ${NXP_DIR}/components/codec/sgtl5000

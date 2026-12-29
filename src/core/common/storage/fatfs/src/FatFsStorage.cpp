@@ -13,7 +13,7 @@ extern "C" {
 #include <cstring>
 
 #define TEMP_SUFFIX ".tmp"
-#define MAX_NAME_LENGTH 64 /* Including the temp suffix and terminator */
+#define MAX_FILE_NAME_SIZE 64 /* Including the temp suffix and terminator */
 
 static char s_path[STORAGE_DRIVE_PATH_SIZE]; /* Logical drive path, filled in by Storage_PlatformLink() */
 static FATFS s_fs;
@@ -78,7 +78,7 @@ static StorageResult checkReadyLocked(void)
 static bool makeTempName(const char* name, char* tempName)
 {
   size_t length = strlen(name);
-  if (length == 0 || length + sizeof(TEMP_SUFFIX) > MAX_NAME_LENGTH) {
+  if (length == 0 || length + sizeof(TEMP_SUFFIX) > MAX_FILE_NAME_SIZE) {
     return false;
   }
   memcpy(tempName, name, length);
@@ -135,7 +135,7 @@ StorageResult Storage_ReadFile(const char* name, void* buffer, uint32_t bufferSi
     return STORAGE_ERR_PARAM;
   }
   *bytesRead = 0;
-  char tempName[MAX_NAME_LENGTH];
+  char tempName[MAX_FILE_NAME_SIZE];
   if (!makeTempName(name, tempName)) {
     return STORAGE_ERR_PARAM;
   }
@@ -161,7 +161,7 @@ StorageResult Storage_WriteFile(const char* name, const void* data, uint32_t siz
   if (name == nullptr || (data == nullptr && size != 0)) {
     return STORAGE_ERR_PARAM;
   }
-  char tempName[MAX_NAME_LENGTH];
+  char tempName[MAX_FILE_NAME_SIZE];
   if (!makeTempName(name, tempName)) {
     return STORAGE_ERR_PARAM;
   }

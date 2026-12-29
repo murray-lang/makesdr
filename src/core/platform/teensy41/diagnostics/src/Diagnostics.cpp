@@ -11,11 +11,11 @@
 
 namespace {
 
-// The profiler's: samples per 8 bytes of code
+// The profiler's: samples per 64 bytes of code, or it would need too much memory (24 KB)
 constexpr uint32_t PROFILE_HZ = 9973;        // a prime, not to keep step with anything
 constexpr uint32_t ITCM_SIZE = 0x20000U;     // code is there, at address 0, and in flash
-constexpr uint32_t FLASH_SIZE = 0x30000U;    // as much of it as is profiled
-constexpr uint32_t BUCKET_SHIFT = 3;
+constexpr uint32_t FLASH_SIZE = 0xA0000U;    // as much of it as is profiled
+constexpr uint32_t BUCKET_SHIFT = 6;
 constexpr uint32_t BUCKETS = (ITCM_SIZE + FLASH_SIZE) >> BUCKET_SHIFT;
 BOARD_OCRAM_BSS uint16_t g_profile[BUCKETS];
 volatile uint32_t g_profileOther = 0;        // code anywhere else

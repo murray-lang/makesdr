@@ -12,8 +12,7 @@
 
 namespace
 {
-  constexpr uint32_t WAIT_MS = 10;
-  constexpr uint32_t REPLY_TIMEOUT_MS = 500;
+  constexpr uint32_t SETTLED_MS = 200;
 
   // Keep the wanted signal away from the FunCube's DC spike, at its centre frequency, and
   // within the flat part of its 192 kHz.
@@ -26,8 +25,12 @@ namespace
                                    Mode::Type::CWU, Mode::Type::FMN };
 }
 
-ConsoleClient::ConsoleClient()
+ConsoleClient::ConsoleClient(RadioDisplay& display) :
+  m_display(display)
 {
+  m_display.initialise(&m_client);
+  m_client.connectModesSink(&m_display);
+  m_client.connectBandsSink(&m_display);
   m_client.connectSettingsListener(this);
   m_client.connectSpectrumSink(this);
   m_client.connectRxMeteringSink(this);
@@ -45,15 +48,16 @@ ConsoleClient::start()
 }
 
 void
-ConsoleClient::run()
+ConsoleClient::run(uint32_t waitMs)
 {
-  m_client.waitAndDispatch(WAIT_MS);
+  m_client.waitAndDispatch(waitMs);
 
   if (m_bandChanged) {
     m_bandChanged = false;
     moveOffCentre();
   }
-  if (m_print) {
+  // Not for every step of a slider: printing holds up the display
+  if (m_print && TaskDispatcher::nowMs() - m_changedMs >= SETTLED_MS) {
     m_print = false;
     printSettings();
   }
@@ -65,16 +69,20 @@ ConsoleClient::run()
 // ---- From the radio ----
 
 void
-ConsoleClient::radioSettingsChanged(const RadioSettings& state, const RadioSettings&)
+ConsoleClient::radioSettingsChanged(const RadioSettings& state, const RadioSettings& changes)
 {
+  m_display.handleRadioSettingsChanged<RadioSettings>(state, changes);
   if (state.receiver()->hasAf() && state.receiver()->af().hasVolume()) {
     m_volume = state.receiver()->af().volume();
   }
-  if (!m_haveSettings) {
-    m_haveSettings = true;
-    m_bandChanged = true; // the first band's defaults need moving off centre too
+  // Whether changed from here or the display, and for the first band too
+  const char* pBand = state.body().active_bands.band_1.band_or_request.band.name;
+  if (std::strcmp(pBand, m_band) != 0) {
+    std::strncpy(m_band, pBand, sizeof(m_band) - 1);
+    m_bandChanged = true;
   }
   m_print = true;
+  m_changedMs = TaskDispatcher::nowMs();
 }
 
 ResultCode
@@ -94,7 +102,7 @@ ConsoleClient::applyMessage(SpectrumMessage* pMessage)
   }
   m_peakDb = pMessage->floor() + pBins[best] * (pMessage->ceiling() - pMessage->floor()) / 255.0f;
   m_peakOffsetHz = (best - HALF) * static_cast<int32_t>(pMessage->sampleRate()) / (2 * HALF);
-  return ResultCode::OK;
+  return m_display.applyMessage(pMessage);
 }
 
 ResultCode
@@ -104,7 +112,7 @@ ConsoleClient::applyMessage(RxMeteringMessage* pMessage)
     m_signalDb = pMessage->rssiDbFs();
     m_agcGainDb = pMessage->agcGainDb();
   }
-  return ResultCode::OK;
+  return m_display.applyMessage(pMessage);
 }
 
 // ---- To the radio ----
@@ -203,13 +211,6 @@ ConsoleClient::selectBand(int32_t direction)
     return;
   }
   check(m_client.selectBand(pNew->name, true));
-  // Wait for the radio's idea of the new band
-  const uint32_t start = TaskDispatcher::nowMs();
-  while (std::strcmp(m_client.settings().body().active_bands.band_1.band_or_request.band.name, pNew->name) != 0
-         && TaskDispatcher::nowMs() - start < REPLY_TIMEOUT_MS) {
-    m_client.waitAndDispatch(WAIT_MS);
-  }
-  m_bandChanged = true;
 }
 
 // ---- Console ----

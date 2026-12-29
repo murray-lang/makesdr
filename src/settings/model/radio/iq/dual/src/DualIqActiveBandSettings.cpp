@@ -19,7 +19,6 @@ DualIqActiveBandSettings::updateIndirectField(const FieldUpdate &settingUpdate, 
   if (startingAtIndex >= path.size()) {
     return ResultCode::ERR_SETTING_INDIRECT_PATH_INVALID;
   }
-  SplitBandId bandId = SplitBandId::None;
   if (path[startingAtIndex] == makesdr_DualIqActiveBandSettingsPb_focus_band_tag) {
     ResultCode rc = m_focusBand.updateIndirectField(settingUpdate, startingAtIndex + 1);
     if (rc == ResultCode::OK) {

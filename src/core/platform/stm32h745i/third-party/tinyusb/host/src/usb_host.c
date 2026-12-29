@@ -57,7 +57,7 @@ void USB_Host_Init(void)
 
   HAL_Delay(100);
   // /* Check VBUS status */
-  GPIO_PinState vbus = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_9);
+  // GPIO_PinState vbus = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_9);
   // printf("[USB]:\tVBUS detected: %s\r\n", vbus == GPIO_PIN_SET ? "YES" : "NO");
 
   // printf("[USB]:\tIRQ enabled: %d\r\n", NVIC_GetEnableIRQ(OTG_HS_IRQn));

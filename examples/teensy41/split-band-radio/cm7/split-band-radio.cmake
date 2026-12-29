@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.1)
 
 # Teensy 4.1 radio: the split band, dual pipeline radio of the Linux examples, with a FunCube
-# Pro+ on the USB host port and one audio shield. Its client is a console (LPUART6) for now.
+# Pro+ on the USB host port and one audio shield. Its client is an LVGL display and a console (LPUART6).
 project(example-cm7-teensy41-split-band-radio)
 
 add_executable(example-cm7-teensy41-split-band-radio
@@ -19,8 +19,13 @@ target_link_libraries(example-cm7-teensy41-split-band-radio PRIVATE
         settings-model-meta-mode
         core-teensy41-board
         core-teensy41-diagnostics
+        core-teensy41-lvgl
+        ui-lvgl-radio-display
         core-platform-freertos
 )
+# LVGL's heap. The radio screen's peak is about 123 KB, 27 of them the waterfall's pixels.
+target_compile_definitions(lvgl PUBLIC "LV_MEM_SIZE=(132*1024U)")
+
 target_link_options(example-cm7-teensy41-split-band-radio PRIVATE
         -Wl,-Map=example-cm7-teensy41-split-band-radio.map,--cref
         -Wl,--print-memory-usage

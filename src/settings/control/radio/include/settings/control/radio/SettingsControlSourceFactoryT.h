@@ -23,7 +23,7 @@ public:
     ResolveDottedStringFunc resolver,
     SettingsControlSourceTypesT<RadioSettingsT>::Variant& source)
   {
-    ResultCode result = ResultCode::OK;
+    [[maybe_unused]] ResultCode result = ResultCode::OK;   // only used if there are sources in this build
 #ifdef USE_GPIO
     if (holds_alternative<Config::DigitalInputs::Fields>(config)) {
       DigitalInputsT<RadioSettingsT> dins;

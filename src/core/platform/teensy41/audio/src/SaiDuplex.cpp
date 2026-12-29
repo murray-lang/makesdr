@@ -2,26 +2,13 @@
 
 #include <cstring>
 
+#include "board.h"
 #include "fsl_dmamux.h"
 #include "teensy41/audio/AudioClocks.h"
 
 namespace teensy41::audio {
 
 namespace {
-
-void
-initDmaControllersOnce()
-{
-  static bool initialised = false;
-  if (initialised) {
-    return;
-  }
-  edma_config_t config;
-  EDMA_GetDefaultConfig(&config);
-  EDMA_Init(DMA0, &config);
-  DMAMUX_Init(DMAMUX);
-  initialised = true;
-}
 
 IRQn_Type
 dmaIrqFor(uint32_t channel)
@@ -80,7 +67,7 @@ SaiDuplex::start()
   SAI_Init(m_config.sai);
   configureSai();
 
-  initDmaControllersOnce();
+  BOARD_InitDma();
   const uint32_t halfWords = m_config.halfFrames * 2U;
   if (m_config.pTxBuffer != nullptr) {
     std::memset(m_config.pTxBuffer, 0, bufferBytes());
