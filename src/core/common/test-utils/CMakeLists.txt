@@ -10,7 +10,6 @@ target_include_directories(test-utils PUBLIC
 
 target_link_libraries(test-utils
         PUBLIC
-        GTest::gtest  # Changed from gtest_main - Using QtTestMain
         config-struct
         radios-iq-dual-split-settings
         settings-model-meta-band

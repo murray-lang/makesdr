@@ -9,7 +9,7 @@ class RxPipelineSettings;
 // Read-only, type-neutral view of one band's settings, for the front end only.
 // Mirrors the shape that BandSettingsDefaults gives every band settings class:
 // a single-pipeline band has only pipeline A, is never multi-pipeline and has no TX pipeline.
-// has*() reports presence, so on a view of changes it says what changed.
+// has*() says what changed, or on a view of the state, what the radio has.
 class IBandSettingsView
 {
 public:

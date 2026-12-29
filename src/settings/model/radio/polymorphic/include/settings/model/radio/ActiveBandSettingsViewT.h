@@ -20,13 +20,16 @@ public:
     : m_activeBands(activeBands)
     , m_pState(pState)
     , m_hasTx(hasTx)
-    , m_band1(activeBands.band(SplitBandId::One))
-    , m_band2(activeBands.band(SplitBandId::Two))
+    , m_band1(activeBands.band(SplitBandId::One), pState == nullptr)
+    , m_band2(activeBands.band(SplitBandId::Two), pState == nullptr)
   {}
   ActiveBandSettingsViewT(const ActiveBandSettingsViewT&) = delete;
   ActiveBandSettingsViewT& operator=(const ActiveBandSettingsViewT&) = delete;
 
-  [[nodiscard]] bool hasBand(SplitBandId bandId) const override { return m_activeBands.hasBand(bandId); }
+  [[nodiscard]] bool hasBand(SplitBandId bandId) const override
+  {
+    return isState() ? band(bandId) != nullptr : m_activeBands.hasBand(bandId);
+  }
 
   [[nodiscard]] const IBandSettingsView* band(SplitBandId bandId) const override
   {
@@ -37,7 +40,7 @@ public:
 
   [[nodiscard]] bool hasFocusBandId() const override
   {
-    if constexpr (hasBandSelector) return m_activeBands.hasFocusBandId();
+    if constexpr (hasBandSelector) return isState() || m_activeBands.hasFocusBandId();
     else return false;
   }
 
@@ -52,7 +55,7 @@ public:
 
   [[nodiscard]] bool hasTxBandId() const override
   {
-    if constexpr (hasBandSelector) return m_activeBands.hasTxBandId();
+    if constexpr (hasBandSelector) return isState() || m_activeBands.hasTxBandId();
     else return false;
   }
 
@@ -67,7 +70,7 @@ public:
 
   [[nodiscard]] bool hasRxBandId() const override
   {
-    if constexpr (hasBandSelector) return m_activeBands.hasRxBandId();
+    if constexpr (hasBandSelector) return isState() || m_activeBands.hasRxBandId();
     else return false;
   }
 
@@ -81,7 +84,7 @@ public:
   }
 
   // ActiveBandSettingsDefaultsT answers these for non-split radios.
-  [[nodiscard]] bool hasIsSplit() const override { return m_activeBands.hasIsSplit(); }
+  [[nodiscard]] bool hasIsSplit() const override { return isState() || m_activeBands.hasIsSplit(); }
 
   [[nodiscard]] bool isSplit() const override
   {
@@ -97,6 +100,8 @@ private:
     activeBands.hasRxBandId();
     activeBands.rxBandId();
   };
+
+  [[nodiscard]] bool isState() const { return m_pState == nullptr; }
 
   const ActiveBandSettingsT& m_activeBands;
   const IActiveBandSettingsView* m_pState;

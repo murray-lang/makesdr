@@ -80,7 +80,7 @@ initialiseSettings(SplitBandDualIqRxTxSettings& settings)
     band.if_.has_bandwidth = true;
     band.if_.bandwidth = 200000;
     band.if_.has_gain = true;
-    band.if_.gain.value = 15.0f;
+    band.if_.gain.value = 0.0f;
     band.has_focus_pipeline_id = true;
     band.focus_pipeline_id = makesdr_PipelineId_PIPELINE_A;
     band.has_is_multi_pipeline = true;

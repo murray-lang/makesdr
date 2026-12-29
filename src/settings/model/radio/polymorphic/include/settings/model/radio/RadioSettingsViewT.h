@@ -28,10 +28,10 @@ public:
 
   [[nodiscard]] const IRadioSettingsView* state() const override { return m_pState != nullptr ? m_pState : this; }
 
-  [[nodiscard]] bool hasActiveBands() const override { return m_settings.hasActiveBands(); }
+  [[nodiscard]] bool hasActiveBands() const override { return m_pState == nullptr || m_settings.hasActiveBands(); }
   [[nodiscard]] const IActiveBandSettingsView* activeBands() const override { return &m_activeBands; }
 
-  [[nodiscard]] bool hasPtt() const override { return m_settings.hasPtt(); }
+  [[nodiscard]] bool hasPtt() const override { return m_pState == nullptr || m_settings.hasPtt(); }
   [[nodiscard]] bool ptt() const override { return m_settings.ptt(); }
 
   [[nodiscard]] const RadioSettingsT& settings() const { return m_settings; }
