@@ -11,6 +11,8 @@ add_subdirectory(audio/output)  # AudioOutput for the radio, on those
 add_subdirectory(diagnostics)   # crash and hang reports on the console
 add_subdirectory(display)       # ILI9341's SPI bus, resistive touch panel
 add_subdirectory(dsp)           # FFT
+add_subdirectory(gpio)          # digital inputs
 add_subdirectory(iq)            # IqSource for the radio: USB audio
 add_subdirectory(third-party)
+add_subdirectory(time)
 add_subdirectory(transport)     # rings between a radio and its client

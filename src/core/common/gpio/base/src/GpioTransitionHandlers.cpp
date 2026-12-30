@@ -65,7 +65,12 @@ GpioLineTransitionHandlers::addTransitionHandler(GpioLineMask lineMask, GpioInpu
       }
     }
     if (lineA == 0 || lineB == 0) return nullptr;
-    m_handlerStorage.emplace_back<GpioRotaryEncoder>({lineA, lineB, request->lineReader});
+    if (request->config.isHighLineFirst()) {
+      const GpioLineMask lower = lineA;
+      lineA = lineB;
+      lineB = lower;
+    }
+    m_handlerStorage.emplace_back<GpioRotaryEncoder>({lineA, lineB, request->config.isActiveHigh(), request->lineReader});
 
     int lineNoA = __builtin_ctz(lineA);
     int lineNoB = __builtin_ctz(lineB);

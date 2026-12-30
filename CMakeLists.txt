@@ -22,6 +22,9 @@ include(cmake/GoogleTest.cmake)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+set(MAX_CONTROL_SINKS 4)
+set(MAX_CONTROL_SOURCES 4)
+
 # Derive platform family from TARGET_PLATFORM
 if(BOARD STREQUAL "stm32h745i-disco")
     set(FRAMEWORK "stm32h745i")
@@ -36,7 +39,13 @@ if(BOARD STREQUAL "stm32h745i-disco")
 elseif(BOARD STREQUAL "teensy41")
     # NXP i.MX RT1062 via the MCUXpresso SDK (src/core/platform/teensy41)
     set(FRAMEWORK "teensy41")
-    add_definitions(-DIS_TEENSY41)
+    add_definitions(
+            -DIS_TEENSY41
+            -DMAX_GPIO_CONTEXT_LENGTH=4
+    )
+    # Each takes RAM in the radio whether used or not, and there is hardly any to spare
+    set(MAX_CONTROL_SINKS 2)
+    set(MAX_CONTROL_SOURCES 1)
     set(IS_LINUX OFF)
 elseif(BOARD STREQUAL "rpi")
     set(FRAMEWORK "linux")
@@ -91,8 +100,8 @@ add_definitions(
         -DMAX_DIGITAL_OUTPUT_HANDLERS=4
         -DMAX_USB_CONTROL_SINKS=1
 
-        -DMAX_CONTROL_SINKS=4
-        -DMAX_CONTROL_SOURCES=4
+        -DMAX_CONTROL_SINKS=${MAX_CONTROL_SINKS}
+        -DMAX_CONTROL_SOURCES=${MAX_CONTROL_SOURCES}
         -DMAX_FREQUENCY_RANGES=2
 )
 

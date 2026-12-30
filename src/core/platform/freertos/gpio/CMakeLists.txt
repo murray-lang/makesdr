@@ -37,4 +37,7 @@ if(FRAMEWORK STREQUAL "stm32h745i")
                 core-stm32h745i-drivers-hal-cm7
         )
     endif()
+elseif(FRAMEWORK STREQUAL "teensy41")
+    # gpioReadLine() etc., which the sources call
+    target_link_libraries(core-freertos-gpio PUBLIC core-teensy41-gpio)
 endif()

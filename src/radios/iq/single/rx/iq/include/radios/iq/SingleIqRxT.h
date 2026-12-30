@@ -26,11 +26,9 @@ public:
     IRadioPublishers* radioPublishers
     )
     : m_pingPongBuffers(pingPongBuffers)
-    , m_iqCorrection()
     , m_rxPipelineA(PipelineId::A, modes, radioPublishers)
     , m_mixer(m_iqIo)
   {
-    m_iqCorrection.enableAutoDcRemoval(true);
     m_rxPipelineA.enableMonitoring(true);
     m_rxPipelineA.enableMetering(true);
   }
@@ -90,12 +88,7 @@ public:
     if (bandSettings->hasFocusPipeline()) {
       RxPipelineSettings* rxPipelineASettings = bandSettings->focusPipeline();
       m_rxPipelineA.apply(bandRfSettings, rxPipelineASettings);
-      // TODO: Move IQ corrections out of the pipeline
-      PipelineSettings& pipelineSettings = rxPipelineASettings->base();
-      if (pipelineSettings.hasIqCorrectionSettings()) {
-        IqCorrectionSettings& iqCorrectionSettings = pipelineSettings.iqCorrectionSettings();
-        m_iqCorrection.apply(iqCorrectionSettings);
-      }
+      this->applyIqCorrection(*rxPipelineASettings);
     }
     if (bandSettings->hasFocusPipelineId()) {
       // TODO: Handle any monitoring changes etc.
@@ -103,7 +96,13 @@ public:
     return ResultCode::OK;
   }
 
-  uint32_t sinkIq(ComplexSamplesBuffer& samples, uint32_t length) override
+  ResultCode ptt(bool on) override
+  {
+    return ResultCode::OK;
+  }
+
+protected:
+  uint32_t processIq(ComplexSamplesBuffer& samples, uint32_t length) override
   {
     // static uint32_t counter = 0;
     // counter++;
@@ -113,22 +112,13 @@ public:
     // }
     m_pingPongBuffers.reset();
     std::copy_n(samples.begin(), length, m_pingPongBuffers.input().begin());
-    m_iqCorrection.processSamples(m_pingPongBuffers, length);
-    m_pingPongBuffers.flip();
     uint32_t out = m_rxPipelineA.processSamples(m_pingPongBuffers, length);
 
     return out;
   }
 
-  ResultCode ptt(bool on) override
-  {
-    return ResultCode::OK;
-  }
-
-protected:
   IqIo m_iqIo;
   ComplexPingPongBuffers& m_pingPongBuffers;
-  IqCorrection m_iqCorrection;
   IqRxPipeline m_rxPipelineA;
   AudioMixer m_mixer; // TODO: Get rid of this for single IQ pipeline
 };

@@ -145,13 +145,13 @@
       "name": "teensy41-split-band-radio-debug",
       "displayName": "Teensy 4.1 Split Band Radio Debug",
       "inherits": "teensy41",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "EXAMPLE": "split-band-radio", "CONFIG_IS_CONSTEXPR": "ON" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "EXAMPLE": "split-band-radio", "CONFIG_IS_CONSTEXPR": "ON", "USE_GPIO": "ON" }
     },
     {
       "name": "teensy41-split-band-radio-release",
       "displayName": "Teensy 4.1 Split Band Radio Release",
       "inherits": "teensy41",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "split-band-radio", "CONFIG_IS_CONSTEXPR": "ON" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "EXAMPLE": "split-band-radio", "CONFIG_IS_CONSTEXPR": "ON", "USE_GPIO": "ON" }
     },
 
     {

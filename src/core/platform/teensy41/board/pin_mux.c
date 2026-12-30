@@ -122,3 +122,22 @@ void BOARD_InitTouchPins(void)
     IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_06_GPIO4_IO06, 0x00B0U);
     IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_08_GPIO4_IO08, 0x00B0U);
 }
+
+/* 0x1F000: 22k pull-up (PKE=1, PUE=1, PUS=11) and hysteresis (HYS=1), for switches to ground. */
+void BOARD_InitDigitalInputPins(void)
+{
+    CLOCK_EnableClock(kCLOCK_Iomuxc);
+
+    IOMUXC_SetPinMux(IOMUXC_GPIO_AD_B1_14_GPIO1_IO30, 0U);    /* pin 26 */
+    IOMUXC_SetPinMux(IOMUXC_GPIO_AD_B1_15_GPIO1_IO31, 0U);    /* pin 27 */
+    IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_32_GPIO3_IO18, 0U);      /* pin 28 */
+    IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_31_GPIO4_IO31, 0U);      /* pin 29 */
+    IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_37_GPIO3_IO23, 0U);      /* pin 30 */
+    IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_36_GPIO3_IO22, 0U);      /* pin 31 */
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_AD_B1_14_GPIO1_IO30, 0x1F000U);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_AD_B1_15_GPIO1_IO31, 0x1F000U);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_32_GPIO3_IO18, 0x1F000U);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_31_GPIO4_IO31, 0x1F000U);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_37_GPIO3_IO23, 0x1F000U);
+    IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_36_GPIO3_IO22, 0x1F000U);
+}

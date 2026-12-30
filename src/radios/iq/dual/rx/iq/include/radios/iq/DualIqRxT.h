@@ -125,6 +125,10 @@ public:
         m_rxPipelineB.apply(bandRfSettings, rxPipelineBSettings);
       }
     }
+    // The correction is common to both pipelines, so take it from the one in focus.
+    if (bandSettings->hasPipeline(bandSettings->focusPipelineId())) {
+      this->applyIqCorrection(*bandSettings->focusPipeline());
+    }
     // }
     // else if (bandSettings->hasFocusPipeline()) {
     //   RxPipelineSettings* focusPipelineSettings = bandSettings->focusPipeline();
@@ -139,20 +143,6 @@ public:
       // TODO: Handle any monitoring changes etc.
     }
     return ResultCode::OK;
-  }
-
-  uint32_t sinkIq(ComplexSamplesBuffer& samples, uint32_t length) override
-  {
-    m_pingPongBuffers.reset();
-    std::copy_n(samples.begin(), length, m_pingPongBuffers.input().begin());
-    uint32_t out = m_rxPipelineA.processSamples(m_pingPongBuffers, length);
-
-    if (m_pipelineBEnabled) {
-      m_pingPongBuffers.reset();
-      std::copy_n(samples.begin(), length, m_pingPongBuffers.input().begin());
-      out = m_rxPipelineB.processSamples(m_pingPongBuffers, length);
-    }
-    return out;
   }
 
   ResultCode ptt(bool on) override
@@ -170,6 +160,20 @@ public:
   }
 
 protected:
+  uint32_t processIq(ComplexSamplesBuffer& samples, uint32_t length) override
+  {
+    m_pingPongBuffers.reset();
+    std::copy_n(samples.begin(), length, m_pingPongBuffers.input().begin());
+    uint32_t out = m_rxPipelineA.processSamples(m_pingPongBuffers, length);
+
+    if (m_pipelineBEnabled) {
+      m_pingPongBuffers.reset();
+      std::copy_n(samples.begin(), length, m_pingPongBuffers.input().begin());
+      out = m_rxPipelineB.processSamples(m_pingPongBuffers, length);
+    }
+    return out;
+  }
+
   IqIo m_iqIo;
   ComplexPingPongBuffers& m_pingPongBuffers;
   IqRxPipeline m_rxPipelineA;

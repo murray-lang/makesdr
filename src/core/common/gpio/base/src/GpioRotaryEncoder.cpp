@@ -3,9 +3,10 @@
 
 // #include <stm32h745i/app/support/safe_printf.h>
 
-GpioRotaryEncoder::GpioRotaryEncoder(GpioLineMask lineA, GpioLineMask lineB, GpioLineReader& reader)
+GpioRotaryEncoder::GpioRotaryEncoder(GpioLineMask lineA, GpioLineMask lineB, bool activeHigh, GpioLineReader& reader)
   : m_lineA(lineA)
   , m_lineB(lineB)
+  , m_activeHigh(activeHigh)
   , m_previousState(0)
   , m_steps(0)
   , m_reader(reader)
@@ -18,6 +19,7 @@ GpioRotaryEncoder::operator=(const GpioRotaryEncoder& other)
   if (this != &other) {
     m_lineA = other.m_lineA;
     m_lineB = other.m_lineB;
+    m_activeHigh = other.m_activeHigh;
     m_previousState = 0;
     m_steps = 0;
     m_reader = other.m_reader;
@@ -30,6 +32,7 @@ GpioRotaryEncoder::operator=(GpioRotaryEncoder&& other) noexcept
 {
   m_lineA = other.m_lineA;
   m_lineB = other.m_lineB;
+  m_activeHigh = other.m_activeHigh;
   m_previousState = 0;
   m_steps = 0;
   m_reader = other.m_reader;
@@ -83,5 +86,6 @@ GpioRotaryEncoder::getCurrentState() const
   m_reader(m_lineA, &chA);
   m_reader(m_lineB, &chB);
 
-  return (chA << 1) | chB;
+  const uint8_t state = static_cast<uint8_t>((chA << 1) | chB);
+  return m_activeHigh ? state : state ^ 0b11;
 }

@@ -19,6 +19,7 @@ target_link_libraries(example-cm7-teensy41-split-band-radio PRIVATE
         settings-model-meta-mode
         core-teensy41-board
         core-teensy41-diagnostics
+        core-teensy41-gpio
         core-teensy41-lvgl
         ui-lvgl-radio-display
         core-platform-freertos
