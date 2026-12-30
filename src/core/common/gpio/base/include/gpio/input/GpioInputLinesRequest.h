@@ -34,7 +34,7 @@ protected:
 };
 
 #ifdef USE_ETL
-using GpioInputLinesRequestVector = etl::vector<GpioInputLinesRequest*, MAX_GPIO_LINES_PER_DEVICE>;
+using GpioInputLinesRequestVector = etl::vector<GpioInputLinesRequest*, MAX_DIGITAL_INPUT_HANDLERS>;
 #else
 using GpioInputLinesRequestVector = std::vector<GpioInputLinesRequest*>;
 #endif

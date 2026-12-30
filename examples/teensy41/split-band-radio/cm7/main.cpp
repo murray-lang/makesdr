@@ -6,6 +6,9 @@
  *   Audio shield plugged onto the Teensy: headphones.
  *   Display: ILI9341, SPI, 320x240, with a bare resistive touch panel. See the display-test
  *     example for its wiring and for calibrating it. The radio runs without it too.
+ *   Two rotary encoders with press switches, each pin's other side to ground:
+ *     1: SW 28, A/B 26/27  tunes the pipeline in focus, or the FunCube while pressed
+ *     2: SW 31, A/B 29/30  volume
  *   Console on LPUART6, pins 0/1, 115200: does more than the display does. See ConsoleClient.
  *
  * Every five seconds it prints:
@@ -32,10 +35,12 @@
 #include <tinyusb/host/usb_host.h>
 
 #include <audio/SaiAudioOutput.h>
+#include <gpio/service/Gpio.h>
 #include <iq/source/UsbAudioIqSource.h>
 #include <radios/iq/SplitBandDualIqRadio.h>
 #include <settings/model/meta/band/mostBandCategories.h>
 #include <settings/model/meta/mode/basicModes.h>
+#include <teensy41/gpio/GpioInputs.h>
 #include <teensy41/lvgl/LvglPort.h>
 #include <ui/lvgl/RadioDisplay.h>
 
@@ -47,6 +52,7 @@ namespace {
 constexpr uint32_t REPORT_MS = 5000;
 constexpr uint32_t MAX_WAIT_MS = 10;      // for messages, so that keys are noticed
 constexpr int32_t SLIDER_MARGIN = 12;     // pixels
+constexpr float VOLUME_STEP = 0.05f;      // per click of its encoder
 
 BOARD_OCRAM_BSS SplitBandDualIqRxTxSettings::Cache g_bandSettingsCache;
 
@@ -96,6 +102,7 @@ initialiseSettings(SplitBandDualIqRxTxSettings& settings)
   body.receiver.has_af = true;
   body.receiver.af.has_volume = true;
   body.receiver.af.volume.value = 0.5f;
+  body.receiver.af.volume.coarse_delta = VOLUME_STEP;
 }
 
 bool
@@ -120,6 +127,7 @@ startRadio()
     PRINTF("radio start failed (code %d): is the audio shield plugged in?\r\n", static_cast<int>(rc));
     return false;
   }
+  gpioInputsStart();
   return true;
 }
 
@@ -200,6 +208,12 @@ clientTask(void*)
 
 } // namespace
 
+void
+gpioInputCallback(GpioLineMask line)
+{
+  Gpio::getInstance().handlePinTransition(line, now());
+}
+
 int
 main()
 {
@@ -210,7 +224,7 @@ main()
   PRINTF("USB host init: %s\r\n", USB_Host_Init() ? "ok" : "FAILED");
 
   xTaskCreate(clientTask, "client", 4096, nullptr, 1, nullptr);
-  static const char* const TASKS[] = { "client", "RadioTransport", "USBIQ", "USB Host", nullptr };
+  static const char* const TASKS[] = { "client", "RadioTransport", "USBIQ", "USB Host", "gpio", nullptr };
   teensy41::diagnostics::start(TASKS);
   vTaskStartScheduler();
   for (;;) {

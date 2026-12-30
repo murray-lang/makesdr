@@ -1,0 +1,43 @@
+Pin,Usage
+0,RX1
+1,TX1
+2,ILI9341: RST
+3,
+4,ILI9341: X+
+5,ILI9341: Y-
+6,
+7,Audio Shield
+8,Audio Shield
+9,ILI9341: D/C
+10,ILI9341: CS
+11,ILI9341: MOSI
+12,ILI9341: MISO
+13,LED/ILI9341: CLK
+14,S/PDIF Out
+15,S/PDIF In
+16,ILI9341: Y+
+17,ILI9341: X-
+18,Audio Shield
+19,Audio Shield
+20,Audio Shield
+21,Audio Shield
+22,
+23,Audio Shield
+24,SCL2
+25,SDA2
+26,Encoder1: SW
+27,Encoder1: A
+28,Encoder1: B
+29,Encoder2: SW
+30,Encoder2: A
+31,Encoder2: B
+32,
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,

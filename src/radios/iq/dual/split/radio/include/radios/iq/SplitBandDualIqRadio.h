@@ -20,6 +20,7 @@
 using SplitBandDualIqTransport = QtIqCapableRadioTransportT<QtSplitBandDualIqSettingsRings>;
 #elif defined(IS_TEENSY41)
 #include <transport/radio/IqCapableRadioTransportT.h>
+#include <transport/freertos/FieldUpdateQueue.h>
 #include <transport/freertos/TaskDispatchThread.h>
 #include <transport/freertos/TaskRecipientT.h>
 #include <transport/teensy41/globalTeensy41DualIqSplitRings.h>
@@ -91,9 +92,14 @@ protected:
   ModeList& m_modes;
   DualIqRxTxT<SplitBandDualIqRxTxSettings> m_transceiver;
   RadioControlT<SplitBandDualIqRxTxSettings> m_control;
+#ifdef IS_TEENSY41
+  // Updates from the control sources, whose tasks mustn't apply them themselves
+  FieldUpdateQueue m_controlUpdates{m_transport.dispatchThread()};
+#endif
   Mutex m_settingsMutex;
   SplitBandDualIqRxTxSettings m_settings;
   RadioSettingsUpdater* m_pUpdater;
+  bool m_clientMissedChanges{false};
 
 
 };

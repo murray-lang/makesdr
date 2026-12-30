@@ -197,6 +197,9 @@ public:
       rc = updateIndirectField(settingUpdate);
     } else {
       rc = m_traverser.updateField(settingUpdate);
+      if (rc == ResultCode::OK && hasReceiver() && m_receiver.hasAf() && m_receiver.af().hasVolume()) {
+        m_receiver.af().clampVolume();
+      }
     }
     if (rc == ResultCode::OK && settingUpdate.needsAutoComplete()) {
       rc = autoComplete(settingUpdate);

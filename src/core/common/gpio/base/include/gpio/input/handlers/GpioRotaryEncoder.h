@@ -6,7 +6,8 @@
 class GpioRotaryEncoder : public GpioLineTransitionHandler
 {
 public:
-  GpioRotaryEncoder(GpioLineMask lineA, GpioLineMask lineB, GpioLineReader& reader);
+  // activeHigh: whether both lines are low at a detent (true) or high, e.g. with pull-ups (false).
+  GpioRotaryEncoder(GpioLineMask lineA, GpioLineMask lineB, bool activeHigh, GpioLineReader& reader);
   bool handleLineTransition(GpioLineMask mask, Timestamp timestamp, GpioLineEvent* pEvent) override;
 
   GpioRotaryEncoder(const GpioRotaryEncoder& other) = default;
@@ -20,6 +21,7 @@ protected:
 private:
   GpioLineMask m_lineA;
   GpioLineMask m_lineB;
+  bool m_activeHigh;
   uint8_t m_previousState;
   // Sum of the +/-1 quadrature steps since the encoder last rested at 00 (a detent).
   int8_t m_steps;

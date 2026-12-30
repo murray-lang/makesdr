@@ -119,6 +119,9 @@ public:
   // Connect before start(). See IDispatchThreadHost::dispatchThreadPolled().
   void connectPoll(IDispatchThreadPoll* pPoll) { m_pPoll = pPoll; }
 
+  // For handing work to the thread that delivers to the sinks (see FieldUpdateQueue).
+  [[nodiscard]] const DispatchThreadT& dispatchThread() const { return m_dispatchThread; }
+
   RxMeteringPublisher* getRxMeteringPublisher() override { return m_rxMeteringTransport.getRxMeteringPublisher(); }
   IqPublisher* getIqPublisher() override { return nullptr; }
   SpectrumPublisher* getSpectrumPublisher() override { return m_spectrumTransport.getSpectrumPublisher(); }

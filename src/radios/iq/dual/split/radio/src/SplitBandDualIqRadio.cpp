@@ -70,7 +70,11 @@ SplitBandDualIqRxTxRadio::start()
   ResultCode rc = m_transceiver.start();
   if (rc != ResultCode::OK) return rc;
   m_control.connectRadioSettingsSink(this);
+#ifdef IS_TEENSY41
+  m_control.connectFieldUpdateSink(&m_controlUpdates);
+#else
   m_control.connectFieldUpdateSink(this);
+#endif
   rc = m_control.start();
   if (rc != ResultCode::OK) return rc;
   m_transport.connectRadioSettingsSink(this);
@@ -175,7 +179,8 @@ SplitBandDualIqRxTxRadio::processCurrentSettings()
   if (rc != ResultCode::OK) return rc;
   rc = m_transport.send(&m_settings);
   if (rc == ResultCode::ERR_CHANNEL_FULL) {
-    // The client hasn't read the last settings yet, or isn't there. It can ask for them all.
+    // The client hasn't read the last settings yet, or isn't there. See dispatchThreadPolled().
+    m_clientMissedChanges = true;
     rc = ResultCode::OK;
   }
 
@@ -187,6 +192,15 @@ SplitBandDualIqRxTxRadio::processCurrentSettings()
 void
 SplitBandDualIqRxTxRadio::dispatchThreadPolled()
 {
+#ifdef IS_TEENSY41
+  m_controlUpdates.drain(*this);
+#endif
+  if (m_clientMissedChanges) {
+    // Which changes it missed isn't known any more, so everything counts as changed.
+    m_settings.setAllFieldsPresence(true);
+    m_clientMissedChanges = m_transport.send(&m_settings) == ResultCode::ERR_CHANNEL_FULL;
+    m_settings.setAllFieldsPresence(false);
+  }
   if (!m_control.needsRefresh()) {
     return;
   }

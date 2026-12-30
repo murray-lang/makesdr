@@ -37,6 +37,7 @@ public:
   [[nodiscard]] const sdrcomplex& getDcEstimate() const { return m_dcEstimate; }
 
   uint32_t processSamples(ComplexPingPongBuffers& buffers, uint32_t inputLength) override;
+  // input and output may be the same buffer.
   uint32_t processSamples(const ComplexSamplesBuffer& input, ComplexSamplesBuffer& output, uint32_t inputLength);
 protected:
   sdrcomplex m_shift;

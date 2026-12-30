@@ -44,3 +44,7 @@ target_link_libraries(core-gpio-base PUBLIC
 #        core-stm32h745i-drivers-bsp-disco-cm4
         etl::etl
 )
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

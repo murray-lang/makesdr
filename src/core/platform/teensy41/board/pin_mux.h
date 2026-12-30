@@ -20,6 +20,9 @@ void BOARD_InitDisplayPins(void);
 /* Bare 4-wire resistive touch panel: Y+ 16 (A2), X- 17 (A3), X+ 4, Y- 5. All GPIO; A2 and A3
    are also ADC inputs. */
 void BOARD_InitTouchPins(void);
+/* Digital inputs with pull-ups, two rotary encoders with press switches: pins 26
+   to 31. The radio's configuration says which is which. See teensy41/gpio. */
+void BOARD_InitDigitalInputPins(void);
 
 #if defined(__cplusplus)
 }
